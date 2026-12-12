@@ -11,8 +11,8 @@ We want both columns of $J(u)X$.
 
 We count products of a linear form in $u$ with a linear form in $X$.
 Additions and multiplication by fixed scalars are free. For example,
-$u_0(x^{(0)}_1+x^{(1)}_2)$ costs one multiplication and contributes to both
-outputs in the nine-term formula below.
+$(u_1-u_2)(x^{(0)}_1+x^{(0)}_2+x^{(1)}_0)$ costs one multiplication and
+contributes to both outputs in [](#prop-batched-cross-product-rank-upper-nine).
 
 For one column, pairing the output with $z$ gives
 $z\cdot(u\times x)=\det(u,x,z)$. @ilten2016product proved that this tensor has
@@ -23,9 +23,12 @@ For three columns with a common vector $u$, @khoruzhii2026faster give an
 algorithm over $\mathbb Q$ that uses fourteen products, one fewer than
 computing the three cross products separately.
 
-Can sharing $u$ also save one product with just two columns? We show that
-nine products suffice over $\mathbb C$, while all ten are necessary over
-$\mathbb Q$ and $\mathbb R$.
+Can sharing $u$ also save one product with just two columns? Nine
+products suffice over $\mathbb C$, while all ten are necessary over
+$\mathbb Q$ and $\mathbb R$. The key is a primitive cube root of unity.
+We use one to evaluate three polynomials. Conversely, from any nine-product
+algorithm in characteristic different from two we recover such a root
+by taking a determinant.
 
 ## Main result
 
@@ -79,18 +82,15 @@ solution in $K$ and **ten** otherwise.
 
 In characteristic different from two and three, **nine products suffice exactly
 when $K$ contains a primitive cube root of unity**. Indeed, setting
-$\zeta_3=(-1+3s)/2$ gives $\zeta_3^2+\zeta_3+1=\tfrac34(3s^2+1)$. The inverse
-substitution is $s=(2\zeta_3+1)/3$. In characteristic three the equation
+$\omega=(-1+3s)/2$ gives $\omega^2+\omega+1=\tfrac34(3s^2+1)$. The inverse
+substitution is $s=(2\omega+1)/3$. In characteristic three the equation
 reduces to $1=0$.
 
-**Why nine is special.** In characteristic different from two, the Koszul
-flattening turns $T$ into a matrix of rank eighteen. Each product contributes
-at most two to that rank. With nine products every term must contribute
-two independent directions. This forces
-the block identities in [](#lem-batched-cross-product-rank-saturation). They rule
-out characteristic three and determine the entries of a second matrix, the
-trace Gram matrix. Computing its determinant in two ways gives a square
-root of $-3$ in $K$.
+**Why nine is special.** The Koszul flattening of $T$ has rank eighteen,
+and each product contributes at most two. With nine products equality
+must hold throughout. This forces the block identities in
+[](#lem-batched-cross-product-rank-saturation), which rule out characteristic
+three and determine the trace Gram matrix of nine projections.
 
 ```{figure} ./proof-roadmap.svg
 :name: fig-batched-cross-product-rank-roadmap
@@ -306,73 +306,150 @@ $3s^2+1=0$, then $\mathrm{R}_K(T)\le9$.
 ```{prf:proof} of [](#prop-batched-cross-product-rank-upper-nine)
 :nonumber:
 
-Rows $0,1,2,3,6$ determine the entire table below. To see how, put
-$\zeta_3=(-1+3s)/2$ and $D=\operatorname{diag}(1,\zeta_3,1)$.
-Applying $D$ to all three arguments of a determinant multiplies it by
-$\zeta_3$. To cancel this factor in each column, scale the first column
-of $B$ and the second column of $C$ by $\zeta_3^{-1}$. The resulting
-transformation preserves $T$.
+Write $x=x^{(0)}$ and $y=x^{(1)}$. The coefficient of $t$ in
+$(u_1-tu_2)(x_1+t x_2)$ is $(u\times x)_0$. We can insert $t^2y_0$ in
+the second factor without changing this coefficient. We will use the
+constant and quadratic coefficients of three such products to recover
+$u\times y$.
+
+For each cyclic permutation $(i,j,k)$ of $(0,1,2)$, form
 
 $$
 \begin{aligned}
-a &\longmapsto Da,\\
-B &\longmapsto DB\operatorname{diag}(\zeta_3^{-1},1),\\
-C &\longmapsto DC\operatorname{diag}(1,\zeta_3^{-1}).
+P_i(t)&=(u_j-tu_k)\\
+      &\quad\cdot(x_j+t x_k+t^2y_i).
 \end{aligned}
-$$
+$$ (eq-batched-cross-product-rank-products)
 
-The transformation fixes rows $0,1,2$ and permutes the other six in
-two cycles, $(3\,4\,5)$ and $(6\,7\,8)$. For example, the first factor in
-row $3$, divided by two, runs through $(1,1,s)$, $(1,\zeta_3,s)$ and
-$(1,\zeta_3^2,s)$. In a sum over either orbit of length three, any
-coefficient multiplied by $\zeta_3$ or $\zeta_3^2$ at each step cancels
-because $1+\zeta_3+\zeta_3^2=0$.
-
-To verify the decomposition, replace $s$ by an indeterminate $t$ and read the vectors
-$b_j(t),c_j(t)$ in row-major order $(b,k)\mapsto 2b+k$. With the entries of
-$T$ viewed as integers, the table gives the following congruence over
-$\mathbb Z[t]$.
+Reduce $P_i$ modulo $t^3-1$ and write the remainder as
+$\alpha_i+\beta_i t+\gamma_i t^2$. Replacing $t^3$ by $1$ gives
 
 $$
 \begin{equation*}
 \begin{aligned}
-&\sum_{j=0}^8 w_j\,a_j(t)\otimes b_j(t)\otimes c_j(t)\\
-&\qquad\equiv 96\,T \pmod{3t^2+1}.
+\alpha_i &= u_jx_j-u_ky_i,\\
+\beta_i  &= u_jx_k-u_kx_j,\\
+\gamma_i &= u_jy_i-u_kx_k.
 \end{aligned}
 \end{equation*}
 $$
 
-For example, consider the coefficient of $u_0x^{(1)}_1z^{(1)}_2$. The table
-gives $48-144t^2=96-48(3t^2+1)$, which reduces to $96$ as required by
-$T_{0,3,5}=1$. The proof in `Certificate.lean` checks all $108$ coefficient
-identities.
+The three middle coefficients give $u\times x$. To recover $u\times y$,
+pair the outer coefficients of different remainders. For example,
 
-Substituting $t=s$ gives equality in $K$ since $3s^2+1=0$. This equation
-excludes characteristic three. Since $\operatorname{char}(K)\ne2$ by
-hypothesis, $96=2^5\cdot3$ is invertible. The weights $w_j/96$ therefore
-give the claimed decomposition.
+$$
+\begin{equation*}
+\begin{aligned}
+-\gamma_1-\alpha_2
+ &= -(u_2y_1-u_0x_0)\\
+ &\quad -(u_0x_0-u_1y_2)\\
+ &= u_1y_2-u_2y_1.
+\end{aligned}
+\end{equation*}
+$$
+
+In general the two copies of $u_ix_i$ cancel, leaving
+$-\gamma_j-\alpha_k=(u\times y)_i$.
+
+Now $3s^2+1=0$ excludes characteristic three, so
+$\omega=(-1+3s)/2$ is a primitive cube root of unity. Each $P_i$ agrees
+with its remainder at $1,\omega,\omega^2$. These three values determine
+the remainder by interpolation. Each evaluation costs one product, and
+interpolation and recombination are linear. The three polynomials thus
+cost nine products in all.
 ```
 
-::::{dropdown} Nine-term coefficient table (scaled by $96$)
+```{figure} ./coefficient-cancellation.svg
+:name: fig-batched-cross-product-rank-cancellation
+:alt: The middle coefficients beta zero, one and two give the first cross product. Pair gamma zero with alpha one, gamma one with alpha two, and gamma two with alpha zero. Negating these sums gives components two, zero and one of the second cross product.
 
-| $j$ | $w_j$ | $a_j\in K^3$ | $b_j\in K^6$ (row-major $2b+k$) | $c_j\in K^6$ (row-major $2c+k$) |
+Each column shows the coefficients of one remainder. The middle
+coefficients give $u\times x$ directly. Each arc joins two coefficients
+whose sum gives a component of $-u\times y$.
+```
+
+The Lean lemma `cyclic_recovery` proves both output identities after
+multiplication by $3$. The rank proof in Lean and the calculator use
+the coefficient table below. The accompanying change of coordinates
+matches its rows to the nine evaluations $P_i(\omega^r)$.
+
+::::{dropdown} Coefficient table and change of coordinates
+
+Read $b_m$ as a $3\times2$ matrix $B_m$ in row-major order. Its columns
+also determine the output matrix $C_m=[\,B_m^{(1)}\;\; -B_m^{(0)}\,]$.
+The term has weight $w_m/96$. The Lean lemma
+`certificate9` checks all $108$ coordinates of the identity
+
+$$
+\begin{equation*}
+\sum_{m=0}^8 w_m a_m\otimes B_m\otimes C_m=96\,T.
+\end{equation*}
+$$
+
+| $m$ | $(i,r)$ | $w_m$ | $a_m\in K^3$ | $b_m\in K^6$ |
 | --- | --- | --- | --- | --- |
-| $0$ | $2$ | $(2,\,0,\,0)$ | $(0,\,0,\,4,\,0,\,0,\,4)$ | $(0,\,0,\,0,\,-4,\,4,\,0)$ |
-| $1$ | $-1$ | $(2,\,0,\,2)$ | $(0,\,6,\,4,\,0,\,0,\,-2)$ | $(6,\,0,\,0,\,-4,\,-2,\,0)$ |
-| $2$ | $-1$ | $(2,\,0,\,-2)$ | $(0,\,-6,\,4,\,0,\,0,\,-2)$ | $(-6,\,0,\,0,\,-4,\,-2,\,0)$ |
-| $3$ | $-1$ | $(2,\,2,\,2s)$ | $(4,\,-6s,\,0,\,6s,\,-4s,\,2)$ | $(-6s,\,-4,\,6s,\,0,\,2,\,4s)$ |
-| $4$ | $-1$ | $(2,\,3s-1,\,2s)$ | $(-6s-2,\,-6s,\,0,\,-3s-3,\,2s-2,\,2)$ | $(-6s,\,6s+2,\,-3s-3,\,0,\,2,\,2-2s)$ |
-| $5$ | $-1$ | $(2,\,-3s-1,\,2s)$ | $(6s-2,\,-6s,\,0,\,3-3s,\,2s+2,\,2)$ | $(-6s,\,2-6s,\,3-3s,\,0,\,2,\,-2s-2)$ |
-| $6$ | $-1$ | $(2,\,-2,\,-2s)$ | $(-4,\,6s,\,0,\,6s,\,-4s,\,2)$ | $(6s,\,4,\,6s,\,0,\,2,\,4s)$ |
-| $7$ | $-1$ | $(2,\,1-3s,\,-2s)$ | $(6s+2,\,6s,\,0,\,-3s-3,\,2s-2,\,2)$ | $(6s,\,-6s-2,\,-3s-3,\,0,\,2,\,2-2s)$ |
-| $8$ | $-1$ | $(2,\,3s+1,\,-2s)$ | $(2-6s,\,6s,\,0,\,3-3s,\,2s+2,\,2)$ | $(6s,\,6s-2,\,3-3s,\,0,\,2,\,-2s-2)$ |
+| $0$ | $(2,0)$ | $2$ | $(2,\,0,\,0)$ | $(0,\,0,\,4,\,0,\,0,\,4)$ |
+| $1$ | $(2,2)$ | $-1$ | $(2,\,0,\,2)$ | $(0,\,6,\,4,\,0,\,0,\,-2)$ |
+| $2$ | $(2,1)$ | $-1$ | $(2,\,0,\,-2)$ | $(0,\,-6,\,4,\,0,\,0,\,-2)$ |
+| $3$ | $(0,0)$ | $-1$ | $(2,\,2,\,2s)$ | $(4,\,-6s,\,0,\,6s,\,-4s,\,2)$ |
+| $4$ | $(0,1)$ | $-1$ | $(2,\,3s-1,\,2s)$ | $(-6s-2,\,-6s,\,0,\,-3s-3,\,2s-2,\,2)$ |
+| $5$ | $(0,2)$ | $-1$ | $(2,\,-3s-1,\,2s)$ | $(6s-2,\,-6s,\,0,\,3-3s,\,2s+2,\,2)$ |
+| $6$ | $(1,0)$ | $-1$ | $(2,\,-2,\,-2s)$ | $(-4,\,6s,\,0,\,6s,\,-4s,\,2)$ |
+| $7$ | $(1,2)$ | $-1$ | $(2,\,1-3s,\,-2s)$ | $(6s+2,\,6s,\,0,\,-3s-3,\,2s-2,\,2)$ |
+| $8$ | $(1,1)$ | $-1$ | $(2,\,3s+1,\,-2s)$ | $(2-6s,\,6s,\,0,\,3-3s,\,2s+2,\,2)$ |
 
+The pair $(i,r)$ identifies the evaluation $P_i(t)$ in
+[](#eq-batched-cross-product-rank-products) with $t=\omega^r$. For the
+cyclic permutation $(i,j,k)$, define
+
+$$
+\begin{equation*}
+\begin{aligned}
+f &= e_j-t e_k,\\
+D &= [\,e_j+t e_k\;\; t^2e_i\,],\\
+E &= [\,t^2e_i\;\; -e_j-t e_k\,].
+\end{aligned}
+\end{equation*}
+$$
+
+Indeed, $P_i(t)=(f^\top u)\langle D,X\rangle$ contributes
+$P_i(t)E/3$ to the output, since the weights for recovering
+$\alpha_i,\beta_i,\gamma_i$ are $1/3,t^2/3,t/3$, respectively.
+
+Use the matrices
+
+$$
+\begin{equation*}
+\begin{aligned}
+S&=\begin{pmatrix}1&0&3s\\-1&0&3s\\0&2&0\end{pmatrix},\\
+M&=\begin{pmatrix}0&1\\-2s&0\end{pmatrix}.
+\end{aligned}
+\end{equation*}
+$$
+
+Applying $S$ to the three vector factors of each determinant multiplies
+$T$ by $\det S=-12s$. Mixing the two columns by $M$ in the second
+factor and $M^{-\top}$ in the third preserves their pairing.
+
+Put $\rho=t^{-i}$. Substitution in each row gives
+
+$$
+\begin{equation*}
+\begin{aligned}
+w_m S a_m &= 4\rho f,\\
+S B_m M &= 8\rho D,\\
+S C_m M^{-\top} &= (\det S)\rho E.
+\end{aligned}
+\end{equation*}
+$$
+
+Since $\rho^3=1$, dividing the transformed term by $96\det S$ gives
+$f\otimes D\otimes E/3$.
 ::::
 
-The calculator evaluates both cross products on integer inputs. Over $\mathbb C$,
-it uses exact arithmetic with $s=\mathrm{i}/\sqrt3$ and shows how the
-$s$-terms cancel. Try switching from $\mathbb F_7$ to $\mathbb F_5$ to see
-how the field changes the optimal count.
+Over $\mathbb C$ the calculator uses exact arithmetic with
+$s=\mathrm{i}/\sqrt3$ and shows how the $s$-terms cancel. Switch from
+$\mathbb F_7$ to $\mathbb F_5$ to see how the field changes the optimal count.
 
 ```{anywidget} ./widgets/explorer.mjs
 :css: ./widgets/explorer.css
@@ -734,75 +811,73 @@ Hence $s=d/3$ satisfies $3s^2+1=0$.
 Two ways to compute $\det G$. Each dot on the right marks a $1$ in $P$.
 The dashed lines pair the entries exchanged by transposition. These three
 swaps give the minus sign in $\det G=-\det(W)^2$ via $G=WPW^\top$.
-Over $\mathbb R$ this contradicts the positive determinant on the left.
 ```
+
+**Recovering the cube root.** Under the hypotheses of
+[](#thm-batched-cross-product-rank), order the terms of any nine-term
+decomposition and form $W$ as in [](#lem-batched-cross-product-rank-gram).
+Then
+
+$$
+\begin{equation*}
+\omega=\frac{-1+d}{2},
+\qquad d=\frac{\det W}{(3/4)^4}
+\end{equation*}
+$$
+
+is a primitive cube root of unity. Interchanging two terms reverses the sign
+of $\det W$ and exchanges $\omega$ and $\omega^2$. The discriminant of
+$t^3-1$ is $-27=9(-3)$, so the interpolation polynomial and the
+determinant obstruction give the same square class.
+
+**Over the reals.** The Gram matrix $G$ is positive definite, so a basis
+with this Gram matrix would give $\operatorname{tr}(X^2)>0$ for every
+nonzero real $3\times3$ matrix $X$. The cross-product matrix itself
+contradicts this. For $X=J(e_0)$, we have
+$X^2=\operatorname{diag}(0,-1,-1)$ and $\operatorname{tr}(X^2)=-2$.
 
 ### Hesse configuration
 
-The proof uses only the trace products of the $Q_i$. The following geometric
-observation about the explicit complex decomposition is outside the Lean
+The proof uses only the trace products of the $Q_i$. The following
+geometric interpretation of the complex algorithm is outside the Lean
 formalization.
 
-Take $s=\mathrm{i}/\sqrt3$. Can one Hermitian inner product make each
-$Q_i$ self-adjoint? The cyclic symmetry multiplies one coordinate of
-$a_i$ by a phase, so it preserves every diagonal Hermitian metric.
-Try $H=\operatorname{diag}(1,h,k)$ with $h,k>0$.
-
-The kernel of $Q_i$ must be the orthogonal complement of its image
-$\mathbb C a_i$. Equivalently, $N_i^\top$ and $a_i^*H$ must have the
-same kernel, so $N_i$ must be proportional to $H\overline{a_i}$.
-Row $3$ of the coefficient table gives
+Take $s=\mathrm{i}/\sqrt3$ and $\omega=(-1+3s)/2$. The first factors in
+[](#eq-batched-cross-product-rank-products) give the nine points of the
+Hesse configuration directly. For each cyclic permutation $(i,j,k)$ and
+$t\in\{1,\omega,\omega^2\}$, the corresponding unit vector is
 
 $$
 \begin{equation*}
-\begin{aligned}
-\overline{a_3} &= 2(1,1,-s)^\top,\\
-N_3 &= -8(1,2,-3s)^\top.
-\end{aligned}
+\psi_{i,t}=\frac{e_j-t e_k}{\sqrt2}.
 \end{equation*}
 $$
 
-Comparing coordinates forces $h=2$ and $k=3$. With
-$H=\operatorname{diag}(1,2,3)$, the full table gives
+These are the vectors in Equation (14) of @stacey2016sic up to phase and
+order. Their twelve linearly dependent triples form the Hesse configuration,
+with three points on each line and four lines through each point.
 
-$$
-\begin{aligned}
-N_0 &= 8H\overline{a_0}, \\
-N_i &= -4H\overline{a_i}\quad (1\le i\le8).
-\end{aligned}
-$$
+Why do the projections in the proof become orthogonal projections here?
+The two columns of the second factor, $e_j+t e_k$ and $t^2e_i$, are
+orthogonal to $\psi_{i,t}$ for the Hermitian inner product $v^*w$, since
+$\overline t t=1$. Thus the projection along their span is
+$\Pi_{i,t}=\psi_{i,t}\psi_{i,t}^*$. In the coordinates of the coefficient
+table the same inner product has matrix $S^*S=2\operatorname{diag}(1,2,3)$,
+where $S$ is the change of basis given with the table.
 
-Thus the $Q_i$ are self-adjoint for the Hermitian inner product with matrix
-$H$. Set $D=H^{1/2}$ and normalize each $Da_i$ to a unit vector
-$\psi_i=Da_i/\|Da_i\|$. The corresponding orthogonal projections are
-
-$$
-\Pi_i=DQ_iD^{-1}=\psi_i\psi_i^*.
-$$
-
-Here $\|Da_0\|=2$ and $\|Da_i\|=4$ for $i>0$. With the Hermitian inner
-product $\langle x,y\rangle=x^*y$, we obtain for $i\ne j$
-$|\langle\psi_i,\psi_j\rangle|^2=\operatorname{tr}(\Pi_i\Pi_j)=1/4$.
-For each $j$, the trace pairing of $\sum_i\Pi_i$ with $\Pi_j$ is
-$1+8/4=3$, the same as for $3I_3$. Since the $\Pi_j$ form a basis and
-the trace pairing is nondegenerate, $\sum_i\Pi_i=3I_3$. Thus the nine
-operators $\Pi_i/3$ form a symmetric informationally complete positive
-operator-valued measure (SIC-POVM).
-
-To identify it, apply the unitary change of coordinates
+Index the nine vectors by $m=0,\ldots,8$. For $m\ne n$ we have
 
 $$
 \begin{equation*}
-(x,y,z)\longmapsto
-\left(\frac{x+\mathrm{i}z}{\sqrt2},
-      \frac{-x+\mathrm{i}z}{\sqrt2},y\right).
+|\psi_m^*\psi_n|^2=\operatorname{tr}(\Pi_m\Pi_n)=\tfrac14.
 \end{equation*}
 $$
 
-Up to phase and order, this gives the cyclic permutations of
-$(1,-\zeta_3^k,0)/\sqrt2$ for $k=0,1,2$. These are the Hesse SIC vectors
-of @stacey2016sic. Their twelve linearly dependent triples form the Hesse
-configuration, with three points on each line and four lines through each point.
+The trace pairing of $\sum_m\Pi_m$ with each $\Pi_n$ is $1+8/4=3$,
+the same as for $3I_3$. Since the projections form a basis and the
+trace pairing is nondegenerate, $\sum_m\Pi_m=3I_3$. Thus the operators
+$\Pi_m/3$ form a symmetric informationally complete positive operator-valued
+measure (SIC-POVM).
 
 ## Many columns
 

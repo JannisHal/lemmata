@@ -40,11 +40,11 @@ const C9 = [
   [[0n, 6n], [-2n, 6n], [3n, -3n], [0n, 0n], [2n, 0n], [-2n, -2n]],
 ];
 
-const ORBITS = [
-  { start: 0, span: 1, label: "axis" },
-  { start: 1, span: 2, label: "poles" },
-  { start: 3, span: 3, label: "C₃⁺" },
-  { start: 6, span: 3, label: "C₃⁻" },
+// Evaluation P_i(ω^r) corresponding to each certificate row after the change of basis.
+const EVALUATIONS = [
+  [2, 0], [2, 2], [2, 1],
+  [0, 0], [0, 1], [0, 2],
+  [1, 0], [1, 2], [1, 1],
 ];
 
 export const FIELDS = [
@@ -436,13 +436,13 @@ function render({ model, el }) {
 
   const tableWrap = h("div", { className: "bcp-table-wrap" });
   const table = h("table", { className: "bcp-table" });
-  const indexed = symbol => h("span", null, h("i", null, symbol), h("sub", null, h("i", null, "j")));
+  const indexed = symbol => h("span", null, h("i", null, symbol), h("sub", null, h("i", null, "m")));
   const thead = h("thead", null, h("tr", null,
-    h("th", { className: "col-orbit" }, "Group"),
-    h("th", { className: "col-j" }, h("i", null, "j")),
+    h("th", { className: "col-row" }, h("i", null, "m")),
+    h("th", { className: "col-eval" }, "(i, r)"),
     h("th", { className: "col-w" }, indexed("w")),
     h("th", { className: "col-num" }, indexed("a"), " · ", h("i", null, "u")),
-    h("th", { className: "col-num" }, indexed("b"), " · ", h("i", null, "x")),
+    h("th", { className: "col-num" }, indexed("b"), " · ", h("i", null, "X")),
     h("th", { className: "col-prod" }, indexed("p"))
   ));
   const tbody = h("tbody");
@@ -452,7 +452,7 @@ function render({ model, el }) {
   const recombLine = h(
     "div",
     { className: "bcp-recomb" },
-    "Multiply the two linear forms in each row to get ", indexed("p"), ". The sum ",
+    "In the coordinates of the coefficient table, ",
     h("span", { className: "bcp-frac" },
       "(1/96) ∑ ", indexed("w"), " ", indexed("p"), " ", indexed("c")
     ),
@@ -464,9 +464,6 @@ function render({ model, el }) {
 
   root.append(top, inputsSec, outputsSec, countSec, detailsEl);
   el.append(root);
-
-  const orbitByRow = new Map();
-  for (const o of ORBITS) orbitByRow.set(o.start, o);
 
   function showSelection() {
     for (let j = 0; j < prodSlots.length; j++) {
@@ -567,15 +564,12 @@ function render({ model, el }) {
     for (let j = 0; j < 9; j++) {
       const row = res.rows[j];
       const tr = h("tr", {
-        className: j === 1 || j === 3 || j === 6 ? "bcp-group-start" : "",
+        className: j === 3 || j === 6 ? "bcp-group-start" : "",
       });
 
-      const orb = orbitByRow.get(j);
-      if (orb) {
-        tr.append(h("td", { className: "col-orbit", rowspan: orb.span }, orb.label));
-      }
       tr.append(
-        h("td", { className: "col-j" }, String(j)),
+        h("td", { className: "col-row" }, String(j)),
+        h("td", { className: "col-eval" }, `(${EVALUATIONS[j].join(", ")})`),
         h("td", { className: "col-w" }, row.w > 0n ? `+${row.w}` : `${MINUS}${-row.w}`)
       );
 

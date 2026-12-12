@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="356" viewBox="0 0 448 281"
+     role="img" aria-labelledby="title description">
+  <title id="title">Recovering two cross products from three remainders</title>
+  <desc id="description">For each polynomial P, its linear coefficient β gives a component of u × x.
+    Pair its quadratic coefficient γ with the constant coefficient α of the next polynomial.
+    The three sums give components 2, 0 and 1 of −u × y, in that order.</desc>
+  <style>
+    svg {
+      --paper: #fff; --ink: #182d41; --muted: #455e70; --line: #d8e2e7;
+      --wash: #edf6f6; --teal: #00686c; --copper: #a34824;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --paper: #1c1917; --ink: #f0f3f6; --muted: #c2cdd4; --line: #444b50;
+        --wash: #163537; --teal: #79d8ce; --copper: #ffb584;
+      }
+    }
+    text {
+      fill: var(--ink); text-anchor: middle;
+      font: 21px "STIX Two Text", "Times New Roman", "Liberation Serif", serif;
+    }
+    .var { font-style: italic; }
+    .sub { font-size: 72%; }
+    .first { fill: var(--teal); font-size: 19px; }
+    .second { fill: var(--copper); font-size: 19px; }
+    .arc { fill: none; stroke: var(--copper); stroke-width: 1.6; }
+    .rule { stroke: var(--line); }
+    .dot { fill: var(--copper); }
+  </style>
+  <rect width="448" height="281" fill="var(--paper)"/>
+  <defs>
+    <g id="column">
+      <path class="rule" d="M-64 36 H64"/>
+      <rect x="-64" y="45" width="128" height="65" rx="3" fill="var(--wash)"/>
+      <circle class="dot" cx="-36" cy="151" r="2.7"/>
+      <circle class="dot" cx="36" cy="151" r="2.7"/>
+    </g>
+  </defs>
+  <!-- The middle coefficient is read straight down each column. -->
+  <g transform="translate(78 0)">
+    <use href="#column"/>
+    <text y="25"><tspan class="var">P</tspan><tspan class="sub" dy="4">0</tspan></text>
+    <text y="69" class="var">β<tspan class="sub" dy="4">0</tspan></text>
+    <text y="96" class="first">(<tspan class="var">u</tspan> × <tspan class="var">x</tspan>)<tspan class="sub" dy="4">0</tspan></text>
+    <text x="-36" y="136" class="var">α<tspan class="sub" dy="4">0</tspan></text>
+    <text x="36" y="136" class="var">γ<tspan class="sub" dy="4">0</tspan></text>
+  </g>
+  <g transform="translate(224 0)">
+    <use href="#column"/>
+    <text y="25"><tspan class="var">P</tspan><tspan class="sub" dy="4">1</tspan></text>
+    <text y="69" class="var">β<tspan class="sub" dy="4">1</tspan></text>
+    <text y="96" class="first">(<tspan class="var">u</tspan> × <tspan class="var">x</tspan>)<tspan class="sub" dy="4">1</tspan></text>
+    <text x="-36" y="136" class="var">α<tspan class="sub" dy="4">1</tspan></text>
+    <text x="36" y="136" class="var">γ<tspan class="sub" dy="4">1</tspan></text>
+  </g>
+  <g transform="translate(370 0)">
+    <use href="#column"/>
+    <text y="25"><tspan class="var">P</tspan><tspan class="sub" dy="4">2</tspan></text>
+    <text y="69" class="var">β<tspan class="sub" dy="4">2</tspan></text>
+    <text y="96" class="first">(<tspan class="var">u</tspan> × <tspan class="var">x</tspan>)<tspan class="sub" dy="4">2</tspan></text>
+    <text x="-36" y="136" class="var">α<tspan class="sub" dy="4">2</tspan></text>
+    <text x="36" y="136" class="var">γ<tspan class="sub" dy="4">2</tspan></text>
+  </g>
+  <!-- Pair γ_i with α_(i+1), including the wrap from P₂ back to P₀. -->
+  <path class="arc" d="M114 151 C114 193 188 193 188 151 M260 151 C260 193 334 193 334 151
+                       M42 151 C42 229 94 235 224 235 S406 229 406 151"/>
+  <text x="151" y="172" class="second">+</text>
+  <text x="297" y="172" class="second">+</text>
+  <text x="224" y="225" class="second">+</text>
+  <text x="151" y="206" class="second">−(<tspan class="var">u</tspan> × <tspan class="var">y</tspan>)<tspan class="sub" dy="4">2</tspan></text>
+  <text x="297" y="206" class="second">−(<tspan class="var">u</tspan> × <tspan class="var">y</tspan>)<tspan class="sub" dy="4">0</tspan></text>
+  <text x="224" y="261" class="second">−(<tspan class="var">u</tspan> × <tspan class="var">y</tspan>)<tspan class="sub" dy="4">1</tspan></text>
+</svg>

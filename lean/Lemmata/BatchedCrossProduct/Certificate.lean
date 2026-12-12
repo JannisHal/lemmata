@@ -1,6 +1,7 @@
 module
 
 public import Lemmata.BatchedCrossProduct.Defs
+public import Mathlib.LinearAlgebra.CrossProduct
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.LinearCombination
 
@@ -11,6 +12,41 @@ open scoped BigOperators
 open Lemmata.TensorRank
 
 namespace Lemmata.BatchedCrossProduct
+
+open scoped Matrix in
+/-- The three cyclic products evaluated at the cube roots of unity give both
+cross products. The three interpolated coefficients are scaled by 3. -/
+theorem cyclic_recovery {K : Type*} [CommRing K] (ω : K) (hω : ω ^ 2 + ω + 1 = 0)
+    (u x y : Fin 3 → K) :
+    let P (i : Fin 3) (t : K) :=
+      (u (i+1) - t * u (i+2)) * (x (i+1) + t * x (i+2) + t^2 * y i)
+    let α i := P i 1 + P i ω + P i (ω^2)
+    let β i := P i 1 + ω^2 * P i ω + ω * P i (ω^2)
+    let γ i := P i 1 + ω * P i ω + ω^2 * P i (ω^2)
+    ∀ i, β i = 3 * (u ⨯₃ x) i ∧ -(γ (i+1) + α (i+2)) = 3 * (u ⨯₃ y) i := by
+  intro P α β γ
+  have h3 : ω^3 = 1 := by linear_combination (ω - 1) * hω
+  have h4 : (ω^2)^2 = ω := by linear_combination ω * h3
+  have h6 : (ω^2)^3 = 1 := by rw [← pow_mul, Nat.mul_comm, pow_mul, h3, one_pow]
+  let a (i : Fin 3) := u (i+1) * x (i+1) - u (i+2) * y i
+  let b (i : Fin 3) := u (i+1) * x (i+2) - u (i+2) * x (i+1)
+  let c (i : Fin 3) := u (i+1) * y i - u (i+2) * x (i+2)
+  -- Reduction modulo t³ − 1, followed by three-point interpolation.
+  have eval (i : Fin 3) (t : K) (ht : t^3 = 1) :
+      P i t = a i + t * b i + t^2 * c i := by
+    dsimp only [P, a, b, c]
+    linear_combination -(u (i+2) * y i) * ht
+  have coeff (i : Fin 3) : α i = 3 * a i ∧ β i = 3 * b i ∧ γ i = 3 * c i := by
+    dsimp only [α, β, γ]
+    rw [eval i 1 (one_pow _), eval i ω h3, eval i (ω^2) h6, h4]
+    refine ⟨?_, ?_, ?_⟩
+    · linear_combination (b i + c i) * hω
+    · linear_combination (a i + c i) * hω + 2 * b i * h3 + c i * h4
+    · linear_combination (a i + b i) * hω + 2 * c i * h3 + b i * h4
+  -- In c (i+1) + a (i+2) the two copies of u i * x i cancel.
+  intro i
+  rw [(coeff i).2.1, (coeff (i+1)).2.2, (coeff (i+2)).1]
+  fin_cases i <;> simp [a, b, c, cross_apply, Fin.reduceFinMk] <;> ring
 
 /- The nine-term certificate is scaled by 96 = 3*2*4*4.
    All calculations take place in the coefficient ring; there are no
