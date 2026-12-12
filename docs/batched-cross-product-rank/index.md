@@ -143,8 +143,10 @@ Q_i = \frac{a_i N_i^\top}{m_{ii}}.
 \end{equation*}
 $$
 
-With this normalization, the second condition determines the pairwise traces.
-Indeed,
+There are nine projections and $\dim K^{3\times3}=9$. If the $Q_i$ form a
+basis, the Gram determinant of the trace pairing must agree up to a square
+with its value in the basis of matrix units. The second identity for the
+$m_{ij}$ gives every entry of the Gram matrix.
 
 $$
 \begin{equation*}
@@ -160,8 +162,9 @@ $$
 \end{equation*}
 $$
 
-Applying [](#lem-batched-cross-product-rank-gram) yields a solution of
-$3s^2+1=0$ in $K$.
+In [](#lem-batched-cross-product-rank-gram) we show that this matrix is
+nonsingular, so the $Q_i$ do form a basis. Comparing the two determinants
+then gives a solution of $3s^2+1=0$ in $K$.
 ```
 
 ```{prf:corollary} Rational, real and complex ranks
@@ -303,7 +306,29 @@ $3s^2+1=0$, then $\mathrm{R}_K(T)\le9$.
 ```{prf:proof} of [](#prop-batched-cross-product-rank-upper-nine)
 :nonumber:
 
-In the table below, replace $s$ by an indeterminate $t$ and read the vectors
+Rows $0,1,2,3,6$ determine the entire table below. To see how, put
+$\zeta_3=(-1+3s)/2$ and $D=\operatorname{diag}(1,\zeta_3,1)$.
+Applying $D$ to all three arguments of a determinant multiplies it by
+$\zeta_3$. To cancel this factor in each column, scale the first column
+of $B$ and the second column of $C$ by $\zeta_3^{-1}$. The resulting
+transformation preserves $T$.
+
+$$
+\begin{aligned}
+a &\longmapsto Da,\\
+B &\longmapsto DB\operatorname{diag}(\zeta_3^{-1},1),\\
+C &\longmapsto DC\operatorname{diag}(1,\zeta_3^{-1}).
+\end{aligned}
+$$
+
+The transformation fixes rows $0,1,2$ and permutes the other six in
+two cycles, $(3\,4\,5)$ and $(6\,7\,8)$. For example, the first factor in
+row $3$, divided by two, runs through $(1,1,s)$, $(1,\zeta_3,s)$ and
+$(1,\zeta_3^2,s)$. In a sum over either orbit of length three, any
+coefficient multiplied by $\zeta_3$ or $\zeta_3^2$ at each step cancels
+because $1+\zeta_3+\zeta_3^2=0$.
+
+To verify the decomposition, replace $s$ by an indeterminate $t$ and read the vectors
 $b_j(t),c_j(t)$ in row-major order $(b,k)\mapsto 2b+k$. With the entries of
 $T$ viewed as integers, the table gives the following congruence over
 $\mathbb Z[t]$.
@@ -327,21 +352,6 @@ excludes characteristic three. Since $\operatorname{char}(K)\ne2$ by
 hypothesis, $96=2^5\cdot3$ is invertible. The weights $w_j/96$ therefore
 give the claimed decomposition.
 ```
-
-The table has a cyclic symmetry of order three. Let $\zeta_3=(-1+3s)/2$,
-$D=\operatorname{diag}(1,\zeta_3,1)$, $P=\operatorname{diag}(\zeta_3^2,1)$
-and $R=\operatorname{diag}(1,\zeta_3^2)$. The transformation
-
-$$
-(a,B,C)\longmapsto (Da,DBP,DCR)
-$$
-
-permutes the terms and preserves both column determinants because
-$\det(D)\,\zeta_3^2 = \zeta_3^3 = 1$.
-Under this action the nine terms split into three fixed points — the axis
-$a_0/2=(1,0,0)$ with weight ${+}2$ and two poles $a_{1,2}/2=(1,0,\pm1)$ —
-together with two orbits of size three, $a_{3,4,5}/2=(1,\zeta_3^m,s)$ and
-$a_{6,7,8}/2=(1,-\zeta_3^m,-s)$ (${m=0,1,2}$), each with weight ${-}1$.
 
 ::::{dropdown} Nine-term coefficient table (scaled by $96$)
 
@@ -490,10 +500,11 @@ Each contributes $4/3$ to $\langle T,T\rangle=12$.
 
 ## Pairs of terms
 
-For a pair of terms $i\ne j$, consider the matrix
-$[\,a_i\;a_j\;B_i\;B_j\,]$. We compare the $3\times3$ minor $m_{ij}$
-formed from $a_i$ and the two columns of $B_j$ with the minor $m_{ji}$
-obtained by interchanging $i$ and $j$.
+To compare $m_{ij}$ and $m_{ji}$ for $i\ne j$, we choose a nonzero covector
+$n^\top$ annihilating both $a_i$ and $a_j$. This reduces the two $3\times3$
+determinants to $2\times2$ determinants. The block identities force their
+second rows to lie on the same line. Interchanging $i$ and $j$ inverts
+the factor of proportionality, so we can eliminate it by multiplication.
 
 :::::{figure}
 :name: fig-batched-cross-product-rank-charts
@@ -508,10 +519,9 @@ obtained by interchanging $i$ and $j$.
 ::::
 
 In (a), each square in the lower grid represents a $2\times2$ block of
-$VF^{-1}U$ in [](#eq-batched-cross-product-rank-block). In (b), the common normal
-$n$ gives two rows $u_i,u_j$ in the kernel of $w\mapsto w\cdot v_i$.
-This kernel is a line, which lets us compare the determinants in
-[](#lem-batched-cross-product-rank-minors).
+$VF^{-1}U$ in [](#eq-batched-cross-product-rank-block). In (b), the rows
+$u_i=n^\top B_i$ and $u_j=n^\top B_j$ both lie in the kernel of
+$w\mapsto w\cdot v_i$, where $v_i=n^\top C_i$.
 :::::
 
 ```{prf:lemma} A determinant identity for pairs of rank-one terms
@@ -547,25 +557,15 @@ p_k \times n
 \end{equation*}
 $$
 
-For rows $w,z\in K^2$, write $\det(w,z)=w_0z_1-w_1z_0$.
-The Binet–Cauchy identity gives, for $k,\ell\in\{i,j\}$,
+Write $u_k=n^\top B_k$ and $v_k=n^\top C_k$ for the two-component rows
+obtained from each term. For $k,\ell\in\{i,j\}$, the Binet–Cauchy identity
+expresses $m_{k\ell}$ as a determinant of two rows.
 
 $$
 \begin{equation*}
 \begin{aligned}
 m_{k\ell} &= (p_k \times n) \cdot \bigl(B_\ell^{(0)} \times B_\ell^{(1)}\bigr) \\
-&= \det\bigl(p_k^\top B_\ell,\; n^\top B_\ell\bigr).
-\end{aligned}
-\end{equation*}
-$$
-
-Define four row vectors in $K^2$ by
-
-$$
-\begin{equation*}
-\begin{aligned}
-u_k &= n^\top B_k, & v_k &= n^\top C_k, \\
-A_k &= p_k^\top B_k, & E_k &= p_k^\top C_k.
+&= \det\bigl(p_k^\top B_\ell,\; u_\ell\bigr).
 \end{aligned}
 \end{equation*}
 $$
@@ -599,9 +599,10 @@ $$
 \end{aligned}
 $$ (eq-batched-cross-product-rank-contraction)
 
-For $k\in\{i,j\}$, put $x=A_k\cdot v_k$ and $y=E_k\cdot u_k$. Applying
-[](#eq-batched-cross-product-rank-contraction) to the two diagonal entries of
-$V_kF^{-1}U_k=I_2$ gives
+Fix $k\in\{i,j\}$ and put $x=(p_k^\top B_k)\cdot v_k$ and
+$y=(p_k^\top C_k)\cdot u_k$. By [](#eq-batched-cross-product-rank-contraction),
+the two diagonal entries of the $(k,k)$ block in
+[](#eq-batched-cross-product-rank-block) give
 
 $$
 \begin{equation*}
@@ -620,28 +621,28 @@ $$
 $$
 
 since the kernel of a nonzero linear form on $K^2$ is a line.
-As $A_k\cdot v_k=x\ne0$, the row $A_k$ lies outside this line.
-It follows that $m_{kk}=\det(A_k,u_k)\ne0$.
+The first row $p_k^\top B_k$ lies outside this line since its dot product
+with $v_k$ is $x\ne0$. Hence $m_{kk}=\det(p_k^\top B_k,u_k)\ne0$.
 
 **Step 3. Show that the rows are proportional.** Now apply
 [](#eq-batched-cross-product-rank-contraction) to the bottom row of the
-off-diagonal block $V_jF^{-1}U_i=0$. The left entry gives
-$u_j\cdot v_i=0$. Thus $u_j$ lies on the line $Ku_i$,
-so $u_j=ru_i$ for some $r\in K^\times$. The right entry gives
+$(j,i)$ block, which is zero. The left entry gives
+$u_j\cdot v_i=0$. Since $u_j\ne0$ lies on the line $Ku_i$, we have
+$u_j=ru_i$ for some $r\in K^\times$. The right entry gives
 
 $$
 \begin{equation*}
 \begin{aligned}
 2(p_i^\top B_j)\cdot v_i
-  &= E_i\cdot u_j\\
-  &= r E_i\cdot u_i\\
-  &= -r A_i\cdot v_i,
+  &= (p_i^\top C_i)\cdot u_j\\
+  &= r(p_i^\top C_i)\cdot u_i\\
+  &= -r(p_i^\top B_i)\cdot v_i,
 \end{aligned}
 \end{equation*}
 $$
 
-where the last equality uses $y=-x$ from Step 2. Thus
-$2p_i^\top B_j+rA_i$ also lies in $Ku_i=Ku_j$.
+where the last equality uses $y=-x$ from Step 2 with $k=i$. Thus
+$p_i^\top(2B_j+rB_i)$ also lies in $Ku_i=Ku_j$.
 
 **Step 4. Compare the determinants.** The determinant of two rows on
 the same line vanishes. Using $u_j=ru_i$, we obtain
@@ -649,8 +650,8 @@ the same line vanishes. Using $u_j=ru_i$, we obtain
 $$
 \begin{equation*}
 \begin{aligned}
-0 &= \det(2p_i^\top B_j+rA_i,u_j)\\
-  &= 2m_{ij}+r\det(A_i,ru_i)\\
+0 &= \det\bigl(p_i^\top(2B_j+rB_i),u_j\bigr)\\
+  &= 2m_{ij}+r\det(p_i^\top B_i,ru_i)\\
   &= 2m_{ij}+r^2 m_{ii}.
 \end{aligned}
 \end{equation*}
@@ -742,8 +743,27 @@ The proof uses only the trace products of the $Q_i$. The following geometric
 observation about the explicit complex decomposition is outside the Lean
 formalization.
 
-Take $s=\mathrm{i}/\sqrt3$ and let $H=\operatorname{diag}(1,2,3)$. The column
-cross products in the table satisfy
+Take $s=\mathrm{i}/\sqrt3$. Can one Hermitian inner product make each
+$Q_i$ self-adjoint? The cyclic symmetry multiplies one coordinate of
+$a_i$ by a phase, so it preserves every diagonal Hermitian metric.
+Try $H=\operatorname{diag}(1,h,k)$ with $h,k>0$.
+
+The kernel of $Q_i$ must be the orthogonal complement of its image
+$\mathbb C a_i$. Equivalently, $N_i^\top$ and $a_i^*H$ must have the
+same kernel, so $N_i$ must be proportional to $H\overline{a_i}$.
+Row $3$ of the coefficient table gives
+
+$$
+\begin{equation*}
+\begin{aligned}
+\overline{a_3} &= 2(1,1,-s)^\top,\\
+N_3 &= -8(1,2,-3s)^\top.
+\end{aligned}
+\end{equation*}
+$$
+
+Comparing coordinates forces $h=2$ and $k=3$. With
+$H=\operatorname{diag}(1,2,3)$, the full table gives
 
 $$
 \begin{aligned}
@@ -763,9 +783,11 @@ $$
 Here $\|Da_0\|=2$ and $\|Da_i\|=4$ for $i>0$. With the Hermitian inner
 product $\langle x,y\rangle=x^*y$, we obtain for $i\ne j$
 $|\langle\psi_i,\psi_j\rangle|^2=\operatorname{tr}(\Pi_i\Pi_j)=1/4$.
-The table also gives $\sum_i\Pi_i=3I_3$, so the nine operators $\Pi_i/3$
-form a symmetric informationally complete positive operator-valued measure
-(SIC-POVM).
+For each $j$, the trace pairing of $\sum_i\Pi_i$ with $\Pi_j$ is
+$1+8/4=3$, the same as for $3I_3$. Since the $\Pi_j$ form a basis and
+the trace pairing is nondegenerate, $\sum_i\Pi_i=3I_3$. Thus the nine
+operators $\Pi_i/3$ form a symmetric informationally complete positive
+operator-valued measure (SIC-POVM).
 
 To identify it, apply the unitary change of coordinates
 
