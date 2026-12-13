@@ -5,13 +5,14 @@ subject: math.OC
 cross_lists: [math.FA, quant-ph]
 topics: [bell-inequalities]
 abstract: >-
-  We prove $1.44356675 \lt K_G(3) \lt 1.445215237167$. For the lower bound we pair
-  rotations of a degree-21 spherical kernel and use an exhaustive search
-  over 142 auxiliary rows. A finite matrix with 810,000 rows and columns
-  already gives a ratio above $1.44355635>1/\ln 2$. For the upper bound we
+  We prove $1.4437647676 \lt K_G(3) \lt 1.445215237167$. For the lower bound
+  we use four rotations of a degree-21 spherical kernel. A positive polynomial
+  filter and a bound on the error from high harmonics allow a new use of an
+  exhaustive search over 142 auxiliary rows. A finite matrix of order 810,000
+  gives a ratio above $1.4437544709>1/\ln 2$. For the upper bound we
   choose the latitude conditionally on the sign profile in the construction
   of Marseille Team Maths. Both arguments include reproducible certificates.
-  Lean proves the companion signing lemma and the lower-bound implications
+  Lean proves the signing and comparison lemmas and the lower-bound implications
   from the spherical and finite-grid estimates. A separate witness gives
   $K_G(5),K_G(6)>1.49936483533988$.
 contributors:
@@ -20,27 +21,27 @@ ai_use: >-
   OpenAI Codex assisted with the literature search, matrix optimization, certificates,
   exposition and Lean proofs. Claude Opus 5.5 (Anthropic) formalized the vector checks
   and passage to unit vectors, reviewed the text and replayed certificates. Codex
-  developed the 141-row and 301-row extensions, their numerical and integer checks,
-  Lean updates, and the rotation argument and arithmetic for the global upper bound.
-  For the 1202-row witness, Codex developed the joint comparison, row splitting, search,
-  integer certificates and Lean proofs. A second agent (Claude, Anthropic) drafted
-  that section and wrote a separate Rust verifier. It reproduced both high-region
-  maxima on the supplied records and the exact vector payoffs for the 601-row parent
-  and its 1202-row split. Coverage and the complement for those records rely on the
-  primary certificate. On the refitted witness it independently enumerated the high
-  region and reproduced the rational vector score. It checked the source geometry
-  numerically and identified the signed icosahedral relabelings and finite-grid sign
-  strategies used to test the harmonic matrix. Codex derived the Haar residual estimate,
-  changed-parent witness and harmonic-family ceilings and implemented their verification.
-  The KG3 collaborator fitted the rectangular games, wrote their exact Rust search and
-  tested the parent residual. Codex rechecked the first two searches, certified the
-  rectangular ceilings and 49,152-setting score, and developed the comparison-rounding
-  witness, replay and Lean arithmetic. For the bound above $1/\ln 2$, Codex developed
-  the spherical argument, search, integer verifiers, entry calculator, exposition and
-  Lean lemmas. Codex wrote a second scorer and repeated one start with a second
-  prefix search.
-  Codex developed the paired rotations, degree-21 kernel, search, verifiers,
-  profile-dependent law, degree-13 ceilings, exposition and new Lean proofs.
+  developed the 141-row and 301-row extensions, rotation argument, arithmetic and
+  Lean updates. For the 1202-row witness, Codex developed the joint comparison,
+  row splitting, search, certificates and Lean proofs. A second agent (Claude,
+  Anthropic) drafted that section and wrote a Rust verifier. It reproduced both
+  high-region maxima on the supplied records and the exact vector payoffs for the
+  601-row parent and its 1202-row split. Coverage and the complement rely on the
+  primary certificate. On the refitted witness it enumerated the high region and
+  reproduced the rational vector score. It checked the source geometry numerically
+  and identified the signed icosahedral relabelings and finite-grid sign strategies.
+  Codex derived and verified the Haar residual estimate, changed-parent witness
+  and harmonic-family ceilings. The KG3 collaborator fitted the rectangular games,
+  wrote their exact Rust search and tested the parent residual. Codex rechecked the
+  first two searches, certified the rectangular ceilings and 49,152-setting score,
+  and developed the comparison-rounding witness, replay and Lean arithmetic.
+  For the bound above $1/\ln 2$, Codex developed the spherical argument, search,
+  verifiers, entry calculator, exposition and Lean lemmas. Codex wrote a second
+  scorer and repeated one start with a second prefix search. Codex developed the
+  paired rotations, degree-21 kernel, profile-dependent law and degree-13 ceilings.
+  For four rotations, Codex optimized the positive filter and diagonal weights,
+  developed the high-harmonic estimate and the four-rotation test, and wrote
+  the proof, verifiers and Lean implications.
 acknowledgements: >-
   Research reported in this paper was partially supported by the Berlin Mathematics
   Research Center MATH$^+$ (EXC-2046/2, project ID 390685689), funded by the Deutsche
@@ -50,10 +51,43 @@ acknowledgements: >-
 native_computation: true
 pages:
   - index.md
+  - four-rotations.md
   - paired-rotations.md
   - profile-latitudes.md
   - logarithmic-threshold.md
 exports:
+  - name: Lemmata.GrothendieckLowerBounds.signed_dominance
+    kind: theorem
+    page: four-rotations.md
+    label: lem-grothendieck-lower-bounds-four-dominance
+  - name: Lemmata.GrothendieckLowerBounds.unlisted_rotation
+    kind: theorem
+    page: four-rotations.md
+    label: lem-grothendieck-lower-bounds-four-unlisted
+  - name: Lemmata.GrothendieckLowerBounds.rotation_price
+    kind: theorem
+    page: four-rotations.md
+    label: lem-grothendieck-lower-bounds-four-price
+  - name: Lemmata.GrothendieckLowerBounds.four_rotation_split
+    kind: theorem
+    page: four-rotations.md
+    label: lem-grothendieck-lower-bounds-four-split
+  - name: Lemmata.GrothendieckLowerBounds.four_rotation_gain
+    kind: theorem
+    page: four-rotations.md
+    label: lem-grothendieck-lower-bounds-four-gain
+  - name: Lemmata.GrothendieckLowerBounds.four_rotation_endpoint
+    kind: theorem
+    page: four-rotations.md
+    label: lem-grothendieck-lower-bounds-four-endpoint
+  - name: Lemmata.GrothendieckLowerBounds.order_three_four_grid
+    kind: theorem
+    page: four-rotations.md
+    label: thm-grothendieck-lower-bounds-four-grid
+  - name: Lemmata.GrothendieckLowerBounds.order_three_four
+    kind: theorem
+    page: four-rotations.md
+    label: thm-grothendieck-lower-bounds-four
   - name: Lemmata.GrothendieckLowerBounds.order_three_paired
     kind: theorem
     page: index.md

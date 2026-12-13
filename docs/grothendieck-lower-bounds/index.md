@@ -8,18 +8,19 @@ title: Bounds for finite-order Grothendieck constants
 For the real Grothendieck constant of order three we obtain
 
 $$
-1.44356675 < K_G(3) < 1.445215237167 .
+1.4437647676 < K_G(3) < 1.445215237167 .
 $$ (eq-grothendieck-lower-bounds-bound)
 
-The [lower bound](paired-rotations.md) uses a degree-21 polynomial
-kernel on the sphere. We pair each rotation with a half-turn about its
-axis. This controls the average even when an individual rotation exceeds
-the cutoff. The [upper bound](profile-latitudes.md) uses the sign
+The [lower bound](four-rotations.md) uses a degree-21 polynomial
+kernel on the sphere. A new positive filter lets us reuse the
+[cyclic enumeration](paired-rotations.md) with a different kernel.
+We control the error from high harmonics and bound the average over
+four rotations about each axis. The [upper bound](profile-latitudes.md) uses the sign
 profiles of @marseille2026real with a different probability distribution.
 Their Theorem 1.1 gives $K_G(3)\le1.4452157418528$. Choosing the latitude
 conditionally on the profile reduces that endpoint by $0.0000005046858$.
 
-Both proofs are computer assisted. The [lower-bound archive](certificate-k3-paired/verification.zip)
+Both proofs are computer assisted. The [lower-bound archive](certificate-k3-four/verification.zip)
 contains the search, integer data and verification code. The
 [upper-bound archive](certificate-k3-latitudes/verification.zip)
 contains the original data, the new distribution and two evaluations.
@@ -51,7 +52,29 @@ different quantities.
 Lean expresses $K_G(d)>x$ by a finite witness. A matrix with a classical upper bound
 $B>0$ has unit vectors in $\mathbb R^d$ whose value exceeds $xB$.
 
-## The lower bound from paired rotations
+## The lower bound from four rotations
+
+The [new kernel](four-rotations.md) has classical score below
+$0.692633607932$ and vector score one on the sphere. The corresponding
+finite quadrature matrices give $K_G(3)>1.4437647676$ by the
+[transfer theorem](four-rotations.md#thm-grothendieck-lower-bounds-four).
+Already the [order-900 example](four-rotations.md#thm-grothendieck-lower-bounds-four-grid)
+has $810\,000$ rows and columns and ratio above $1.4437544709$.
+
+We keep the 142 rows of the earlier cyclic search and change the
+harmonic multipliers. Of 406,117 signings reaching the new fine grid,
+12,908 exceed the individual cutoff. The [price test](four-rotations.md#lem-grothendieck-lower-bounds-four-price)
+reduces the half-turn calculation to 3,693,196 choices. Of those, 206
+exceed the pair cutoff. Completing each such pair with its quarter-turn
+requires 618,670 choices in total. Every resulting sum satisfies the
+four-rotation cutoff.
+
+For a [full replay](four-rotations.md#kg3-four-replay), run
+`bash replay.sh 4 full` in the extracted [archive](certificate-k3-four/verification.zip).
+The default `bash replay.sh 4` checks the new calculation using
+the archived cyclic lists.
+
+## The earlier lower bound from paired rotations
 
 For the [degree-21 kernel](paired-rotations.md), write $M$ for the
 supremum of its classical scores. Its degree-one multiplier is one.
@@ -1694,7 +1717,7 @@ published local-model estimate for order three.
 
 | Order | Previously reported ratio | New rigorous lower bound |
 | --- | --- | --- |
-| $3$ | $\approx1.438746$ | $>1.44356675$ |
+| $3$ | $\approx1.438746$ | $>1.4437647676$ |
 | $5$ | $\approx1.498904$ | $>1.49936483533988$ |
 | $6$ | $\approx1.498904$, by monotonicity | $>1.49936483533988$ |
 
@@ -1715,6 +1738,13 @@ revision. It is used without modification. Its published classical upper-bound
 computation remains a cited input to this result.
 
 ## Formal scope
+
+For [four rotations](four-rotations.md), `FourRotations.lean` proves
+the diagonal dominance inequality on signs, the score comparison outside
+the retained list, the general price test, the four-way split, the
+normalization and endpoint inequalities, and two conditional transfers
+to strict lower bounds. The harmonic analysis, construction of the
+finite matrices and large enumerations are external to Lean.
 
 For [paired rotations](paired-rotations.md), `PairedRotations.lean` proves
 the companion signing lemma, the scalar estimate on $M$ and the two
