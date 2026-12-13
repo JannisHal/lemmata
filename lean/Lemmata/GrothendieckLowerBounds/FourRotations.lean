@@ -31,10 +31,17 @@ theorem signed_dominance {n : ℕ} (R : BellMatrix n n) (a : Fin n → ℝ)
   simp only [sum_ite_eq, mem_univ, ite_true] at h
   linarith only [h, hR i]
 
-/-- An unlisted signing has coarse score at most 0.69272. The error
-inequality includes a multiple of the low-degree field. -/
-theorem unlisted_rotation {x y : ℝ} (hcoarse : x + y ≤ 0.69272)
-    (herror : 0.00006205 * x - y ≤ 0.00006356) : x < 0.6927406 := by
+/-- The arc crossing and Legendre estimates bound the energy W in
+the high degrees. B is the squared degree-one moment. -/
+theorem arc_energy {B W A : ℝ} (h : 1.18 * W ≤ A)
+    (hu : A ≤ 42 * 0.020001 / 3.14) (he : B + W ≤ 1) :
+    4.4 * W < 1 ∧ B + (1 + 0.371 * 4.4) * W ≤ 1.371 := by
+  constructor <;> linarith only [h, hu, he]
+
+/-- The score on the coarse grid is y. The difference x - y includes
+the adjustment to the first harmonic and the high-degree error. -/
+theorem unlisted_rotation {x y : ℝ} (hcoarse : y ≤ 0.69272)
+    (herror : x - y < 0.00004578) : x < 0.69276578 := by
   linarith only [hcoarse, herror]
 
 /-- A maximizing companion sign must pass every price test. -/
@@ -72,17 +79,17 @@ theorem four_rotation_split {a b c d u : ℝ}
 
 /-- The good-axis bound after the change of filter, including the
 meridian and coefficient errors. -/
-theorem four_rotation_gain {r : ℝ} (hr : 1.00016692657008 ≤ r) :
-    0.6927406 / r + 0.000000000005 < 0.692624982493 := by
+theorem four_rotation_gain {r : ℝ} (hr : 1.00020607187411 ≤ r) :
+    0.69276578 / r + 0.000000000005 < 0.692623049876 := by
   have pos : 0 < r := by linarith only [hr]
   rw [← lt_sub_iff_add_lt, div_lt_iff₀ pos]
   linarith only [hr]
 
 /-- The exceptional-axis contribution can be absorbed at the new endpoint. -/
 theorem four_rotation_endpoint {M a b e : ℝ} (ha : a ≤ 0.998000008261)
-    (hb : b ≤ 0.001975696007) (he : e ≤ 0.000025436227)
-    (hM : M ≤ max 0.692600 (a * 0.692624982493 + b * M + e)) :
-    M < 0.692633607932 := by
+    (hb : b ≤ 0.001975696112) (he : e ≤ 0.000025436144)
+    (hM : M ≤ max 0.692600 (a * 0.692623049876 + b * M + e)) :
+    M < 0.692631675353 := by
   rcases le_max_iff.mp hM with small | large
   · linarith only [small]
   by_contra! h
@@ -91,21 +98,21 @@ theorem four_rotation_endpoint {M a b e : ℝ} (ha : a ≤ 0.998000008261)
 
 private theorem four_transfer {n m : ℕ} (H : BellMatrix n m)
     (x : Fin n → Fin 3 → ℝ) (y : Fin m → Fin 3 → ℝ)
-    {M r s t : ℝ} (hM : M ≤ 0.692633607932)
+    {M r s t : ℝ} (hM : M ≤ 0.692631675353)
     (hc : ClassicalUpper H M) (hx : UnitVectors x) (hy : UnitVectors y)
-    (hs : 0 ≤ s) (hr : s ≤ r) (ht : t * 0.692633607932 < s ^ 2)
+    (hs : 0 ≤ s) (hr : s ≤ r) (ht : t * 0.692631675353 < s ^ 2)
     (hQ : r ^ 2 ≤ vectorObj H x y) : GrothendieckLowerBound 3 t := by
-  refine ⟨n, m, H, 0.692633607932, by norm_num, fun d hd => (hc d hd).trans hM,
+  refine ⟨n, m, H, 0.692631675353, by norm_num, fun d hd => (hc d hd).trans hM,
     x, y, hx, hy, ?_⟩
   exact (ht.trans_le (pow_le_pow_left₀ hs hr 2)).trans_le hQ
 
 /-- The order-900 finite witness, conditional on its score bounds. -/
 theorem order_three_four_grid {n m : ℕ} (H : BellMatrix n m)
     (x : Fin n → Fin 3 → ℝ) (y : Fin m → Fin 3 → ℝ)
-    {M r : ℝ} (hM : M ≤ 0.692633607932)
+    {M r : ℝ} (hM : M ≤ 0.692631675353)
     (hc : ClassicalUpper H M) (hx : UnitVectors x) (hy : UnitVectors y)
     (hr : 0.999996434097824 ≤ r) (hQ : r ^ 2 ≤ vectorObj H x y) :
-    GrothendieckLowerBound 3 1.4437544709 :=
+    GrothendieckLowerBound 3 1.4437584993 :=
   four_transfer H x y hM hc hx hy (by norm_num) hr (by norm_num) hQ
 
 /-- The four-rotation estimates imply the new strict lower bound.
@@ -113,11 +120,11 @@ The hypotheses on spherical integration and quadrature are external. -/
 theorem order_three_four {n m : ℕ} (H : BellMatrix n m)
     (x : Fin n → Fin 3 → ℝ) (y : Fin m → Fin 3 → ℝ)
     {M a b e r : ℝ} (ha : a ≤ 0.998000008261)
-    (hb : b ≤ 0.001975696007) (he : e ≤ 0.000025436227)
-    (hM : M ≤ max 0.692600 (a * 0.692624982493 + b * M + e))
+    (hb : b ≤ 0.001975696112) (he : e ≤ 0.000025436144)
+    (hM : M ≤ max 0.692600 (a * 0.692623049876 + b * M + e))
     (hc : ClassicalUpper H M) (hx : UnitVectors x) (hy : UnitVectors y)
     (hr : 1 - 1 / (10 : ℝ) ^ 12 ≤ r) (hQ : r ^ 2 ≤ vectorObj H x y) :
-    GrothendieckLowerBound 3 1.4437647676 :=
+    GrothendieckLowerBound 3 1.443768796 :=
   four_transfer H x y (four_rotation_endpoint ha hb he hM).le hc hx hy (by norm_num) hr
     (by norm_num) hQ
 

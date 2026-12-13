@@ -5,11 +5,11 @@ subject: math.OC
 cross_lists: [math.FA, quant-ph]
 topics: [bell-inequalities]
 abstract: >-
-  We prove $1.4437647676 \lt K_G(3) \lt 1.445215237167$. For the lower bound
+  We prove $1.443768796 \lt K_G(3) \lt 1.445215237167$. For the lower bound
   we use four rotations of a degree-21 spherical kernel. A positive polynomial
   filter and a bound on the error from high harmonics allow a new use of an
   exhaustive search over 142 auxiliary rows. A finite matrix of order 810,000
-  gives a ratio above $1.4437544709>1/\ln 2$. For the upper bound we
+  gives a ratio above $1.4437584993>1/\ln 2$. For the upper bound we
   choose the latitude conditionally on the sign profile in the construction
   of Marseille Team Maths. Both arguments include reproducible certificates.
   Lean proves the signing and comparison lemmas and the lower-bound implications
@@ -40,7 +40,7 @@ ai_use: >-
   scorer and repeated one start with a second prefix search. Codex developed the
   paired rotations, degree-21 kernel, profile-dependent law and degree-13 ceilings.
   For four rotations, Codex optimized the positive filter and diagonal weights,
-  developed the high-harmonic estimate and the four-rotation test, and wrote
+  developed the arc bound and the four-rotation test, and wrote
   the proof, verifiers and Lean implications.
 acknowledgements: >-
   Research reported in this paper was partially supported by the Berlin Mathematics
@@ -60,6 +60,10 @@ exports:
     kind: theorem
     page: four-rotations.md
     label: lem-grothendieck-lower-bounds-four-dominance
+  - name: Lemmata.GrothendieckLowerBounds.arc_energy
+    kind: theorem
+    page: four-rotations.md
+    label: lem-grothendieck-lower-bounds-four-arc
   - name: Lemmata.GrothendieckLowerBounds.unlisted_rotation
     kind: theorem
     page: four-rotations.md
