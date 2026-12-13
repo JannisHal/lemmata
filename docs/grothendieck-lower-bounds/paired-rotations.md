@@ -2,8 +2,8 @@
 title: Paired rotations and a degree-21 kernel
 ---
 
-Pairing each rotation with a half-turn gives the [lower bound](index.md#eq-grothendieck-lower-bounds-bound)
-$K_G(3)>1.44356675$. We use the [same convention for the ratio](index.md#the-constants)
+Pairing each rotation with a half-turn gives the earlier lower bound
+$K_G(3)>1.44356675$. The [four-rotation proof](four-rotations.md) reuses the cyclic enumeration below. We use the [same convention for the ratio](index.md#the-constants)
 as on the main page. The [archive](certificate-k3-paired/verification.zip)
 contains the integer data, both search implementations, the original
 records in compressed form and the verification scripts.
