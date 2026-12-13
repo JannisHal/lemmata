@@ -5,28 +5,27 @@ subject: math.OC
 cross_lists: [math.FA, quant-ph]
 topics: [bell-inequalities]
 abstract: >-
-  We prove $1.443768796 \lt K_G(3) \lt 1.445215237167$. For the lower bound
-  we use four rotations of a degree-21 spherical kernel. A positive polynomial
-  filter and a bound on the error from high harmonics allow a new use of an
-  exhaustive search over 142 auxiliary rows. A finite matrix of order 810,000
-  gives a ratio above $1.4437584993>1/\ln 2$. For the upper bound we
-  choose the latitude conditionally on the sign profile in the construction
-  of Marseille Team Maths. Both arguments include reproducible certificates.
-  Lean proves the signing and comparison lemmas and the lower-bound implications
-  from the spherical and finite-grid estimates. A separate witness gives
-  $K_G(5),K_G(6)>1.49936483533988$.
+  We prove $1.44434386422 \lt K_G(3) \lt 1.445215237167$. For the lower bound
+  we optimize a degree-21 spherical kernel together with 142 auxiliary rows.
+  A cyclic search and 16 rotations about each axis bound the classical score.
+  An explicit matrix of order 810,000 gives a ratio above $1.44433356346$.
+  For the upper bound we choose the latitude conditionally on the sign profile
+  in the construction of Marseille Team Maths. Both arguments include
+  reproducible certificates. Lean verifies the signing inequalities, the
+  dyadic path and energy lemmas, and the lower-bound implications from the
+  stated estimates. A separate witness gives $K_G(5),K_G(6)>1.49936483533988$.
 contributors:
   - {name: Sebastian Pokutta, orcid: 0000-0001-7365-3000}
 ai_use: >-
-  OpenAI Codex assisted with the literature search, matrix optimization, certificates,
-  exposition and Lean proofs. Claude Opus 5.5 (Anthropic) formalized the vector checks
-  and passage to unit vectors, reviewed the text and replayed certificates. Codex
-  developed the 141-row and 301-row extensions, rotation argument, arithmetic and
-  Lean updates. For the 1202-row witness, Codex developed the joint comparison,
-  row splitting, search, certificates and Lean proofs. A second agent (Claude,
+  OpenAI Codex assisted with literature, matrix optimization, certificates,
+  exposition and Lean proofs. Claude Opus 5.5 (Anthropic) formalized the vector
+  checks and passage to unit vectors, reviewed the text and replayed certificates.
+  Codex developed the 141-row and 301-row extensions, rotation argument, arithmetic
+  and Lean updates. For the 1202-row witness, Codex developed the joint comparison,
+  splitting, search, certificates and Lean proofs. A second agent (Claude,
   Anthropic) drafted that section and wrote a Rust verifier. It reproduced both
   high-region maxima on the supplied records and the exact vector payoffs for the
-  601-row parent and its 1202-row split. Coverage and the complement rely on the
+  601-row parent and 1202-row split. Coverage and the complement rely on the
   primary certificate. On the refitted witness it enumerated the high region and
   reproduced the rational vector score. It checked the source geometry numerically
   and identified the signed icosahedral relabelings and finite-grid sign strategies.
@@ -35,13 +34,14 @@ ai_use: >-
   wrote their exact Rust search and tested the parent residual. Codex rechecked the
   first two searches, certified the rectangular ceilings and 49,152-setting score,
   and developed the comparison-rounding witness, replay and Lean arithmetic.
-  For the bound above $1/\ln 2$, Codex developed the spherical argument, search,
-  verifiers, entry calculator, exposition and Lean lemmas. Codex wrote a second
-  scorer and repeated one start with a second prefix search. Codex developed the
+  For the logarithmic threshold, Codex developed the spherical argument, search,
+  verifiers, entry calculator, exposition and Lean lemmas. Codex developed the
   paired rotations, degree-21 kernel, profile-dependent law and degree-13 ceilings.
-  For four rotations, Codex optimized the positive filter and diagonal weights,
-  developed the arc bound and the four-rotation test, and wrote
-  the proof, verifiers and Lean implications.
+  It also wrote a second scorer and repeated a cyclic search independently.
+  For four rotations it optimized the filter and diagonal weights and developed the
+  arc bound and rotation test. For 16 rotations it jointly optimized the kernel and
+  rows, derived the energy estimates and ran both searches. Codex wrote the proofs,
+  replay code and Lean implications for both updates.
 acknowledgements: >-
   Research reported in this paper was partially supported by the Berlin Mathematics
   Research Center MATH$^+$ (EXC-2046/2, project ID 390685689), funded by the Deutsche
@@ -51,11 +51,40 @@ acknowledgements: >-
 native_computation: true
 pages:
   - index.md
+  - dyadic-rotations.md
   - four-rotations.md
   - paired-rotations.md
   - profile-latitudes.md
   - logarithmic-threshold.md
 exports:
+  - name: Lemmata.GrothendieckLowerBounds.dyadic_path
+    kind: theorem
+    page: dyadic-rotations.md
+    label: lem-grothendieck-lower-bounds-dyadic-path
+  - name: Lemmata.GrothendieckLowerBounds.dyadic_secant
+    kind: theorem
+    page: dyadic-rotations.md
+    label: lem-grothendieck-lower-bounds-dyadic-secant
+  - name: Lemmata.GrothendieckLowerBounds.dyadic_energy
+    kind: theorem
+    page: dyadic-rotations.md
+    label: lem-grothendieck-lower-bounds-dyadic-energy
+  - name: Lemmata.GrothendieckLowerBounds.dyadic_coarse
+    kind: theorem
+    page: dyadic-rotations.md
+    label: lem-grothendieck-lower-bounds-dyadic-coarse
+  - name: Lemmata.GrothendieckLowerBounds.dyadic_endpoint
+    kind: theorem
+    page: dyadic-rotations.md
+    label: lem-grothendieck-lower-bounds-dyadic-endpoint
+  - name: Lemmata.GrothendieckLowerBounds.order_three_dyadic_grid
+    kind: theorem
+    page: dyadic-rotations.md
+    label: thm-grothendieck-lower-bounds-dyadic-grid
+  - name: Lemmata.GrothendieckLowerBounds.order_three_dyadic
+    kind: theorem
+    page: dyadic-rotations.md
+    label: thm-grothendieck-lower-bounds-dyadic
   - name: Lemmata.GrothendieckLowerBounds.signed_dominance
     kind: theorem
     page: four-rotations.md

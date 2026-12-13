@@ -8,20 +8,19 @@ title: Bounds for finite-order Grothendieck constants
 For the real Grothendieck constant of order three we obtain
 
 $$
-1.443768796 < K_G(3) < 1.445215237167 .
+1.44434386422 < K_G(3) < 1.445215237167 .
 $$ (eq-grothendieck-lower-bounds-bound)
 
-The [lower bound](four-rotations.md) uses a degree-21 polynomial
-kernel on the sphere. A new positive filter lets us reuse the
-[cyclic enumeration](paired-rotations.md) with a different kernel.
-A degree-21 best response changes sign at most 42 times on almost every
-great circle. This controls the error from high harmonics. We then average over
-four rotations about each axis. The [upper bound](profile-latitudes.md) uses the sign
+The [lower bound](dyadic-rotations.md) uses a degree-21 spherical kernel.
+We optimized its coefficients together with 142 auxiliary rows. A new
+cyclic search identifies the possible signings at one orientation.
+We then double the number of orientations at each step, using the same
+samples for all 16 rotations. The [upper bound](profile-latitudes.md) uses the sign
 profiles of @marseille2026real with a different probability distribution.
 Their Theorem 1.1 gives $K_G(3)\le1.4452157418528$. Choosing the latitude
 conditionally on the profile reduces that endpoint by $0.0000005046858$.
 
-Both proofs are computer assisted. The [lower-bound archive](certificate-k3-four/verification.zip)
+Both proofs are computer assisted. The [lower-bound archive](certificate-k3-dyadic/verification.zip)
 contains the search, integer data and verification code. The
 [upper-bound archive](certificate-k3-latitudes/verification.zip)
 contains the original data, the new distribution and two evaluations.
@@ -53,9 +52,28 @@ different quantities.
 Lean expresses $K_G(d)>x$ by a finite witness. A matrix with a classical upper bound
 $B>0$ has unit vectors in $\mathbb R^d$ whose value exceeds $xB$.
 
-## The lower bound from four rotations
+## The lower bound from dyadic rotations
 
-The [new kernel](four-rotations.md) has classical score below
+The [classical score](dyadic-rotations.md) of the new kernel is below
+$0.692355902752$. This gives $K_G(3)>1.44434386422$ by the
+[transfer theorem](dyadic-rotations.md#thm-grothendieck-lower-bounds-dyadic).
+Already the [order-900 rule](dyadic-rotations.md#thm-grothendieck-lower-bounds-dyadic-grid)
+gives an $810\,000\times810\,000$ matrix with ratio above $1.44433356346$.
+
+Of the 2,711,727 distinct signings from the 142 cyclic starts,
+241,610 exceed the individual cutoff on the fine grid. If the mean
+over 16 rotations exceeded the cutoff then a
+[chain of nested subsets](dyadic-rotations.md#lem-grothendieck-lower-bounds-dyadic-path)
+would have high means at every step. The final extension list is empty.
+We integrate over the axes using the [same harmonic energies](dyadic-rotations.md#lem-grothendieck-lower-bounds-dyadic-energy)
+on all latitude intervals.
+
+Run `bash replay.sh 4 full` in the extracted [archive](certificate-k3-dyadic/verification.zip)
+for a [complete replay](dyadic-rotations.md#kg3-dyadic-replay).
+
+## The earlier lower bound from four rotations
+
+The [four-rotation kernel](four-rotations.md) has classical score below
 $0.692631675353$ and vector score one on the sphere. The corresponding
 finite quadrature matrices give $K_G(3)>1.443768796$ by the
 [transfer theorem](four-rotations.md#thm-grothendieck-lower-bounds-four).
@@ -1718,7 +1736,7 @@ published local-model estimate for order three.
 
 | Order | Previously reported ratio | New rigorous lower bound |
 | --- | --- | --- |
-| $3$ | $\approx1.438746$ | $>1.443768796$ |
+| $3$ | $\approx1.438746$ | $>1.44434386422$ |
 | $5$ | $\approx1.498904$ | $>1.49936483533988$ |
 | $6$ | $\approx1.498904$, by monotonicity | $>1.49936483533988$ |
 
@@ -1740,6 +1758,12 @@ computation remains a cited input to this result.
 
 (kg3-formal-scope)=
 ## Formal scope
+
+For [dyadic rotations](dyadic-rotations.md), `DyadicRotations.lean` proves
+the chain of high means, the secant bound, the shared energy inequality,
+the coarse comparison, the scalar endpoint and both lower-bound transfers.
+The analytic estimates, construction of the quadrature matrices and
+the two exhaustive searches are external to Lean.
 
 For [four rotations](four-rotations.md), `FourRotations.lean` proves
 the diagonal dominance inequality on signs, the energy comparison for short arcs,
