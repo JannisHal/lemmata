@@ -103,7 +103,7 @@ $$
  \ <\ 1.445215237167.
 $$
 
-This reduces the quoted upper endpoint by $0.0000005046858$. Together with the [four-rotation lower bound](four-rotations.md) this leaves an interval of width $0.001446441167$.
+This reduces the quoted upper endpoint by $0.0000005046858$. Together with the [dyadic lower bound](dyadic-rotations.md) this leaves an interval of width $0.000871372947$.
 
 The optional numerical search uses linear programming to increase the lower margin. For a finite list of candidate pairs and conditional distributions, the first coefficient is linear, each absolute residual can be bounded by two linear inequalities and the precomputed tail charge is linear in the mixture weights. Dual multipliers propose a further distribution for each profile by a second linear program bounding its maximum filter magnitude. The search uses floating point. The integer checks accept a specified law without any requirement that it be optimal.
 
