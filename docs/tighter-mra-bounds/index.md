@@ -1,5 +1,5 @@
 ---
-title: Maximum-Ratio Augmentation on 0/1-polytopes
+title: Tighter Bounds for Maximum-Ratio Augmentation
 numbering:
   headings: false
 ---
@@ -9,8 +9,7 @@ numbering:
 
 :::{note}
 This entry accompanies Antoine Deza and Sebastian Pokutta's preprint [@deza2026maximum].
-The arXiv v1 PDF is headed *Tighter Bounds for Maximum-Ratio Augmentation*. Result numbers
-below refer to that version.
+Result numbers refer to the arXiv v1 PDF.
 :::
 
 Maximum-ratio augmentation selects an improving point in $S\subseteq\{0,1\}^n$ to

@@ -12,8 +12,8 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-14
 
-- **Updated entry:** [Maximum-Ratio Augmentation on 0/1-polytopes](tighter-mra-bounds/index.md)
-  now uses the title of its arXiv record and cites arXiv:2612.18537. The permanent identifier,
+- **Updated entry:** [Tighter Bounds for Maximum-Ratio Augmentation](tighter-mra-bounds/index.md)
+  cites arXiv:2612.18537 and uses the title printed in the preprint. The permanent identifier,
   result numbering and Lean formalization are unchanged.
 
 ## 2026-12-12
