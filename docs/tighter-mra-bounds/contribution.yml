@@ -1,11 +1,13 @@
 schema_version: 1
 id: tighter-mra-bounds
 lean_namespace: Lemmata.MaximumRatioAugmentation
-subject: math.OC
-cross_lists: [math.CO]
+subject: cs.DS
+cross_lists: [math.OC]
+arxiv: "2612.18537"
 note: >-
-  Formalizes results from Antoine Deza and Sebastian Pokutta's Tighter Bounds for
-  Maximum-Ratio Augmentation.
+  Formalizes the exact augmentation bounds (Theorems 3.1 and 4.3 and Propositions
+  3.3–3.6), product and grid bounds, and the weak-oracle results (Propositions 5.1
+  and 5.2) of @deza2026maximum.
 abstract: >-
   Maximum-ratio augmentation improves a linear objective on a binary feasible set by
   maximizing gain per unit of Hamming distance. An arithmetic construction gives a run of
