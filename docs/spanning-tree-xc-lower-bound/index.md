@@ -12,17 +12,20 @@ Complexity of the Spanning Tree Polytope* by Nico Pelleriti and Sebastian Pokutt
 uniform cap on positive rectangles of the subtour slack matrix (Theorem 4.1), the
 nonnegative-rank lower bound for the full slack matrix (Corollary 5.1), and the sharp
 order of the self-scaled bound for the subtour slack matrix (Proposition 6.1).
-The numbering follows the original arXiv version. The [near-cubic lower bound](#near-cubic),
-[sparse-graph consequences](#sparse-graphs) and [sharper covering bounds](#sharp-layers) are
-subsequent additions, not statements of that version.
+The numbering follows the original arXiv version. The [near-cubic lower bound](#near-cubic), its
+[refinement to three logarithms](#three-log), the [sparse-graph consequences](#sparse-graphs)
+and the [sharper covering bounds](#sharp-layers) are subsequent additions, not statements of
+that version.
 :::
 
 The spanning tree polytope of $K_n$ has extension complexity
-[](#def-extended-formulations-core-xc) **between $\Omega(n^3/(\ln n)^7)$ and $O(n^3)$**.
+[](#def-extended-formulations-core-xc) **between $\Omega(n^3/(\ln n)^3)$ and $O(n^3)$**.
 The upper bound is classical [@martin1991using]. For formulations that respect vertex
 relabeling, $\binom n3$ inequalities are necessary ([](#cor-spanning-tree-symmetric-ef-exact-lp),
-see @pokutta2026approximate). The new lower bound fixes the polynomial exponent at three
-**without symmetry**. Whether the logarithmic loss can be removed remains open.
+see @pokutta2026approximate). The new lower bounds fix the polynomial exponent at three
+**without symmetry**. The [first one](#near-cubic) loses seven logarithms and holds from
+$\ln n\ge10^4$ on; its [refinement](#three-log) loses three, but only from an astronomically
+large threshold on. Whether the logarithmic loss can be removed remains open.
 
 One row size suffices. The [proof](near-cubic.md) chooses a tree after seeing the proposed
 factorization. In this one column, omitting a vertex and omitting two adjacent vertices
@@ -132,6 +135,86 @@ For example, $s=\lfloor n/8\rfloor$ permits $\lfloor n/32\rfloor$ arbitrary tree
 The proof uses branching trees, not a restriction to trees of radius two.
 The [clique-minor consequences](#sparse-graphs) include a lower bound of order
 $N^{3/2}/(\ln N)^7$ on explicit subcubic graphs with $N$ vertices.
+
+(three-log)=
+## Three logarithms
+
+A refinement of the same approach loses only three logarithms. Its explicit threshold
+$\ln\ln n\ge500000$ is astronomically large, so for all $n$ of practical size the
+[near-cubic bound](#near-cubic) is the stronger statement.
+
+```{prf:definition} Three-log threshold
+:label: def-spanning-tree-xc-lower-bound-three-log
+
+For $\ln\ln n\ge500000$, put
+$$
+  R_3(n)=\left\lfloor\frac{n^3}{10^{430}(\ln n)^3}\right\rfloor+1.
+$$
+```
+
+```{prf:theorem} Unrestricted extension complexity, three logarithms
+:label: thm-spanning-tree-xc-lower-bound-three-log
+
+For $n>0$ with $\ln\ln n\ge500000$, $\operatorname{xc}(P_n)\ge R_3(n)$. Equivalently, every
+real linear extension of $P_n$ with $r$ inequalities satisfies
+$$
+  r>\frac{n^3}{10^{430}(\ln n)^3}.
+$$
+```
+
+```{prf:corollary} Explicit real matrices
+:label: cor-spanning-tree-xc-lower-bound-three-log-matrix
+
+If $\ln\ln n\ge500000$, then in the setting of [](#cor-spanning-tree-xc-lower-bound-matrix)
+the matrix $A$ has more than $n^3/(10^{430}(\ln n)^3)$ rows.
+```
+
+```{prf:corollary} Order $n^3/(\ln n)^3$
+:label: cor-spanning-tree-xc-lower-bound-three-log-asymptotic
+
+For all sufficiently large $n$, every extension of $P_n$ with $r$ inequalities satisfies
+$r>n^3/(10^{430}(\ln n)^3)$. In particular $\operatorname{xc}(P_n)=\Omega(n^3/(\ln n)^3)$.
+```
+
+```{prf:theorem} One row size after deleting tight rows
+:label: thm-spanning-tree-xc-lower-bound-three-log-residual
+
+Let $\ln\ln n\ge500000$ and let $s$ be an integer with $n/16\le s\le n/8$. Choose any $m$
+spanning trees $T_1,\ldots,T_m$ with $4m\le s$, and delete from $A_{n,s}$ every row $S$ for
+which $T_i[S]$ is connected for at least one $i$. The remaining matrix, with **all** tree
+columns, has nonnegative rank at least $R_3(n)$.
+```
+
+```{prf:theorem} The same layer and the self-scaled bound
+:label: thm-spanning-tree-xc-lower-bound-three-log-layer
+
+Under the same hypotheses on $n$ and $s$, $\operatorname{rank}_+(A_{n,s})\ge R_3(n)$, while
+$\tau_+(A_{n,s})\le\mathrm e\,n(n-1)$.
+```
+
+```{prf:proof} of [](#thm-spanning-tree-xc-lower-bound-three-log-residual) and [](#thm-spanning-tree-xc-lower-bound-three-log-layer)
+:nonumber:
+
+The deletion argument is the one for [](#thm-spanning-tree-xc-lower-bound-residual): at
+least $3n/4$ vertices remain on which every $s$-set survives. On these rows the
+[three-log argument](three-log.md) excludes every nonnegative factorization with at most
+$n^3/(10^{430}(\ln n)^3)$ terms. For the layer take $m=0$, and use
+[](#prop-spanning-tree-xc-lower-bound-layer-self-scaled) for the self-scaled bound.
+```
+
+```{prf:proof} of [](#thm-spanning-tree-xc-lower-bound-three-log), [](#cor-spanning-tree-xc-lower-bound-three-log-matrix) and [](#cor-spanning-tree-xc-lower-bound-three-log-asymptotic)
+:nonumber:
+
+Take $s=\lfloor n/8\rfloor$ and $m=0$, and use [](#lem-spanning-tree-xc-lower-bound-bridge).
+The matrix form follows as for [](#cor-spanning-tree-xc-lower-bound-matrix), and the
+threshold holds for all sufficiently large $n$.
+```
+
+The argument has a limit of its own: the explicit conditions under which it excludes a
+factorization with $r$ terms imply $r(\ln n)^3<n^3$, for every choice of its parameters. So the
+same bookkeeping cannot lose fewer than three logarithms. This is `ThreeLog.Criteria.ceiling` in
+`NearCubic/Three/Ceiling.lean`; it is a statement about the proof, not about extension
+complexity.
 
 ## The original double-broom bound
 
@@ -570,6 +653,32 @@ the diagonal rung. For $i\ne j$, the rung at $(i,j)$ joins branch sets $i$ and $
 a $K_k$ minor. The square-root clique-minor bound applies with $b=1/2$.
 ```
 
+```{prf:corollary} Three-log bound in the clique-minor order
+:label: cor-spanning-tree-xc-lower-bound-three-log-minor
+
+If a finite connected graph $G$ contains a $K_t$ minor with $t>0$ and $\ln\ln t\ge500000$,
+then $\operatorname{xc}(P_{\rm ST}(G))\ge R_3(t)$.
+```
+
+```{prf:corollary} Square-root clique minors, three logarithms
+:label: cor-spanning-tree-xc-lower-bound-three-log-sqrt
+
+For every $b>0$, if a connected graph $G$ on sufficiently many vertices $N$ contains a $K_t$
+minor with $t\ge b\sqrt N$, then
+$$
+ \operatorname{xc}(P_{\rm ST}(G))\ge
+ \left\lfloor\frac{b^3 N\sqrt N}{10^{430}(\ln N)^3}\right\rfloor+1.
+$$
+```
+
+```{prf:proof} of [](#cor-spanning-tree-xc-lower-bound-three-log-minor) and [](#cor-spanning-tree-xc-lower-bound-three-log-sqrt)
+:nonumber:
+
+As for the near-cubic bound, with [](#thm-spanning-tree-xc-lower-bound-three-log) in place of
+[](#thm-spanning-tree-xc-lower-bound-near-cubic). For the second result take
+$N\ge\lceil(\exp(\exp(500000))/b)^2\rceil$, so that $t\ge\exp(\exp(500000))$.
+```
+
 ```{prf:corollary} Stronger bounds for both explicit families
 :label: cor-spanning-tree-xc-lower-bound-near-families
 
@@ -580,6 +689,16 @@ spanning tree polytopes of extension complexity at least $R(k)$.
 The same branch sets give this by [](#cor-spanning-tree-xc-lower-bound-near-minor). Both
 families therefore give $\Omega(N^{3/2}/(\ln N)^7)$ since $N\le2k^2$. The explicit
 lower bound $\beta(k)$ also holds for $k\ge2^{20}$.
+
+```{prf:corollary} Three logarithms for both explicit families
+:label: cor-spanning-tree-xc-lower-bound-three-log-families
+
+For $k>0$ with $\ln\ln k\ge500000$, both the crossbar $X_k$ and the once-subdivided $K_k$ have
+spanning tree polytopes of extension complexity at least $R_3(k)$.
+```
+
+The same branch sets give this by [](#cor-spanning-tree-xc-lower-bound-three-log-minor), and
+hence $\Omega(N^{3/2}/(\ln N)^3)$ for both families.
 
 ### Graph-class and probabilistic consequences
 
@@ -805,7 +924,11 @@ captures mass of order $1/(np^2)$ at density $p\approx1/m$.
 The numerical result is stated in `NearCubic/Statement.lean`. `NearCubic/Results.lean` proves
 the uniform layer, deletion, extension, ordinary matrix and power bounds. `NearCubic/Minors.lean`
 transfers them to graphs. The [proof guide](near-cubic.md) maps the construction and the
-numerical inequality to their Lean modules.
+numerical inequality to their Lean modules. The three-log refinement is stated in
+`NearCubic/ThreeLogStatement.lean` and proved in `NearCubic/ThreeLogResults.lean`, from the
+modules in `NearCubic/Three/`. These build on the shared lemmas in `NearCubic/Branching/` and
+on an intermediate development with five logarithms in `NearCubic/Five/`; the
+[second guide](three-log.md) describes them.
 
 The original statements are in `Statement.lean`, stated with the extension complexity and the spanning tree
 polytope of the core entry and the full slack matrix of the entry on the nonnegative rank of the

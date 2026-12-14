@@ -1,7 +1,7 @@
 module
 
 public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Pool
-public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Spectra
+public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Branching.Lists
 
 @[expose] public section
 
