@@ -40,8 +40,8 @@ ai_use: >-
   It also wrote a second scorer and repeated a cyclic search independently.
   For four rotations it optimized the filter and diagonal weights and developed the
   arc bound and rotation test. For 16 rotations it jointly optimized the kernel and
-  rows, derived the energy estimates and ran both searches. Codex wrote the proofs,
-  replay code and Lean implications for both updates.
+  rows, derived the energy estimates and ran both searches. Codex wrote both proofs,
+  replay code, Lean implications and the moment certificate.
 acknowledgements: >-
   Research reported in this paper was partially supported by the Berlin Mathematics
   Research Center MATH$^+$ (EXC-2046/2, project ID 390685689), funded by the Deutsche
@@ -57,6 +57,10 @@ pages:
   - profile-latitudes.md
   - logarithmic-threshold.md
 exports:
+  - name: Lemmata.GrothendieckLowerBounds.dyadic_first_moment
+    kind: theorem
+    page: dyadic-rotations.md
+    label: lem-grothendieck-lower-bounds-dyadic-first-moment
   - name: Lemmata.GrothendieckLowerBounds.dyadic_path
     kind: theorem
     page: dyadic-rotations.md

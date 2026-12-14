@@ -12,6 +12,10 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-14
 
+- Lean now proves the [first harmonic estimate](grothendieck-lower-bounds/dyadic-rotations.md#lem-grothendieck-lower-bounds-dyadic-first-moment)
+  in the order-three Grothendieck argument from the even moments through degree 138.
+  The published bounds on $K_G(3)$ are unchanged.
+
 - [Spanning tree extension complexity](spanning-tree-xc-lower-bound/index.md#three-log) now loses
   only three logarithms: every extension of the spanning tree polytope of $K_n$ has more than
   $n^3/(10^{430}(\ln n)^3)$ inequalities once $\ln\ln n\ge500000$. The same holds on every row
