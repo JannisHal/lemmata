@@ -10,6 +10,12 @@ entry shows its own last change and links to the exact commit.
 
 Newest first. Add an item in the same pull request as the change it describes.
 
+## 2026-12-14
+
+- **Updated entry:** [Maximum-Ratio Augmentation on 0/1-polytopes](tighter-mra-bounds/index.md)
+  now uses the title of its arXiv record and cites arXiv:2612.18537. The permanent identifier,
+  result numbering and Lean formalization are unchanged.
+
 ## 2026-12-12
 
 - **New entry:** [Nearly logarithmic communication for clique versus stable set](clique-stable-set/index.md)

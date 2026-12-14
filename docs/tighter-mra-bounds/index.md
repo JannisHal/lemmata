@@ -1,5 +1,5 @@
 ---
-title: Tighter bounds for maximum-ratio augmentation
+title: Maximum-Ratio Augmentation on 0/1-polytopes
 numbering:
   headings: false
 ---
@@ -8,10 +8,9 @@ numbering:
 ```
 
 :::{note}
-This entry accompanies *Tighter Bounds for Maximum-Ratio Augmentation* by Antoine Deza
-and Sebastian Pokutta. The numbers below are from the article version. The binary
-lower bounds include dimension one; the grid and dimension-only upper bounds below
-use $n\ge2$.
+This entry accompanies Antoine Deza and Sebastian Pokutta's preprint [@deza2026maximum].
+The arXiv v1 PDF is headed *Tighter Bounds for Maximum-Ratio Augmentation*. Result numbers
+below refer to that version.
 :::
 
 Maximum-ratio augmentation selects an improving point in $S\subseteq\{0,1\}^n$ to
@@ -102,8 +101,7 @@ real objectives and every tie choice, even for prefixes.
 
 For $n\ge1$ and integers $0\le\kappa\le n$, a binary instance with nonzero integral cost
 $\lVert c\rVert_\infty\le2^\kappa$ admits a complete run of strictly more than
-$n\sqrt{\kappa}/86$ moves. Strictness and $\kappa=0$ strengthen the paper's
-positive-budget statement.
+$n\sqrt{\kappa}/86$ moves.
 ```
 
 ```{prf:proposition} Grid bounds
@@ -141,13 +139,34 @@ $C=2^{n-1}n^{(3n-2)/2}$, every such weak prefix has at most
 $\lceil2n\ln C\rceil+n\le5n^2\ln n$ accepted moves. Failures and halvings are not counted.
 ```
 
-The library also checks the literal arithmetic construction of Theorem 3.1, the
-$3n/2$ witness of Proposition 2.2, the $1/86$ statement of Proposition 3.4 in all positive
-dimensions, and the compression argument. The ArgMax checks concern the first move of the
-arithmetic example and the fact that there is at most one accepted ArgMax move per scale.
-Small-dimensional **maximality** is computational and is not included here. The exact
-upper bound transfers to True Steepest-Edge only under the cited edge-attainment and
-nondegenerate pivot identifications; the library does not formalize simplex bases.
+:::{admonition} Stronger than the paper
+:class: tip
+
+- The witness for [Proposition 3.6](#prop-tighter-mra-bounds-ties) has a unique
+  maximizer at every move from the designated start.
+- The [coefficient-budget bound](#prop-tighter-mra-bounds-budget) is strict and includes
+  $\kappa=0$.
+- [Weak-oracle replay](#prop-tighter-mra-bounds-replay) works from any positive initial
+  scale. The [upper bound](#prop-tighter-mra-bounds-weak-upper) allows any positive
+  $\mu_0\ge\lVert c\rVert_\infty/2$, not just the equality used in the paper.
+:::
+
+**Differences from the paper.** The proof of [Theorem 4.3](#thm-tighter-mra-bounds-upper)
+does not use the computed small-dimensional maxima. It bounds runs by the size of the
+cube for $n=2,3$ and uses coefficient compression for $n\ge4$.
+
+## Coverage
+
+In addition to the results above, the library checks the literal arithmetic construction
+of Theorem 3.1, the $3n/2$ witness of Proposition 2.2, the $1/86$ bound of Proposition 3.4
+in all positive dimensions, and the coefficient compression of Proposition 4.2. The
+ArgMax checks cover the obstruction at the first move of the arithmetic example and the
+one-move-per-scale bound of Remark 5.3. The weak-oracle bounds count accepted moves,
+not failed queries or halvings.
+
+The small-dimensional maximality claims in Table 1 are not formalized. The transfer to
+True Steepest-Edge assumes edge attainment and the identification of nondegenerate pivots
+with maximum-ratio edge moves; simplex bases are not formalized.
 
 ```{literalinclude} ../../lean/Lemmata/MaximumRatioAugmentation/Main.lean
 :language: lean
