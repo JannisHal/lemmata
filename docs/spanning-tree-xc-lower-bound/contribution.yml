@@ -8,6 +8,7 @@ pages:
   - index.md
   - sharp.md
   - near-cubic.md
+  - three-log.md
 exports:
   - name: Lemmata.SpanningTreeXcLowerBound.explicitBound
     kind: definition
@@ -153,6 +154,42 @@ exports:
     kind: theorem
     page: index.md
     label: cor-spanning-tree-xc-lower-bound-near-sqrt
+  - name: Lemmata.SpanningTreeXcLowerBound.threeLogBound
+    kind: definition
+    page: index.md
+    label: def-spanning-tree-xc-lower-bound-three-log
+  - name: Lemmata.SpanningTreeXcLowerBound.three_log_xc
+    kind: theorem
+    page: index.md
+    label: thm-spanning-tree-xc-lower-bound-three-log
+  - name: Lemmata.SpanningTreeXcLowerBound.three_log_matrix
+    kind: theorem
+    page: index.md
+    label: cor-spanning-tree-xc-lower-bound-three-log-matrix
+  - name: Lemmata.SpanningTreeXcLowerBound.three_log_asymptotic
+    kind: theorem
+    page: index.md
+    label: cor-spanning-tree-xc-lower-bound-three-log-asymptotic
+  - name: Lemmata.SpanningTreeXcLowerBound.three_log_residual
+    kind: theorem
+    page: index.md
+    label: thm-spanning-tree-xc-lower-bound-three-log-residual
+  - name: Lemmata.SpanningTreeXcLowerBound.three_log_layer
+    kind: theorem
+    page: index.md
+    label: thm-spanning-tree-xc-lower-bound-three-log-layer
+  - name: Lemmata.SpanningTreeXcLowerBound.three_log_clique_minor
+    kind: theorem
+    page: index.md
+    label: cor-spanning-tree-xc-lower-bound-three-log-minor
+  - name: Lemmata.SpanningTreeXcLowerBound.three_log_sparse
+    kind: theorem
+    page: index.md
+    label: cor-spanning-tree-xc-lower-bound-three-log-families
+  - name: Lemmata.SpanningTreeXcLowerBound.three_log_sqrt_minor
+    kind: theorem
+    page: index.md
+    label: cor-spanning-tree-xc-lower-bound-three-log-sqrt
 contributors:
   - {name: Nico Pelleriti, orcid: 0009-0000-5193-184X}
   - {name: Sebastian Pokutta, orcid: 0000-0001-7365-3000}
@@ -161,18 +198,20 @@ note: >-
   Formalizes Theorems 1.1 and 4.1, the nonnegative-rank lower bound in Corollary 5.1,
   and Proposition 6.1 of @pelleriti2026superquadratic. Additions to the entry cover graph minors,
   explicit sparse families, the leading term of the fractional covering number and lower bounds
-  for a single row size. The near-cubic extension bound is a subsequent result, not a theorem
-  of the original arXiv version.
+  for a single row size. The near-cubic extension bounds, with seven and with three
+  logarithms, are subsequent results, not theorems of the original arXiv version.
 abstract: >-
-  Every real linear extended formulation of the spanning tree polytope of $K_n$ has more than
-  $n^3/(10^{90}(\ln n)^7)$ inequalities for $\ln n\ge10^4$, without any symmetry assumption.
-  Together with the known $O(n^3)$ upper bound this determines the polynomial exponent.
+  Every real linear extended formulation of the spanning tree polytope of $K_n$ has
+  $\Omega(n^3/(\ln n)^3)$ inequalities, without any symmetry assumption: more than
+  $n^3/(10^{90}(\ln n)^7)$ for $\ln n\ge10^4$, and more than $n^3/(10^{430}(\ln n)^3)$ for
+  $\ln\ln n\ge500000$. Together with the known $O(n^3)$ upper bound this determines the
+  polynomial exponent.
   Every single subtour row size $n/16\le s\le n/8$ already gives this nonnegative-rank lower
   bound, even after deleting all rows tight on any of up to $\lfloor s/4\rfloor$ arbitrary
   trees. The proof compares numerical contributions of the same factors on one tree, whereas
   the self-scaled bound on this layer is only $O(n^2)$. A separate double-broom argument gives
   an asymptotically sharp fractional covering bound. Clique minors give
-  $\Omega(N^{3/2}/(\ln N)^7)$ on explicit subcubic graphs with strongly sublinear separators
+  $\Omega(N^{3/2}/(\ln N)^3)$ on explicit subcubic graphs with strongly sublinear separators
   and, using external graph theorems, on random cubic graphs with high probability.
 ai_use: >-
   Generative AI was used extensively to develop the double-broom and near-cubic lower bounds,

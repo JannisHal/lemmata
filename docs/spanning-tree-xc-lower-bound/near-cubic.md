@@ -170,7 +170,7 @@ Indeed, the two-point inequality $((a+b)^{2q}+(a-b)^{2q})/2\le(a^2+8qb^2)^q$ ite
 using the triangle inequality in $L^q$. For the polynomial with coefficients
 $\theta^{|U|}\widehat h(U)$, its squared $L^{2q}$ norm is at most the displayed left side
 $M$, and its inner product with $h$ is $M$. Splitting at height $2\sqrt M$ gives
-$M\le2\sqrt M(\mu+4^{-q})$ (`Moment.lean`).
+$M\le2\sqrt M(\mu+4^{-q})$ (`Branching/Moment.lean`).
 
 Start with the empty set. At starts of sizes $0,1,2$ in order, add $D\cup U$ for nonempty
 $U$ disjoint from $D$ if $1000|\widehat h(U)|>\mu$. From this family of strong sets, at
@@ -182,7 +182,7 @@ $$
  \sum_{Y\in\mathcal L_j}\theta^{|Y|}\le10^{40}L^2,\qquad
  \sum_{Y\in\mathcal W_j}\xi^{|Y|}\le10^{41}L^2.
 $$
-Only the last step costs a factor of order $k^2$ (`Spectra.lean`, `Num.lean`, `Lists.lean`).
+Only the last step costs a factor of order $k^2$ (`Branching/Lists.lean`, `Num.lean`, `Lists.lean`).
 
 Choose a largest strong set $D$ inside the core. For a non-skipped assignment, Fourier
 inversion on $B\setminus D$ gives the core mean, with a factor $2^{|D|}$ to undo the zeroing.

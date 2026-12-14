@@ -1,7 +1,7 @@
 module
 
 public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Slack
-public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Mean
+public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Branching.Mean
 import all Lemmata.SpanningTreeMinSplit.Trees
 
 @[expose] public section

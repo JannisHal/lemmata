@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Draw
+public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Branching.Draw
 
 @[expose] public section
 

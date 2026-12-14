@@ -1,7 +1,7 @@
 module
 
 public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Expense
-public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Anchor
+public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Branching.Anchor
 import all Lemmata.SpanningTreeMinSplit.Trees
 
 @[expose] public section

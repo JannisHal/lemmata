@@ -1,7 +1,7 @@
 module
 
 public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Finite
-public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Binomial
+public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Branching.Bin
 
 @[expose] public section
 

@@ -1,7 +1,7 @@
 module
 
 public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Ratio
-public import Lemmata.SpanningTreeXcLowerBound.NearCubic.LabelCost
+public import Lemmata.SpanningTreeXcLowerBound.NearCubic.Branching.Core
 
 @[expose] public section
 

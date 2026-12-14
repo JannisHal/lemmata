@@ -12,6 +12,13 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-14
 
+- [Spanning tree extension complexity](spanning-tree-xc-lower-bound/index.md#three-log) now loses
+  only three logarithms: every extension of the spanning tree polytope of $K_n$ has more than
+  $n^3/(10^{430}(\ln n)^3)$ inequalities once $\ln\ln n\ge500000$. The same holds on every row
+  size between $n/16$ and $n/8$ after deleting rows tight on up to $s/4$ given trees, and
+  transfers through clique minors. A [second proof guide](spanning-tree-xc-lower-bound/three-log.md)
+  describes the refinement. The near-cubic bound with seven logarithms remains, from $\ln n\ge10^4$.
+
 - **Updated entry:** [Tighter Bounds for Maximum-Ratio Augmentation](tighter-mra-bounds/index.md)
   cites arXiv:2612.18537 and uses the title printed in the preprint. The permanent identifier,
   result numbering and Lean formalization are unchanged.
