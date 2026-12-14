@@ -298,6 +298,12 @@ $$
 
 Indeed, the projection on any unit vector $v$ is at most $\sqrt3\, Q_u|v\cdot x|$. Use the polynomial $L$ of degree at most 69 matching $\sqrt z$ and its first derivative at the 35 positive squared nodes $t_j^2$. The Hermite remainder for $\sqrt z-L(z)$ is nonpositive on $(0,1]$ since the 70th derivative is negative and all node factors occur squared. Continuity covers zero. Now $L((v\cdot x)^2)$ has degree at most 138, so $Q_u$ gives its spherical integral. The order-70 rule with pole $v$ evaluates this as $\sum_j w_j t_j$. The strict comparison uses interval arithmetic.
 
+The [moment lemma](#lem-grothendieck-lower-bounds-dyadic-first-moment) gives
+a second proof of the bound by $\omega$. Take $X=v\cdot x$ under $Q_u$.
+Exactness through degree 138 gives all the required moments. Choosing $v$
+in the direction of the first harmonic coefficient vector bounds its squared
+norm. If the vector is zero the estimate is immediate.
+
 ### A bound for the residual field
 
 Write $p_l=\|g_l\|_2^2$. We have $\sum_l p_l\le1$ and $0\le p_1\le3/4$. For an odd field $R_*$ of degree at most 21 and $0<a_0\le b_0$, use $xy\le a_0 y^2+x^2/(4a_0)$ on degree one and the same inequality with $b_0$ on all remaining blocks. The result is
@@ -753,10 +759,37 @@ checkpoint in the [paired-rotation archive](certificate-k3-paired/verification.z
 
 ## Statements checked in Lean
 
-The first four lemmas isolate steps of the proof. The final three
+The first five lemmas isolate steps of the proof. The final three
 statements concern the scalar endpoint and its finite-matrix implications.
 The assumptions about the two score bounds and the numerical estimates
 are supplied by the preceding computer-assisted argument.
+
+```{prf:lemma} A first harmonic estimate
+:label: lem-grothendieck-lower-bounds-dyadic-first-moment
+
+Let $X$ and $f$ be real random variables with $|X|,|f|\le 1$ almost surely.
+If $\mathbb E X^{2k}=1/(2k+1)$ for $0\le k<70$, then
+$3(\mathbb E[fX])^2<0.75025$.
+```
+
+```{prf:proof} of [](#lem-grothendieck-lower-bounds-dyadic-first-moment)
+:nonumber:
+
+Write $D=10^{300}$. The integer polynomials $R,Q$ in `DyadicMoment.lean`
+satisfy $Q(t)\ge 0$ for $t\ge 0$ by coefficientwise positivity.
+Write $Dt+R(t)^2Q(t)=\sum_{k=0}^{69}(a_k+b_kt)t^{2k}$.
+For $0\le t\le1$, replacing $b_kt$ by $|b_k|$ gives an upper bound
+for $Dt$. Apply this to $t=|X|$ and take expectations. Lean verifies
+the polynomial identity and the integer comparison
+
+$$
+\sum_{k=0}^{69}\left\lceil\frac{a_k+|b_k|}{2k+1}\right\rceil
+\le 0.500083D .
+$$
+
+Thus $|\mathbb E[fX]|\le\mathbb E|X|\le 0.500083$.
+Squaring and multiplying by three proves the claim.
+```
 
 ```{prf:lemma} A chain of high means
 :label: lem-grothendieck-lower-bounds-dyadic-path

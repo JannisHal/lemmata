@@ -1762,8 +1762,10 @@ computation remains a cited input to this result.
 For [dyadic rotations](dyadic-rotations.md), `DyadicRotations.lean` proves
 the chain of high means, the secant bound, the shared energy inequality,
 the coarse comparison, the scalar endpoint and both lower-bound transfers.
-The analytic estimates, construction of the quadrature matrices and
-the two exhaustive searches are external to Lean.
+`DyadicMoment.lean` proves the [first harmonic estimate](dyadic-rotations.md#lem-grothendieck-lower-bounds-dyadic-first-moment)
+from the even moments through degree 138. Exactness for the quadrature rule,
+the remaining analytic estimates, the matrix construction and both exhaustive
+searches are external to Lean.
 
 For [four rotations](four-rotations.md), `FourRotations.lean` proves
 the diagonal dominance inequality on signs, the energy comparison for short arcs,
