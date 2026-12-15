@@ -219,5 +219,7 @@ We also optimized the input linear forms and the output recombination in a rank-
 
 The known upper bound for the full product of two seven-term binary polynomials is 22 [@montgomery2005karatsuba; @fan2007karatsuba]. @chen2025flipgraphs obtained the same count by flip-graph search. Since reduction modulo $t^7+t+1$ is linear, [](#thm-gf128-rank) gives a lower bound of 21, improving the bound of 19 in @wang2026automated, Theorem 2. It remains open whether the full product has rank 21 or 22.
 
+Extending these methods gives $\mu_2(8)=24$, $\mu_3(6)=15$, and $\mu_3(7)=18$. The proofs and decompositions can be found [here](https://khoruzhii.com/finite-problems#rank-heading).
+
 ```{include} ../_generated/verification/gf128-rank.md
 ```

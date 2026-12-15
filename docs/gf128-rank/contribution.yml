@@ -10,7 +10,7 @@ abstract: >-
 contributors:
   - {name: Kirill Khoruzhii, orcid: 0000-0003-4689-3812}
   - {name: Jakob Moosbauer, orcid: 0000-0002-0634-4854}
-  - {name: Isaac Wood}
+  - {name: Isaac Wood, orcid: 0009-0006-6243-6282}
 ai_use: The exposition and Lean formalization were developed with OpenAI Codex.
 native_computation: true
 pages:
