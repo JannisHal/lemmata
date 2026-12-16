@@ -37,7 +37,7 @@ Together with the previous lower bound of @khoruzhii2026minrank, [](#lem-rm59-up
 | 7 | [56](doi:10.1109/TIT.1980.1056187) | [40](doi:10.1016/j.disc.2019.111625) | [20](doi:10.1109/TIT.2023.3242966) | [8](doi:10.1137/0137032) | [2](#rm59-table-hamming) | [1](#rm59-table-parity) |
 | 8 | [120](#rm59-table-bent) | \[[88](#rm59-table-rm28), [91](#rm59-table-rm28)\] | [56](doi:10.48550/arXiv.2611.03186) | [26](doi:10.3934/amc.2023038) | [10](doi:10.1137/0137032) | [2](#rm59-table-hamming) |
 | 9 | [242](doi:10.48550/arXiv.2610.17871) | \[[196](doi:10.1109/ITW.2003.1216724), [211](#rm59-table-recursive-nine)\] | \[[112](#rm59-table-sphere), [147](#rm59-table-recursive-nine)\] | \[[59](#rm59-table-sphere), [82](#rm59-table-recursive-nine)\] | [32](#rm59-table-exact) | [10](doi:10.1137/0137032) |
-| 10 | [496](#rm59-table-bent) | \[[408](doi:10.48550/arXiv.2607.02365), [453](#rm59-table-recursive-ten)\] | \[[271](#rm59-table-sphere), [358](#rm59-table-recursive-ten)\] | \[[162](#rm59-table-sphere), [229](#rm59-table-recursive-ten)\] | \[[77](#rm59-table-sphere), [114](#rm59-table-recursive-ten)\] | \[[32](#lem-cocubic-covering-ten), [42](#rm59-table-recursive-ten)\] |
+| 10 | [496](#rm59-table-bent) | \[[408](doi:10.48550/arXiv.2607.02365), [453](#rm59-table-recursive-ten)\] | \[[271](#rm59-table-sphere), [358](#rm59-table-recursive-ten)\] | \[[162](#rm59-table-sphere), [229](#rm59-table-recursive-ten)\] | \[[77](#rm59-table-sphere), [114](#rm59-table-recursive-ten)\] | [32](#rm59-table-rm610) |
 
 :::
 
@@ -66,7 +66,7 @@ The sphere-covering bound can be applied separately to even and odd words, since
 The standard recurrence $\rho(\mathrm{RM}(r,m))\le\rho(\mathrm{RM}(r-1,m-1))+\rho(\mathrm{RM}(r,m-1))$ gives the nine-variable upper bounds $211=91+120$, $147=91+56$, and $82=56+26$, using the results of @hou2026second, @rothaus1976bent, @zhao2026covering, and @gillot2024covering.
 
 (rm59-table-recursive-ten)=
-Applying the same recurrence in ten variables gives $453=211+242$, $358=147+211$, $229=82+147$, $114=32+82$, and $42=10+32$. Here $242$ is the first-order radius from @wang2026firstorder, while the last two bounds use [](#lem-rm59-upper-bound).
+Applying the same recurrence in ten variables gives $453=211+242$, $358=147+211$, $229=82+147$, and $114=32+82$. The first uses the first-order radius from @wang2026firstorder, and the last uses [](#lem-rm59-upper-bound).
 
 :::
 
@@ -141,7 +141,8 @@ If $|S|$ is even, toggle the value of $f$ at any point and apply the odd case. T
 
 ::::
 
-The same approach may also help determine the full covering radius of $\mathrm{RM}(6,10)$.
+(rm59-table-rm610)=
+These methods were later extended to show that the full covering radius of $\mathrm{RM}(6,10)$ is $32$. The proof and verification code can be found [here](https://khoruzhii.com/finite-problems#covering-radius-heading).
 
 ```{literalinclude} ../../lean/Lemmata/RM59/Main.lean
 :language: lean
