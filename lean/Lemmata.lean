@@ -556,6 +556,8 @@ public import Lemmata.BoundedIndependence.OAI.Computability.UniqueGames.PCP.Vert
 public import Lemmata.BoundedIndependence.OAI.Computability.UniqueGames.PCP.ZigzagGraphsLemmas
 public import Lemmata.BoundedIndependence.Paper.Exponent
 public import Lemmata.BoundedIndependence.Paper.Pullback
+public import Lemmata.BoundedIndependence.Paper.Targets
+public import Lemmata.BoundedIndependence.Paper.Tour
 public import Lemmata.BoundedIndependence.Stable.Blocks
 public import Lemmata.BoundedIndependence.Stable.Conflict
 public import Lemmata.BoundedIndependence.Stable.Consequences
