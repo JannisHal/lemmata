@@ -76,10 +76,10 @@ lemma poly_bound (B : Polynomial ℕ) : ∃ K e : ℕ, ∀ n : ℕ, B.eval n ≤
     _ ≤ (n+1)^B.natDegree := Nat.pow_le_pow_right (by omega) (by simpa [Nat.lt_succ_iff] using hi)
 
 /-- The logarithm of a polynomial budget. -/
-lemma log_budget (B : Polynomial ℕ) : ∃ a b : ℝ, ∀ n : ℕ,
+lemma log_budget (B : Polynomial ℕ) : ∃ a b : ℝ, 0 ≤ b ∧ ∀ n : ℕ,
     log (1 + 2 * (2 * ((B.eval n : ℕ) : ℝ)) * (2 * ((B.eval n : ℕ) : ℝ) + 2)) ≤ a + b * log ((n:ℝ) + 1) := by
   obtain ⟨K, e, hK⟩ := poly_bound B
-  refine ⟨log (9 * ((K:ℝ) + 1)^2), 2 * e, fun n => ?_⟩
+  refine ⟨log (9 * ((K:ℝ) + 1)^2), 2 * e, by positivity, fun n => ?_⟩
   have hb : ((B.eval n : ℕ) : ℝ) ≤ K * ((n:ℝ) + 1)^e := by exact_mod_cast hK n
   have hb0 : (0:ℝ) ≤ B.eval n := by positivity
   have hn : (1:ℝ) ≤ (n:ℝ) + 1 := by linarith [(Nat.cast_nonneg n : (0:ℝ) ≤ n)]
@@ -207,7 +207,7 @@ theorem coarse_separation :
     rw [hx]; nlinarith
   · -- no polynomial strong local gap reduction
     rintro ⟨B, q, g, hq0, hg, H⟩
-    obtain ⟨a₀, b₀, hbud⟩ := log_budget B
+    obtain ⟨a₀, b₀, -, hbud⟩ := log_budget B
     have hev := log_small a₀ b₀ (g/480) (3/4) (by positivity) (by norm_num)
     obtain ⟨n, hn, hn1⟩ := (hev.and (eventually_ge_atTop 1)).exists
     have hs := Precision.strong_lower hg (H n)
@@ -218,6 +218,159 @@ theorem coarse_separation :
         g / 160 * (n / (((C4 n : ℕ) : ℝ) + 1)) by field_simp]
       nlinarith
     linarith
+
+/-! ### Theorem 7.5: even the general precision profile does not suffice -/
+
+/-- The constant `C = ⌈n / h²⌉` for `n = 2^h`. -/
+def C5 (h : ℕ) : ℕ := ⌈(2^h : ℝ) / (h:ℝ)^2⌉₊
+
+lemma sq_le_two_pow {h : ℕ} (hh : 4 ≤ h) : h^2 ≤ 2^h := by
+  induction h, hh using Nat.le_induction with
+  | base => norm_num
+  | succ k hk ih =>
+    have : (k+1)^2 ≤ 2 * k^2 := by nlinarith
+    calc (k+1)^2 ≤ 2 * k^2 := this
+      _ ≤ 2 * 2^k := by omega
+      _ = 2^(k+1) := by ring
+
+lemma C5_facts {h : ℕ} (hh : 4 ≤ h) :
+    1 ≤ C5 h ∧ (2^h : ℝ) ≤ C5 h * (h:ℝ)^2 ∧ ((C5 h : ℕ) : ℝ) + 1 ≤ 3 * 2^h / (h:ℝ)^2 := by
+  have hh' : (0:ℝ) < (h:ℝ)^2 := by positivity
+  have hsq : ((h:ℝ))^2 ≤ 2^h := by exact_mod_cast sq_le_two_pow hh
+  have hge : (2^h : ℝ) / (h:ℝ)^2 ≤ C5 h := Nat.le_ceil _
+  have hlt : ((C5 h : ℕ) : ℝ) < (2^h : ℝ) / (h:ℝ)^2 + 1 := Nat.ceil_lt_add_one (by positivity)
+  have h1 : (1:ℝ) ≤ (2^h : ℝ) / (h:ℝ)^2 := by rw [le_div_iff₀ hh']; linarith
+  refine ⟨by exact_mod_cast h1.trans hge, by rwa [div_le_iff₀ hh'] at hge, ?_⟩
+  have : (2^h : ℝ) / (h:ℝ)^2 + 2 ≤ 3 * 2^h / (h:ℝ)^2 := by
+    rw [show (3 * 2^h : ℝ) / (h:ℝ)^2 = (2^h : ℝ) / (h:ℝ)^2 + 2 * ((2^h : ℝ) / (h:ℝ)^2) by ring]
+    linarith
+  linarith
+
+lemma C5_ratio {h : ℕ} (hh : 4 ≤ h) :
+    (h:ℝ)^2 / 3 ≤ (2^h : ℝ) / (((C5 h : ℕ) : ℝ) + 1) := by
+  obtain ⟨-, -, h3⟩ := C5_facts hh
+  have hh' : (0:ℝ) < (h:ℝ)^2 := by positivity
+  calc (h:ℝ)^2 / 3 = (2^h : ℝ) / (3 * 2^h / (h:ℝ)^2) := by field_simp
+    _ ≤ (2^h : ℝ) / (((C5 h : ℕ) : ℝ) + 1) :=
+        div_le_div_of_nonneg_left (by positivity) (by positivity) h3
+
+/-- The exact nonnegative rank is at most `2^(h² + 2h)`, by the affine factorization over the
+field with `2^h` elements. -/
+lemma rank_upper {h : ℕ} (hh : 4 ≤ h) :
+    Lemmata.ExtendedFormulations.nonnegRank
+      (smat (2^h) (C5 h) : Matrix (Fin (2^h) → Bool) (Fin (2^h) → Bool) ℝ) ≤ 2^(h^2 + 2*h) := by
+  classical
+  letI : Fintype (GaloisField 2 h) := Fintype.ofFinite _
+  have hcard : Fintype.card (GaloisField 2 h) = 2^h := by
+    rw [← Nat.card_eq_fintype_card, GaloisField.card 2 h (by omega)]
+  let e : Fin (2^h) ≃ GaloisField 2 h := Fintype.equivOfCardEq (by rw [Fintype.card_fin, hcard])
+  obtain ⟨-, hC, -⟩ := C5_facts hh
+  have hs2 : 2 ≤ h^2 := by nlinarith
+  have hb := Affine.rank_affine (n := 2^h) (s := h^2) (C := C5 h) e hs2 (sq_le_two_pow hh)
+    (by push_cast; exact hC)
+  refine hb.trans ?_
+  have : 2^h * (2^h - 1) * 2^(h^2) ≤ 2^(h^2 + 2*h) := by
+    calc 2^h * (2^h - 1) * 2^(h^2) ≤ 2^h * 2^h * 2^(h^2) := by gcongr; omega
+      _ = 2^(h^2 + 2*h) := by ring
+  exact_mod_cast this
+
+/-- **Theorem 7.5 of the companion paper.** For `n = 2^h` and `C = ⌈n/h²⌉`, the matrix
+`S = C + (1 - ⟨x, y⟩)²` satisfies the general precision profile: for every `0 < ε ≤ 1` there is
+`0 ≤ D ≤ ε S` with `rank₊(S + D), rank₊ D ≤ n^(c₀ (1 + log(1/ε)))`. Nevertheless it admits no
+polynomial strong local gap reduction, and `rank₊ S = exp(Θ(log² n))`. -/
+theorem profile_separation :
+    (∃ c₀ : ℝ, 0 < c₀ ∧ ∀ h : ℕ, 1 ≤ h → ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+      ∃ D : (Fin (2^h) → Bool) → (Fin (2^h) → Bool) → ℝ,
+        (∀ x y, 0 ≤ D x y ∧ D x y ≤ ε * smat (2^h) (C5 h) x y) ∧
+        Lemmata.ExtendedFormulations.nonnegRank
+          ((fun x y => smat (2^h) (C5 h) x y + D x y) : Matrix _ _ ℝ) ≤
+          ⌈(2^h : ℝ)^(c₀ * (1 + log (1/ε)))⌉₊ ∧
+        Lemmata.ExtendedFormulations.nonnegRank (D : Matrix _ _ ℝ) ≤
+          ⌈(2^h : ℝ)^(c₀ * (1 + log (1/ε)))⌉₊) ∧
+    (∀ fixed scalar : Bool, ¬ ∃ (B : Polynomial ℕ) (q : ℕ) (g : ℝ), 0 < q ∧ 0 < g ∧
+      ∀ h : ℕ, LPPCP.Frontier.LocalCosts (smat (2^h) (C5 h)) fixed scalar q (B.eval (2^h)) g) ∧
+    (∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∀ᶠ h : ℕ in atTop,
+      (⌈exp (c₁ * (h:ℝ)^2)⌉₊ : ℕ∞) ≤
+        Lemmata.ExtendedFormulations.nonnegRank
+          (smat (2^h) (C5 h) : Matrix (Fin (2^h) → Bool) (Fin (2^h) → Bool) ℝ) ∧
+      Lemmata.ExtendedFormulations.nonnegRank
+          (smat (2^h) (C5 h) : Matrix (Fin (2^h) → Bool) (Fin (2^h) → Bool) ℝ) ≤
+        ⌊exp (c₂ * (h:ℝ)^2)⌋₊) := by
+  refine ⟨?_, ?_, ?_⟩
+  · sorry
+  · -- no polynomial strong local gap reduction
+    rintro fixed scalar ⟨B, q, g, hq0, hg, H⟩
+    obtain ⟨a₀, b₀, hb₀, hbud⟩ := log_budget B
+    obtain ⟨N, hN⟩ := exists_nat_ge (480 * (|a₀| + 2 * b₀ + 2) / g)
+    set h := max N 4 with hhdef
+    have hh4 : 4 ≤ h := le_max_right _ _
+    have hNh : (N:ℝ) ≤ h := by exact_mod_cast le_max_left N 4
+    have hs := Precision.strong_lower hg (H h)
+    have hrat := C5_ratio hh4
+    have hb := hbud (2^h)
+    have hlog : log (((2^h : ℕ) : ℝ) + 1) ≤ h + 1 := by
+      have h1 : ((2^h : ℕ) : ℝ) + 1 ≤ 2^(h+1) := by push_cast; rw [pow_succ]; nlinarith [one_le_pow₀ (by norm_num : (1:ℝ) ≤ 2) (n := h)]
+      calc log (((2^h : ℕ) : ℝ) + 1) ≤ log (2^(h+1)) := log_le_log (by positivity) h1
+        _ = (h+1) * log 2 := by rw [log_pow]; push_cast; ring
+        _ ≤ (h+1) * 1 := by
+            apply mul_le_mul_of_nonneg_left _ (by positivity)
+            have := Real.log_two_lt_d9; linarith
+        _ = h + 1 := by ring
+    have hlhs : g/480 * (h:ℝ)^2 ≤ ((2^h : ℕ) : ℝ) * g / (160 * (((C5 h : ℕ) : ℝ) + 1)) := by
+      rw [show ((2^h : ℕ) : ℝ) * g / (160 * (((C5 h : ℕ) : ℝ) + 1)) =
+        g / 160 * ((2^h : ℝ) / (((C5 h : ℕ) : ℝ) + 1)) by push_cast; field_simp]
+      nlinarith
+    have hbig : |a₀| + 2 * b₀ * h + h < g/480 * (h:ℝ)^2 := by
+      have hh1 : (1:ℝ) ≤ h := by exact_mod_cast (show 1 ≤ h by omega)
+      have h1 : 480 * (|a₀| + 2 * b₀ + 2) / g ≤ h := (hN.trans hNh)
+      rw [div_le_iff₀ hg] at h1
+      have h2 : (|a₀| + 2 * b₀ + 2) * h ≤ g/480 * (h:ℝ)^2 := by
+        nlinarith [mul_le_mul_of_nonneg_left h1 (by linarith : (0:ℝ) ≤ h)]
+      nlinarith [abs_nonneg a₀, mul_le_mul_of_nonneg_left hh1 (abs_nonneg a₀)]
+    have hh1 : (1:ℝ) ≤ h := by exact_mod_cast (show 1 ≤ h by omega)
+    have : a₀ + b₀ * log (((2^h : ℕ) : ℝ) + 1) ≤ |a₀| + 2 * b₀ * h + h := by
+      nlinarith [le_abs_self a₀, mul_le_mul_of_nonneg_left hlog hb₀]
+    linarith
+  · -- `rank₊ S = exp(Θ(h²))`
+    refine ⟨1/960, 3, by norm_num, by norm_num, ?_⟩
+    have h2 : Tendsto (fun h : ℕ => (h:ℝ)^2 / 960) atTop atTop :=
+      (tendsto_pow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop |>.atTop_div_const
+        (by norm_num)
+    filter_upwards [h2.eventually_ge_atTop (log 3), eventually_ge_atTop 4] with h hX3 hh4
+    constructor
+    · set X := (h:ℝ)^2 / 960
+      set L := ((2^h : ℕ) : ℝ) / (160 * (((C5 h : ℕ) : ℝ) + 1))
+      have hL : 2 * X ≤ L := by
+        have := C5_ratio hh4
+        simp only [X, L]
+        rw [show ((2^h : ℕ) : ℝ) / (160 * (((C5 h : ℕ) : ℝ) + 1)) =
+          ((2^h : ℝ) / (((C5 h : ℕ) : ℝ) + 1)) / 160 by push_cast; field_simp]
+        linarith
+      have hrank := rank_ge (smat (2^h) (C5 h)) L (fun ι _ A B hA hB he => by
+        exact Precision.exact_lower A B hA hB he)
+      refine le_trans ?_ hrank
+      apply ENat.natCast_le_natCast.mpr
+      apply Nat.ceil_mono
+      have he3 : 3 ≤ exp X := by
+        rw [← exp_log (by norm_num : (0:ℝ) < 3)]; exact exp_le_exp.mpr hX3
+      have : exp (2 * X) = exp X * exp X := by rw [← exp_add]; ring_nf
+      have hmono : exp (2 * X) ≤ exp L := exp_le_exp.mpr hL
+      show exp (1/960 * (h:ℝ)^2) ≤ (exp L - 1)/2
+      have hx : 1/960 * (h:ℝ)^2 = X := by simp only [X]; ring
+      rw [hx]; nlinarith
+    · refine (rank_upper hh4).trans ?_
+      apply ENat.natCast_le_natCast.mpr
+      apply Nat.le_floor
+      have hh1 : (1:ℝ) ≤ h := by exact_mod_cast (show 1 ≤ h by omega)
+      calc ((2^(h^2 + 2*h) : ℕ) : ℝ) = (2:ℝ)^(((h^2 + 2*h : ℕ)) : ℝ) := by
+            rw [rpow_natCast]; push_cast; ring
+        _ = exp (log 2 * ((h^2 + 2*h : ℕ) : ℝ)) := by rw [rpow_def_of_pos (by norm_num)]
+        _ ≤ exp (3 * (h:ℝ)^2) := by
+            apply exp_le_exp.mpr
+            have hl := Real.log_two_lt_d9
+            have hl0 : 0 < log 2 := log_pos (by norm_num)
+            push_cast
+            nlinarith
 
 end Paper.Separations
 
