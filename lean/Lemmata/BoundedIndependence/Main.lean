@@ -44,6 +44,7 @@ public import Lemmata.BoundedIndependence.Paper.Probabilistic
 public import Lemmata.BoundedIndependence.Paper.GeneralMetric
 public import Lemmata.BoundedIndependence.Paper.SmallerFactors
 public import Lemmata.BoundedIndependence.Paper.PositiveCosts
+public import Lemmata.BoundedIndependence.Paper.Grid
 public import Lemmata.BoundedIndependence.FixedHost.Paired.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.Graphic.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.PSD.Linked

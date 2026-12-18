@@ -563,6 +563,7 @@ public import Lemmata.BoundedIndependence.Paper.Exponent
 public import Lemmata.BoundedIndependence.Paper.FixedList
 public import Lemmata.BoundedIndependence.Paper.Fractions
 public import Lemmata.BoundedIndependence.Paper.GeneralMetric
+public import Lemmata.BoundedIndependence.Paper.Grid
 public import Lemmata.BoundedIndependence.Paper.Hoeffding
 public import Lemmata.BoundedIndependence.Paper.Image
 public import Lemmata.BoundedIndependence.Paper.Info
