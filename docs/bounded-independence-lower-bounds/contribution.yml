@@ -149,6 +149,22 @@ exports:
     kind: theorem
     page: amplification.md
     label: thm-bounded-independence-lower-bounds-profile
+  - name: Lemmata.BoundedIndependence.Paper.Profile.precision_profile
+    kind: theorem
+    page: amplification.md
+    label: prop-bounded-independence-lower-bounds-precision
+  - name: Lemmata.BoundedIndependence.Paper.Profile.precision_polynomial
+    kind: theorem
+    page: amplification.md
+    label: cor-bounded-independence-lower-bounds-precision
+  - name: Lemmata.BoundedIndependence.Paper.FixedList.fixed_list
+    kind: theorem
+    page: amplification.md
+    label: prop-bounded-independence-lower-bounds-fixed
+  - name: Lemmata.BoundedIndependence.Paper.Mixtures.block_mixtures
+    kind: theorem
+    page: amplification.md
+    label: thm-bounded-independence-lower-bounds-mixtures
   - name: Lemmata.BoundedIndependence.Paper.pcp_tsp_sdp
     kind: theorem
     page: amplification.md

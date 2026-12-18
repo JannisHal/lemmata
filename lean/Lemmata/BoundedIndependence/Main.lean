@@ -31,6 +31,8 @@ public import Lemmata.BoundedIndependence.Paper.TourSDP
 public import Lemmata.BoundedIndependence.Paper.Circuit
 public import Lemmata.BoundedIndependence.Paper.Split
 public import Lemmata.BoundedIndependence.Paper.Separations
+public import Lemmata.BoundedIndependence.Paper.FixedList
+public import Lemmata.BoundedIndependence.Paper.Mixtures
 public import Lemmata.BoundedIndependence.FixedHost.Paired.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.Graphic.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.PSD.Linked

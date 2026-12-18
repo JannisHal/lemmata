@@ -86,7 +86,9 @@ instances [@gupta2026approximating].
 | [Metric TSP via amplification](#thm-bounded-independence-lower-bounds-amplified-tsp) | A constant factor $\alpha_0>1$ needs size $\exp(N^{\Omega(1)})$. This is weaker than the [direct result](#thm-bounded-independence-lower-bounds-tsp), factor $1.0088$ with size $\exp(\Omega(N))$, but it is a nice application of gap amplification. | Thm 9.1 |
 | [Further targets](#thm-bounded-independence-lower-bounds-targets) | Independent set, clique, vertex cover, set cover, hitting set and Max-3-SAT at constant factors. These bounds are weaker than the direct ones, since gap amplification weakens the size lower bounds, but they are cleaner: they follow directly from gap amplification, as an alternative approach. | Thm 10.1 |
 | [Characterization](#thm-bounded-independence-lower-bounds-characterization) | Exactly the matrices with an affine feature representation admit a strong local gap reduction. | Thm 6.2 |
-| [Limits of approximation](#thm-bounded-independence-lower-bounds-profile) | Matrices with small approximate nonnegative rank, at fixed relative accuracy or along a whole precision profile, can still admit no strong local gap reduction, by an information obstruction. | Lemma 7.3, Thms 7.4, 7.5 |
+| [Precision profiles](#prop-bounded-independence-lower-bounds-precision) | Every strong local gap reduction gives one-sided approximations of the slack with nonnegative rank $n^{O(1+\log(1/\varepsilon))}$, polynomial in $1/\varepsilon$ on fixed lists. | Props 7.1, 7.2 |
+| [Limits of approximation](#thm-bounded-independence-lower-bounds-profile) | The converse fails: matrices with small approximate nonnegative rank, at fixed relative accuracy or along a whole precision profile, can still admit no strong local gap reduction, by an information obstruction. | Lemma 7.3, Thms 7.4, 7.5 |
+| [Block mixtures](#thm-bounded-independence-lower-bounds-mixtures) | Mixtures of clipped normalized distances on several blocks of a verifiable language reduce to constant-gap unweighted quadratic costs. | Thm 8.1 |
 
 ## Key ideas
 

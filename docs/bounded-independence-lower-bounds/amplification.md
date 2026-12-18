@@ -128,7 +128,54 @@ ensure that an assignment outside the encoding is costly.
 ## Why approximate nonnegative rank is insufficient
 
 The boundary of the characterization is genuine for the exact multiplier-and-remainder
-architecture. Constant relative accuracy can erase precisely the information used by a signed
+architecture. A strong local gap reduction always yields good one-sided approximations; the
+converse fails.
+
+```{prf:proposition} Necessary precision profile
+:label: prop-bounded-independence-lower-bounds-precision
+
+(Proposition 7.1 of [@pelleriti2026formulation]) Let $S=P\circ(F(E)-c)+R$ with $0\le F\le1$,
+$c\le1$ and $F(E)-c\ge g>0$, and let $p_*\ge1$ bound both $\operatorname{rank}_+F(E)$ and
+$\operatorname{rank}_+(1-F(E))$. For each integer $k\ge1$ there is $D\ge0$ such that
+$$
+D\le g^{-1}e^{-2kg^2}S,\qquad
+\max\{\operatorname{rank}_+(S+D),\operatorname{rank}_+D\}\le\operatorname{rank}_+R+\operatorname{rank}_+P\,(k+1)p_*^k.
+$$
+```
+
+The excess is $D=P\circ\mathbb E(c-J/k)_+$ for a binomial count $J\sim\operatorname{Bin}(k,F)$; Hoeffding's
+inequality bounds it, and both expectations are sums of $k+1$ row scalings of products
+$F^j(1-F)^{k-j}$.
+
+```{prf:corollary} Polynomial precision profile
+:label: cor-bounded-independence-lower-bounds-precision
+
+(Proposition 7.1 of [@pelleriti2026formulation], in particular) If the four ranks are at most $n^e$
+for some $n\ge2$, then for every $0<\varepsilon\le1$ there is $0\le D\le\varepsilon S$ with both
+ranks at most $n^{c(1+\log(1/\varepsilon))}$, where $c$ depends only on $e$ and $g$.
+```
+
+```{prf:proposition} A stronger condition on fixed lists
+:label: prop-bounded-independence-lower-bounds-fixed
+
+(Proposition 7.2 of [@pelleriti2026formulation]) Suppose the cost of every row is the failure
+fraction of an equally weighted fixed list of $m$ tests whose requested bits vary: test $i$ has a
+common answer on each column and each row requests a bit. Let $S=P\circ(F-c)+R$ with $F-c\ge g$,
+$0<g\le1$, and $0<\varepsilon\le1$. With
+$$
+k=\left\lceil\frac{\log(2/(g\varepsilon))}{2g^2}\right\rceil,\qquad
+L=\left\lceil\frac{4(m+1)}{g^2\varepsilon^2}\right\rceil,
+$$
+there is $0\le D\le\varepsilon S$ with
+$\max\{\operatorname{rank}_+(S+D),\operatorname{rank}_+D\}\le\operatorname{rank}_+R+\operatorname{rank}_+P\,mL2^k$.
+```
+
+The proof draws $L$ uniform $k$-tuples of positions and uses all $m$ cyclic translates of each: on
+every translated orbit the observed failure fraction has mean exactly the failure density, and
+Hoeffding's inequality with a union bound over all $2^m$ failure vectors gives one sample that
+works for all of them. Grouping the columns by the $k$ answers costs at most $2^k$ terms.
+
+Constant relative accuracy, however, can erase precisely the information used by a signed
 witness, and an information obstruction shows that some matrices admit no strong local gap
 reduction even though they are well approximated. Write $t=\langle x,y\rangle$ for rows and columns
 $x,y\in\{0,1\}^n$ and consider $S=C+(1-t)^2$ for a positive integer $C$.
@@ -179,6 +226,33 @@ $1+n^2$, and from an exact factorization: identifying the coordinates with the f
 elements and moving a fixed set of $h^2$ coordinates by all affine maps reproduces the first two
 moments of a uniform sample, which writes $S$ as an average of $n(n-1)$ nonnegative functions of
 $2^{h^2}$ column classes each.
+
+## Beyond linear images: block mixtures
+
+The amplifier needs only a common verifiable language, not a linear map. It also handles
+objectives on different supports, if each block's normalized distance is clipped at one: parity
+sees at most one bit from each sampled mask, so only the part of the promise that survives
+clipping can be priced.
+
+```{prf:theorem} Block mixtures
+:label: thm-bounded-independence-lower-bounds-mixtures
+
+(Theorem 8.1 of [@pelleriti2026formulation]) Let $v_j(y)$ be polynomially many binary blocks of
+polynomial lengths $m_j$ whose joint image lies in a common set $W$ accepted by a polynomial-size
+existential circuit. Fix $1\le d_j\le m_j$. Rows choose words $u_{xj}$ and probabilities $w_{xj}$;
+write $a_{xj}(z)=\operatorname{ham}(u_{xj},z_j)/d_j$. Suppose that on every $z\in W$ and every row
+$$
+\sum_jw_{xj}\min\{a_{xj}(z),1\}\ge\beta>\rho>0
+$$
+for fixed constants $\beta\le1$ and $\rho$. Then $S_{xy}=\sum_jw_{xj}a_{xj}(v(y))-\rho$ has a scalar
+reduction to constant-gap unweighted quadratic costs with polynomial additive overhead.
+```
+
+In each block, masks sampled at rate $a/d_j$, $a=(\beta-\rho)/8$, see at least
+$a\min\{a_{xj},1\}-2a^2$ odd parities on every word and touch every coordinate at density at most
+$(a+a^2)/d_j$. The loss identity then writes $(1+a)a\,S$ as an affine function of the common column
+parities, positive on all of $W$, plus a cheap nonnegative defect, and the characterization theorem
+compiles this affine feature representation.
 
 ## Applications of the amplified gap
 
