@@ -286,7 +286,10 @@ The informal proof.
 - **Cite papers with `@key`**, from `docs/references.bib`: `@rothvoss2013matching proved`
   renders as "Rothvoss (2013) proved", `[@wyner1975common]` as "(Wyner, 1975)",
   `[@a; @b]` cites several. MyST lists every work a page cites under "References" at the
-  end of the page, in one style for the whole site. **Do not link to papers**
+  end of the page, in one style for the whole site. Works by the same authors in the same
+  year are told apart by letters, "Pokutta (2026a)", "(Pokutta, 2026b)", given on the whole
+  site in order of title: never write a letter yourself (they shift when a work is added),
+  and do not add words after a citation to tell such works apart. **Do not link to papers**
   (`doi.org`, `arxiv.org`) and do not write a References section: `validate` refuses both
   in an entry, and an unknown `@key` anywhere. Links to code, data or a project page are
   fine. A work cited only in passing still needs its `@key`; the page lists only what

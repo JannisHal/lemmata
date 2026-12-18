@@ -92,7 +92,9 @@ small entries may keep everything in `Main.lean` — but new entries should foll
   Validation enforces this.
 - Refer to other entries' results by label: `[](#thm-implication-composition)`.
 - Cite papers with `@key` (narrative, "Rothvoss (2013)") or `[@key]` (parenthetical) from
-  `docs/references.bib`; the page lists them under "References" at the end. Don't link to
+  `docs/references.bib`; the page lists them under "References" at the end. Works by the same
+  authors in the same year get letters by themselves ("Pokutta (2026a)"); never write one.
+  Don't link to
   papers (`doi.org`, `arxiv.org`) and don't write a references section: validation refuses
   both. Add new works to `references.bib` (key: first author, year, first title word); the
   cluster renders without internet, so every cited work must be there. Write letters as

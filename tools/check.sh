@@ -50,6 +50,15 @@ while (( $# )); do
   shift
 done
 
+# MyST renders here as in the cluster only when patched as there: tools/patch-myst.mjs, an
+# identical copy of lemmata-code's (year letters in citations, math in references, byte-stable
+# output), patches the installed bundle; run again, it changes nothing. It refuses any other
+# bundle -- not MyST 1.14.0 as npm installs it, or patched by another version of the script.
+if (( docs )); then
+  node tools/patch-myst.mjs node_modules/mystmd/dist/myst.cjs >/dev/null 2>&1 \
+    || { echo "FAIL node_modules/mystmd is not the pinned MyST, or was patched by another tools/patch-myst.mjs: run npm ci"; exit 1; }
+fi
+
 step "1/5 validate"
 node tools/lemmata.mjs validate
 # The tools must refuse hostile input (file-reading directives outside an entry, ids that

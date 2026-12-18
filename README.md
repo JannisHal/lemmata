@@ -43,7 +43,7 @@ exact commit, that it was reviewed against.
 Requirements: [elan](https://github.com/leanprover/elan) and Node ≥ 24.
 
 ```bash
-npm ci                       # mystmd + the browser-test tool, pinned
+npm ci                       # mystmd + the browser-test tool, pinned (check.sh and preview patch MyST as the cluster does)
 tools/check.sh               # everything the cluster does; first run downloads Mathlib's cache (~7 GB)
 tools/check.sh --changed     # only the entries your branch changes, and the entries that import them
 tools/check.sh --entry <id>  # only that entry, and the entries that import it
