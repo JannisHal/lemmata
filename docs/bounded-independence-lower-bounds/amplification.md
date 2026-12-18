@@ -86,11 +86,11 @@ constant gap on a fixed host.
 ```{prf:corollary} A shrinking-gap application
 :label: cor-bounded-independence-lower-bounds-shrinking
 
-(Corollary 5.2 of [@pelleriti2026formulation]) There are polynomial-size fixed hosts of
-unweighted quadratic checks, with failure at least $v$ everywhere, on which certifying failure at
-least $u$ needs linear and semidefinite formulations of size $\exp(\kappa m^{41/44})$, where $m$
-is the number of equations of the base instance and $0<u<v<1$ and $\kappa>0$ do not depend on
-$m$.
+(Corollary 5.2 of [@pelleriti2026formulation]) Fix $0<\rho<1$. There are polynomial-size fixed
+hosts of unweighted quadratic checks, with failure at least $v$ everywhere, on which certifying
+failure at least $u$ needs linear and semidefinite formulations of size $\exp(\Omega(m^{41/44}))$,
+where $m$ is the number of equations of the base instance and $0<u<v<1$ do not depend on $m$.
+Both estimates persist if the certificate $u$ is replaced by $au$ for any fixed $0<a\le1$.
 ```
 
 The exponent comes from the vanishing-fraction bound of

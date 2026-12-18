@@ -36,6 +36,7 @@ public import Lemmata.BoundedIndependence.Paper.Mixtures
 public import Lemmata.BoundedIndependence.Paper.Amplify
 public import Lemmata.BoundedIndependence.Paper.Fractions
 public import Lemmata.BoundedIndependence.Paper.Seed
+public import Lemmata.BoundedIndependence.Paper.Shrinking
 public import Lemmata.BoundedIndependence.FixedHost.Paired.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.Graphic.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.PSD.Linked
