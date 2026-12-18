@@ -26,6 +26,8 @@ public import Lemmata.BoundedIndependence.Paper.Pullback
 public import Lemmata.BoundedIndependence.Paper.Exponent
 public import Lemmata.BoundedIndependence.Paper.Tour
 public import Lemmata.BoundedIndependence.Paper.Targets
+public import Lemmata.BoundedIndependence.Paper.TargetsSDP
+public import Lemmata.BoundedIndependence.Paper.TourSDP
 public import Lemmata.BoundedIndependence.FixedHost.Paired.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.Graphic.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.PSD.Linked

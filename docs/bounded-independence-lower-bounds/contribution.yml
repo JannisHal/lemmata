@@ -137,11 +137,11 @@ exports:
     kind: theorem
     page: amplification.md
     label: thm-bounded-independence-lower-bounds-characterization
-  - name: Lemmata.BoundedIndependence.Paper.pcp_tsp
+  - name: Lemmata.BoundedIndependence.Paper.pcp_tsp_sdp
     kind: theorem
     page: amplification.md
     label: thm-bounded-independence-lower-bounds-amplified-tsp
-  - name: Lemmata.BoundedIndependence.Paper.further_targets
+  - name: Lemmata.BoundedIndependence.Paper.further_targets_sdp
     kind: theorem
     page: amplification.md
     label: thm-bounded-independence-lower-bounds-targets

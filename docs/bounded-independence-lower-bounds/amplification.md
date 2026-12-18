@@ -138,12 +138,12 @@ approximations and their excesses has small nonnegative rank.
 (Theorem 9.1 of [@pelleriti2026formulation]) There are a fixed $\alpha_0>1$ and $\kappa>0$ such
 that for all large $m$ there is a number $N$ of cities with $m\le N\le\operatorname{poly}(m)$ for
 which, for every $1\le\alpha\le\alpha_0$, every common $\alpha$-approximate linear program for
-symmetric $(1,2)$-TSP on $N$ cities has at least $\exp(\kappa m^{41/44})$ inequalities. In
+symmetric $(1,2)$-TSP on $N$ cities has at least $\exp(\kappa m^{41/44})$ inequalities, and
+every $\alpha$-approximate semidefinite formulation has size at least $\exp(\kappa m^{41/44})$. In
 particular, the size is $\exp(N^{\Omega(1)})$.
 ```
 
-Since $(1,2)$-metrics are metrics, the same holds for general symmetric metric TSP. The paper
-proves the same bound for semidefinite formulations.
+Since $(1,2)$-metrics are metrics, the same holds for general symmetric metric TSP.
 
 The price of every tour already includes $N$, so a simulation that adds one unit per violated
 check cannot by itself turn $o(m)$ violations into a constant ratio; the proof of proximity
@@ -159,7 +159,7 @@ amplification.
 :label: thm-bounded-independence-lower-bounds-targets
 
 (Theorem 10.1 of [@pelleriti2026formulation]) There are families with the following common
-linear programming lower bounds of size $\exp(\kappa m^{41/44})$, $\kappa>0$, at the factors
+linear and semidefinite lower bounds of size $\exp(\kappa m^{41/44})$, $\kappa>0$, at the factors
 indicated, where $0<u<v<1$ are the constants of the amplifier:
 
 | Family | Factor |
@@ -170,8 +170,7 @@ indicated, where $0<u<v<1$ are the constants of the amplifier:
 ```
 
 A formulation within a smaller factor is also one within the factors indicated, so the bounds hold
-at all smaller factors down to one. The paper proves the same bounds for semidefinite
-formulations. These bounds are weaker than those of the direct reductions in the [applications](applications.md),
+at all smaller factors down to one. These bounds are weaker than those of the direct reductions in the [applications](applications.md),
 since gap amplification weakens the size lower bounds. They are cleaner, however: they follow
 directly from gap amplification, as an alternative approach, for every target that can simulate
 local equations exactly.

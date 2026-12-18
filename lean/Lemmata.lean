@@ -557,7 +557,10 @@ public import Lemmata.BoundedIndependence.OAI.Computability.UniqueGames.PCP.Zigz
 public import Lemmata.BoundedIndependence.Paper.Exponent
 public import Lemmata.BoundedIndependence.Paper.Pullback
 public import Lemmata.BoundedIndependence.Paper.Targets
+public import Lemmata.BoundedIndependence.Paper.TargetsSDP
 public import Lemmata.BoundedIndependence.Paper.Tour
+public import Lemmata.BoundedIndependence.Paper.TourSDP
+public import Lemmata.BoundedIndependence.Paper.Transfer
 public import Lemmata.BoundedIndependence.Stable.Blocks
 public import Lemmata.BoundedIndependence.Stable.Conflict
 public import Lemmata.BoundedIndependence.Stable.Consequences
