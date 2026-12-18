@@ -558,6 +558,7 @@ public import Lemmata.BoundedIndependence.Paper.Circuit
 public import Lemmata.BoundedIndependence.Paper.Exponent
 public import Lemmata.BoundedIndependence.Paper.Image
 public import Lemmata.BoundedIndependence.Paper.Pullback
+public import Lemmata.BoundedIndependence.Paper.Split
 public import Lemmata.BoundedIndependence.Paper.Targets
 public import Lemmata.BoundedIndependence.Paper.TargetsSDP
 public import Lemmata.BoundedIndependence.Paper.Tour

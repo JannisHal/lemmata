@@ -79,7 +79,7 @@ instances [@gupta2026approximating].
 
 | Result | What it says | Paper |
 |---|---|---|
-| [Proofs of proximity](#thm-bounded-independence-lower-bounds-pcpp) | Every language with a polynomial-size existential circuit has a proof of proximity with tests of constant arity: one input bit and six proof bits in the paper, at most seven bits in the formal statement. | Thm 2.1 of [@pelleriti2026formulation] |
+| [Proofs of proximity](#thm-bounded-independence-lower-bounds-pcpp) | Every language with a polynomial-size existential circuit has a proof of proximity whose tests read one input bit and six proof bits. | Thm 2.1 of [@pelleriti2026formulation] |
 | [Exact pullback](#lem-bounded-independence-lower-bounds-pullback) | A slack identity with a nonnegative remainder of rank $r$ turns a formulation of the target into one of the source with $r$ more inequalities. | Lemma 3.1 |
 | [Gap amplification](#thm-bounded-independence-lower-bounds-amplification) | A shrinking gap $\delta$ to a common language becomes a constant gap on unweighted equations, with an exact slack identity and a polynomial remainder. | Thm 4.1 |
 | [Shrinking gaps](#cor-bounded-independence-lower-bounds-shrinking) | Fixed hosts of unweighted quadratic checks with a constant gap need linear and semidefinite formulations of size $\exp(\Omega(m^{41/44}))$. | Cor 5.2 |

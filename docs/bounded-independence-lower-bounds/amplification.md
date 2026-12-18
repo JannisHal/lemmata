@@ -26,15 +26,13 @@ by local tests, while its input bits remain accessible to a separate price compa
 (Theorem 2.1 of [@pelleriti2026formulation]) There are absolute $t$ and $\sigma>0$ with the
 following property. Let $W\subseteq\{0,1\}^M$, $M\ge1$, be described by a circuit with $w$
 existential witness bits and $k$ gates. There is a list of $R\ge1$ equiprobable nonadaptive tests
-on an input $z$ and $p$ proof bits, with $p+R\le(M+w+k+1)^t$, each reading at most seven bits of
-the input and the proof together. Every $z\in W$ has a perfectly accepting proof, and for every
+on an input $z$ and $p$ proof bits, with $p+R\le(M+w+k+1)^t$, each reading one input bit and six
+proof bits. Every $z\in W$ has a perfectly accepting proof, and for every
 $z,\pi$ and every $\delta\le1$ with $\operatorname{ham}(z,z')\ge\delta M$ for all $z'\in W$, the
 failure fraction is at least $\sigma\delta$.
 ```
 
-The tester is nonuniform: we need its existence and polynomial size, not optimal proof length. The
-paper's tester reads at most one input bit and six proof bits; the formal statement bounds the
-total by seven, which is all the amplifier below uses.
+The tester is nonuniform: we need its existence and polynomial size, not optimal proof length.
 
 ## Exact reductions
 
