@@ -96,7 +96,7 @@ open scoped Classical
 /-- **Lemma 5.3 (explicit sparse matrices).** For every `k ≥ 1` there are a recipe `R` and
 constants `c > 0`, `g ≥ 2` and `D₁` such that for every `i` the matrix `R.array i` (rows indexed
 by the ports of the `i`-th expander, columns by two copies of `Vertex i × Fin (3n)`) has `m` rows
-and `m / k` columns with `g^i ≤ m ≤ D₁ g^i`, exactly six ones in every row and at most `6k` ones
+and `m / k` columns with `g^i ≤ m ≤ D₁ g^i`, exactly six ones in every row and exactly `6k` ones
 in every column, is independent through `2 ⌊c m⌋`, and comes with the partition `R.group i` of
 its rows into blocks of `k`. -/
 theorem explicit_sparse {k : ℕ} (hk : 0 < k) :
@@ -106,7 +106,7 @@ theorem explicit_sparse {k : ℕ} (hk : 0 < k) :
       g^i ≤ Fintype.card (Vertex i × (R.F.PortType × Fin R.M)) ∧
       Fintype.card (Vertex i × (R.F.PortType × Fin R.M)) ≤ D₁ * g^i ∧
       (∀ r, (R.array i r).card = 6) ∧
-      (∀ v, (univ.filter fun r => v ∈ R.array i r).card ≤ 6*k) ∧
+      (∀ v, (univ.filter fun r => v ∈ R.array i r).card = 6*k) ∧
       IndependentTo (R.array i)
         (2 * ⌊c * (Fintype.card (Vertex i × (R.F.PortType × Fin R.M)) : ℝ)⌋₊) ∧
       Nonempty ((Vertex i × Fin (6*R.n)) × Fin k ≃ Vertex i × (R.F.PortType × Fin R.M)) := by
@@ -125,19 +125,34 @@ theorem explicit_sparse {k : ℕ} (hk : 0 < k) :
     calc ExpanderFamily.growth^i * (Fintype.card R.F.PortType * R.M)
         = ExpanderFamily.growth^i * (6*R.n*k) := by rw [hports]
       _ = 6*R.n*k * ExpanderFamily.growth^i := by ring
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ⟨R.group i⟩⟩
-  · rw [hrows, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, ExpanderFamily.card_vertex]; ring
-  · rw [hrows]
-    exact Nat.le_mul_of_pos_left _ (by positivity)
-  · rw [hrows]
-  · intro r
+  have hcols : Fintype.card ((Vertex i × Fin (3*R.n)) ⊕ (Vertex i × Fin (3*R.n))) * k =
+      Fintype.card (Vertex i × (R.F.PortType × Fin R.M)) := by
+    rw [hrows, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, ExpanderFamily.card_vertex]; ring
+  have hrow (r : Vertex i × (R.F.PortType × Fin R.M)) : (R.array i r).card = 6 := by
     have hat (j : Vertex i × (R.F.PortType × Fin R.M)) :
         (Stable.Tanner.atEnd R.localRows j).card = 3 := by
       rw [Stable.Tanner.atEnd, card_image_of_injective _ (Prod.mk_right_injective j.1)]
       exact R.triple _
     rw [Stable.Tanner.Recipe.array, Stable.Tanner.checks, card_disjSum, hat, hat]
-  · intro v
-    exact Stable.Tanner.usage _ _ R.occ v
+  refine ⟨hcols, ?_, ?_, hrow, ?_, ?_, ⟨R.group i⟩⟩
+  · rw [hrows]
+    exact Nat.le_mul_of_pos_left _ (by positivity)
+  · rw [hrows]
+  · -- at most `6k` ones in each column, and `6` in each row: so exactly `6k` in each column
+    have hle (v : (Vertex i × Fin (3*R.n)) ⊕ (Vertex i × Fin (3*R.n))) :
+        (univ.filter fun r => v ∈ R.array i r).card ≤ 6*k := Stable.Tanner.usage _ _ R.occ v
+    have hcount : ∑ v, (univ.filter fun r => v ∈ R.array i r).card =
+        ∑ r, (R.array i r).card := by
+      simp only [card_filter]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun r _ => ?_
+      rw [← card_filter, filter_mem_eq_inter, univ_inter]
+    have htot : ∑ v, (univ.filter fun r => v ∈ R.array i r).card =
+        ∑ _v : (Vertex i × Fin (3*R.n)) ⊕ (Vertex i × Fin (3*R.n)), 6*k := by
+      rw [hcount]
+      simp only [hrow, sum_const, card_univ, smul_eq_mul, ← hcols]
+      ring
+    exact fun v => (Finset.sum_eq_sum_iff_of_le (fun v _ => hle v)).mp htot v (mem_univ v)
   · apply R.independent_at
     have hV : (0:ℝ) < (Fintype.card (Vertex i) : ℝ) := by
       exact_mod_cast Fintype.card_pos
@@ -255,20 +270,22 @@ end Applications
 section TSP
 open Real (exp)
 
-/-- **Main Theorem 5 (Theorem C.1).** For each version of TSP there are `c > 0` and `N₀` such that
-for `N ≥ N₀` cities every linear or semidefinite formulation within the stated factor has size at
-least `exp(c N)`: symmetric `(1,2)`-metrics in which every city has at most four neighbours at
-distance one, factor `1.0088`; shortest-path metrics of connected graphs of maximum degree three,
-factor `1.00588`; and of connected cubic graphs (`regular = true`, `N` even), factor `1.00353`. -/
+/-- **Main Theorem 5 (Theorem C.1).** There are `c > 0` and `N₀` such that for `N ≥ N₀` cities
+every linear or semidefinite formulation within the stated factor has size at least `exp(c N)`:
+symmetric `(1,2)`-metrics in which every city has at most four neighbours at distance one, factor
+`1.0088`; shortest-path metrics of connected graphs of maximum degree three, factor `1.00588`; and
+of connected cubic graphs (`regular = true`, `N` even), factor `1.00353`; the graphic bounds also
+for distances truncated at two (`clip = true`). -/
 theorem tsp_bounds :
-    (∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
+    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ,
+    (∀ N : ℕ, N₀ ≤ N →
       ∀ (E R : Type) [AddCommGroup E] [Module ℝ E] [Fintype R] (α : ℝ),
         1 ≤ α → α ≤ 10088/10000 →
           (FixedHost.Rank.Local.LPOn (N := N) (FixedHost.Rank.Paired.Bounded 4) E R α →
             exp (c*N) ≤ Fintype.card R) ∧
           (FixedHost.Rank.Local.SDPOn (N := N) (FixedHost.Rank.Paired.Bounded 4) E R α →
             exp (c*N) ≤ Fintype.card R)) ∧
-    (∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ (N : ℕ) (regular : Bool),
+    (∀ (N : ℕ) (regular : Bool),
       N₀ ≤ N → (regular = true → N%2 = 0) →
       ∀ (P R : Type) [AddCommGroup P] [Module ℝ P] [Fintype R]
         (clip : Bool) (α : ℝ), 1 ≤ α → α ≤ (if regular then 1.00353 else 1.00588) →
@@ -277,8 +294,19 @@ theorem tsp_bounds :
               clip) P R α → exp (c*N) ≤ Fintype.card R) ∧
         (FixedHost.Rank.Graphic.SDP
             (FixedHost.Rank.Graphic.prices (V := Fin N) (FixedHost.Rank.Graphic.Allowed regular)
-              clip) P R α → exp (c*N) ≤ Fintype.card R)) :=
-  ⟨FixedHost.Rank.Paired.sparse_exponential, FixedHost.Rank.Graphic.exponential_graphic⟩
+              clip) P R α → exp (c*N) ≤ Fintype.card R)) := by
+  obtain ⟨c₁, hc₁, N₁, h₁⟩ := FixedHost.Rank.Paired.sparse_exponential
+  obtain ⟨c₂, hc₂, N₂, h₂⟩ := FixedHost.Rank.Graphic.exponential_graphic
+  have hexp (N : ℕ) {c' : ℝ} (hc : min c₁ c₂ ≤ c') : exp (min c₁ c₂ * N) ≤ exp (c' * N) :=
+    Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hc (Nat.cast_nonneg _))
+  refine ⟨min c₁ c₂, lt_min hc₁ hc₂, max N₁ N₂, fun N hN E R _ _ _ α h1 h2 => ?_,
+    fun N regular hN hreg P R _ _ _ clip α h1 h2 => ?_⟩
+  · obtain ⟨hl, hs⟩ := h₁ N (le_of_max_le_left hN) E R α h1 h2
+    exact ⟨fun h => (hexp N (min_le_left _ _)).trans (hl h),
+      fun h => (hexp N (min_le_left _ _)).trans (hs h)⟩
+  · obtain ⟨hl, hs⟩ := h₂ N regular (le_of_max_le_right hN) hreg P R clip α h1 h2
+    exact ⟨fun h => (hexp N (min_le_right _ _)).trans (hl h),
+      fun h => (hexp N (min_le_right _ _)).trans (hs h)⟩
 
 end TSP
 

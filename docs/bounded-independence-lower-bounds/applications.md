@@ -85,9 +85,9 @@ unchanged on all metrics. Parity gadgets realize the equations of a layered syst
 ```{prf:theorem} Metric and graphic TSP
 :label: thm-bounded-independence-lower-bounds-tsp
 
-(Main Theorem 5, Theorem C.1) For each of the following versions of TSP there is $c>0$ such that,
-for every sufficiently large number $N$ of cities, every linear or semidefinite formulation of
-size less than $\exp(cN)$ fails to approximate it within the stated factor: symmetric $(1,2)$-metrics in which every
+(Main Theorem 5, Theorem C.1) There is $c>0$ such that for every sufficiently large number $N$ of
+cities every linear or semidefinite formulation of size less than $\exp(cN)$ fails to approximate
+the following versions of TSP within the stated factors: symmetric $(1,2)$-metrics in which every
 city has at most four neighbors at distance one, factor $1.0088$; shortest-path metrics of
 connected graphs of maximum degree three, factor $1.00588$; and of connected cubic graphs, factor
 $1.00353$ for even $N$.
