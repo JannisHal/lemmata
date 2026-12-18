@@ -34,6 +34,8 @@ public import Lemmata.BoundedIndependence.Paper.Separations
 public import Lemmata.BoundedIndependence.Paper.FixedList
 public import Lemmata.BoundedIndependence.Paper.Mixtures
 public import Lemmata.BoundedIndependence.Paper.Amplify
+public import Lemmata.BoundedIndependence.Paper.Fractions
+public import Lemmata.BoundedIndependence.Paper.Seed
 public import Lemmata.BoundedIndependence.FixedHost.Paired.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.Graphic.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.PSD.Linked
@@ -67,21 +69,35 @@ open Filter
 
 /-- **Corollary 6.2 (Main Theorem 2): fixed and vanishing fractions.** One sequence of good hosts
 (system matrices `S n` with the far rows `D n`) serves both parts and both kinds of formulation:
-for `T = D`, certifying the fraction `δ` needs `exp(f m)` inequalities, and for every `0 < a < 2/3`
-and `0 < ρ ≤ 1` there is `T ⊆ D` of size `⌊m^(1-a)⌋` for which certifying the fraction
-`ρ |T| / m` needs `exp(c m^(1-3a/2))`; `Rank.Linked` states this for linear programs and
-`PSD.Linked` for semidefinite programs. -/
+for `T = D`, certifying any fixed fraction `0 < η ≤ δ` needs linear and semidefinite formulations
+of size `exp(f m)` (`Rank.Hard`, `PSD.Hard`), and for every `0 < a < 2/3` and `0 < ρ ≤ 1` there
+is `T ⊆ D` of size `⌊m^(1-a)⌋` for which certifying the fraction `ρ |T| / m` needs
+`exp(c m^(1-3a/2))`; `Rank.Linked` states this for linear programs and `PSD.Linked` for
+semidefinite programs. -/
 theorem fixed_and_vanishing {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1/2) :
     ∃ (L : ℕ) (κ : ℝ)
       (S : (n : ℕ) → Fin (L*n) → Finset (Fin (3*n)))
       (D : (n : ℕ) → Finset (Fin (L*n))),
       0 < L ∧ 0 < κ ∧ (∀ᶠ n in atTop, GoodHost L n κ δ (S n) (D n)) ∧
+      (∀ η : ℝ, 0 < η → η ≤ δ → ∃ f : ℝ, 0 < f ∧ ∀ᶠ n in atTop,
+        Rank.Hard (S n) (word (D n)) η (Real.exp (f * ((L*n:ℕ):ℝ))) ∧
+        PSD.Hard (S n) (word (D n)) η (Real.exp (f * ((L*n:ℕ):ℝ)))) ∧
       ∀ a ρ : ℝ, 0 < a → a < 2/3 → 0 < ρ → ρ ≤ 1 →
         ∃ c f c' f' : ℝ, 0 < c ∧ 0 < f ∧ 0 < c' ∧ 0 < f' ∧ ∀ᶠ n in atTop,
           Rank.Linked (S n) (D n) δ ρ a (1-3*a/2) c f ∧
           PSD.Linked (S n) (D n) δ ρ a (1-3*a/2) c' f' := by
   obtain ⟨L, κ, S, D, hL, hκ, hg, h⟩ := Rank.linked_families hδ hδ'
-  refine ⟨L, κ, S, D, hL, hκ, hg, fun a ρ ha ha' hρ hρ' => ?_⟩
+  refine ⟨L, κ, S, D, hL, hκ, hg, fun η hη hηδ => ?_, fun a ρ ha ha' hρ hρ' => ?_⟩
+  · have hη1 : η ≤ 1 := by linarith
+    have hs := scale_pos hκ
+    refine ⟨scale κ * η^(3/2:ℝ) / 16, by positivity, ?_⟩
+    filter_upwards [hg] with n g
+    refine ⟨fun E R _ _ _ P => le_trans ?_ (Paper.hard_fraction g hη hη1 E R P),
+      Paper.hard_fraction_psd g hκ hη hη1⟩
+    apply Real.exp_le_exp.mpr
+    have hm : (0:ℝ) ≤ ((L*n:ℕ):ℝ) := Nat.cast_nonneg _
+    have hp : 0 ≤ scale κ * η^(3/2:ℝ) := by positivity
+    nlinarith
   obtain ⟨c, f, hc, hf, hl⟩ := h a ρ ha ha' hρ hρ'
   obtain ⟨c', f', hc', hf', hp⟩ := PSD.linked_at hL hκ hδ hδ' ha ha' hρ hρ'
   refine ⟨c, f, c', f', hc, hf, hc', hf', ?_⟩

@@ -93,7 +93,7 @@ exports:
     kind: theorem
     page: base-instance.md
     label: lem-bounded-independence-lower-bounds-rs
-  - name: Lemmata.BoundedIndependence.Method.seed
+  - name: Lemmata.BoundedIndependence.Paper.seed_absolute
     kind: theorem
     page: base-instance.md
     label: thm-bounded-independence-lower-bounds-base
@@ -125,7 +125,7 @@ exports:
     kind: theorem
     page: amplification.md
     label: lem-bounded-independence-lower-bounds-pullback
-  - name: Lemmata.BoundedIndependence.Paper.amplify_circuit
+  - name: Lemmata.BoundedIndependence.Paper.amplification
     kind: theorem
     page: amplification.md
     label: thm-bounded-independence-lower-bounds-amplification

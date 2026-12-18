@@ -70,13 +70,12 @@ $$
 F_x(w)\ge v\quad\text{for all }x,w,\qquad
 \lambda(f_x(y)-\rho\delta)=b\big(F_x(E(y))-u\big)+R_{xy},
 $$
-where $\lambda,b>0$, $\lambda\rho\delta=bu$, and $R\ge0$ has nonnegative rank at most
-$2m+4\sum_j|B_j|$ for the sampled parity checks $B_j$, which is polynomial in $m$. Only answers
-to unary equations vary with the row.
+where $\lambda,b>0$, $\lambda\rho\delta=bu$, $R\ge0$ and $\operatorname{rank}_+R=O_\rho(m^2\log(m+1))$.
+Only answers to unary equations vary with the row. The same system, encoding and remainder work
+with $\rho\delta$ and $u$ multiplied by any common factor $0<a\le1$.
 ```
 
-The paper bounds the remainder more precisely, $\operatorname{rank}_+R=O_\rho(m^2\log(m+1))$.
-The verifier for the sampled words comes from a proof of proximity for the image of $W$ under
+The constant in the bound on the remainder is $12+384/\gamma^4$ for $\gamma=(1-\rho)/8$. The verifier for the sampled words comes from a proof of proximity for the image of $W$ under
 the sampled parity checks, which has a local presentation built from the circuit of $W$.
 
 The amplifier first samples parities with a controlled linear loss, then adds a proof of

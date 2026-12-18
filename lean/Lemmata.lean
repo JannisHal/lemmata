@@ -560,6 +560,7 @@ public import Lemmata.BoundedIndependence.Paper.BlockSampler
 public import Lemmata.BoundedIndependence.Paper.Circuit
 public import Lemmata.BoundedIndependence.Paper.Exponent
 public import Lemmata.BoundedIndependence.Paper.FixedList
+public import Lemmata.BoundedIndependence.Paper.Fractions
 public import Lemmata.BoundedIndependence.Paper.Hoeffding
 public import Lemmata.BoundedIndependence.Paper.Image
 public import Lemmata.BoundedIndependence.Paper.Info
@@ -568,6 +569,7 @@ public import Lemmata.BoundedIndependence.Paper.Obstruction
 public import Lemmata.BoundedIndependence.Paper.Precision
 public import Lemmata.BoundedIndependence.Paper.Profile
 public import Lemmata.BoundedIndependence.Paper.Pullback
+public import Lemmata.BoundedIndependence.Paper.Seed
 public import Lemmata.BoundedIndependence.Paper.Separations
 public import Lemmata.BoundedIndependence.Paper.Split
 public import Lemmata.BoundedIndependence.Paper.Targets
