@@ -73,7 +73,7 @@ lemma obstruction_plain {r : ℕ} (A B : Fin r → (Fin n → Bool) → ℝ) (hA
         (∑ l, A l (Function.update x i false) * B l (Function.update y i false)) -
         (∑ l, A l (Function.update x i true) * B l (Function.update y i true))) :
     n * Δ / (160 * K) ≤ log (1 + 2 * r) := by
-  have h := Obstruction.info_obstruction (p := 1) (A := A) (B := B) (w := fun _ _ _ => 1)
+  have h := Obstruction.info_obstruction (δ := Fin 1) (A := A) (B := B) (w := fun _ _ _ => 1)
     (z := fun _ _ _ => false) hA hB (fun _ _ _ => zero_le_one) (fun _ _ => by simp)
     (fun _ _ _ => by simp [LPPCP.bit]) hK hdisj (fun i x y hxy => by
       have := hfour i x y hxy
@@ -126,6 +126,127 @@ theorem exact_lower {C r : ℕ} (A B : Fin r → (Fin n → Bool) → ℝ) (hA :
     (fun i x y hxy => by
       simp only [← he, smat_update hxy]; simp)
   simpa using h
+
+/-! ### Strong local gap reductions -/
+
+/-- **No small strong local gap reduction.** A strong local gap reduction of `S` with arity `q`,
+gap `g`, ranks and dictionary size at most `b` has `n g / (160 (C+1)) ≤ log(1 + 4b(2b+2))`.
+Each multiplier of `P` realizes `F_x - c_x` as the mean of a sign: a test of the mixture with its
+answer, or one of the constants `±1`; each multiplier of `R` uses the constant `+1`. -/
+theorem strong_lower {C : ℕ} {fixed scalar : Bool} {q b : ℕ} {g : ℝ} (hg : 0 < g)
+    (h : LPPCP.Frontier.LocalCosts (smat n C) fixed scalar q b g) :
+    n * g / (160 * (C+1)) ≤ log (1 + 2 * (2*b) * (2*b+2)) := by
+  obtain ⟨m, p, D, E, hm, hp, -, hgap, P, R, hP, hR, -, hid⟩ := h
+  obtain ⟨I, _, hI, ⟨PF⟩⟩ := hP
+  obtain ⟨J, _, hJ, ⟨RF⟩⟩ := hR
+  classical
+  let A : I ⊕ J → (Fin n → Bool) → ℝ := Sum.elim PF.left RF.left
+  let B : I ⊕ J → (Fin n → Bool) → ℝ := Sum.elim PF.right RF.right
+  let w : I ⊕ J → (Fin n → Bool) → (Fin p × Bool) ⊕ Bool → ℝ := fun l x k =>
+    match l, k with
+    | .inl _, .inl (j, a) => D.weight x j a / 2
+    | .inl _, .inr true => (1 - D.cut x) / 2
+    | .inl _, .inr false => D.cut x / 2
+    | .inr _, .inr true => 1
+    | .inr _, _ => 0
+  let z : I ⊕ J → (Fin p × Bool) ⊕ Bool → (Fin n → Bool) → Bool := fun _ k y =>
+    match k with
+    | .inl (j, a) => !(a ^^ D.result (E y) j)
+    | .inr s => !s
+  have hbit (b' : Bool) : LPPCP.bit (!b') = 2 * LPPCP.val b' - 1 := by
+    cases b' <;> simp [LPPCP.bit, LPPCP.val] <;> norm_num
+  have hunit (x : Fin n → Bool) : ∑ j, ∑ a, D.weight x j a = 1 := by
+    rw [← D.unit x]; exact sum_congr rfl fun j _ => by rw [Fintype.sum_bool]
+  -- the inner means
+  have hmeanP (i : I) (x y : Fin n → Bool) :
+      ∑ k, w (.inl i) x k * LPPCP.bit (z (.inl i) k y) = D.failure x (E y) - D.cut x := by
+    have e1 : ∑ k : Fin p × Bool, w (.inl i) x (.inl k) * LPPCP.bit (z (.inl i) (.inl k) y) =
+        ∑ k : Fin p × Bool, (D.weight x k.1 k.2 * LPPCP.val (k.2 ^^ D.result (E y) k.1) -
+          D.weight x k.1 k.2 / 2) := by
+      refine sum_congr rfl fun k _ => ?_
+      simp only [w, z]; rw [hbit]; ring
+    have e2 : ∑ k : Fin p × Bool, D.weight x k.1 k.2 * LPPCP.val (k.2 ^^ D.result (E y) k.1) =
+        D.failure x (E y) := by
+      rw [Fintype.sum_prod_type]; rfl
+    have e3 : ∑ k : Fin p × Bool, D.weight x k.1 k.2 = 1 := by
+      rw [Fintype.sum_prod_type]; exact hunit x
+    have e4 : ∑ s : Bool, w (.inl i) x (.inr s) * LPPCP.bit (z (.inl i) (.inr s) y) =
+        1/2 - D.cut x := by
+      rw [Fintype.sum_bool]; simp only [w, z]; simp [LPPCP.bit]; ring
+    rw [Fintype.sum_sum_type, e1, sum_sub_distrib, e2, ← sum_div, e3, e4]; ring
+  have hmeanR (j : J) (x y : Fin n → Bool) :
+      ∑ k, w (.inr j) x k * LPPCP.bit (z (.inr j) k y) = 1 := by
+    rw [Fintype.sum_sum_type, Fintype.sum_bool]; simp [w, z, LPPCP.bit]
+  have hfail (x : Fin n → Bool) (v : LPPCP.Cube m) : D.failure x v ≤ 1 := by
+    rw [← hunit x]; unfold LPPCP.Frontier.Mixture.failure
+    exact sum_le_sum fun j _ => sum_le_sum fun a _ =>
+      mul_le_of_le_one_right (D.nonneg x j a) (LPPCP.val_le _)
+  have hg1 : g ≤ 1 := by
+    have := hgap (fun _ => false) (fun _ => false)
+    linarith [hfail (fun _ => false) (fun _ => false), (D.valid (fun _ => false)).1]
+  -- the experiment reproduces the matrix
+  have hU (x y : Fin n → Bool) : ∑ l, A l x * B l y * ∑ k, w l x k * LPPCP.bit (z l k y) =
+      smat n C x y := by
+    rw [Fintype.sum_sum_type]
+    simp only [A, B, Sum.elim_inl, Sum.elim_inr, hmeanP, hmeanR, mul_one]
+    rw [hid x y, PF.expand, RF.expand, sum_mul]
+  have hPR (x y : Fin n → Bool) : ∑ l, A l x * B l y = P x y + R x y := by
+    rw [Fintype.sum_sum_type]; simp only [A, B, Sum.elim_inl, Sum.elim_inr, PF.expand, RF.expand]
+  have hPnn (x y : Fin n → Bool) : 0 ≤ P x y := by
+    rw [PF.expand]; exact sum_nonneg fun i _ => mul_nonneg (PF.left_nn i x) (PF.right_nn i y)
+  have hRnn (x y : Fin n → Bool) : 0 ≤ R x y := by
+    rw [RF.expand]; exact sum_nonneg fun i _ => mul_nonneg (RF.left_nn i x) (RF.right_nn i y)
+  have hobs := Obstruction.info_obstruction (A := A) (B := B) (w := w) (z := z)
+    (fun l x => by cases l <;> simp [A, PF.left_nn, RF.left_nn])
+    (fun l y => by cases l <;> simp [B, PF.right_nn, RF.right_nn])
+    (fun l x k => by
+      rcases l with i | i <;> rcases k with ⟨j, a⟩ | s
+      · exact div_nonneg (D.nonneg x j a) (by norm_num)
+      · cases s
+        · exact div_nonneg (D.valid x).1 (by norm_num)
+        · exact div_nonneg (by linarith [(D.valid x).2]) (by norm_num)
+      · exact le_rfl
+      · cases s <;> simp [w])
+    (fun l x => by
+      rcases l with i | i
+      · rw [Fintype.sum_sum_type, Fintype.sum_bool]
+        simp only [w, Fintype.sum_prod_type, ← sum_div]
+        rw [hunit x]; ring
+      · rw [Fintype.sum_sum_type, Fintype.sum_bool]; simp [w])
+    (fun l x y => by
+      rcases l with i | i
+      · rw [hmeanP]; linarith [hgap x (E y)]
+      · rw [hmeanR]; norm_num)
+    (K := (C+1)/g) (by positivity)
+    (fun x y hxy => by
+      rw [hPR, le_div_iff₀ hg]
+      have hs := hid x y; rw [smat_disjoint hxy] at hs
+      have hgap' := hgap x (E y)
+      nlinarith [hPnn x y, hRnn x y, mul_le_mul_of_nonneg_left hgap' (hPnn x y),
+        mul_le_mul_of_nonneg_left hg1 (hRnn x y)])
+    (Δ := 1)
+    (fun i x y hxy => by
+      simp only [Obstruction.U, Obstruction.term, hU, smat_update hxy]; simp)
+  have hcard : (Fintype.card (I ⊕ J) : ℝ) ≤ 2*b := by
+    rw [Fintype.card_sum]; push_cast
+    have h1 : (Fintype.card I : ℝ) ≤ b := by exact_mod_cast hI
+    have h2 : (Fintype.card J : ℝ) ≤ b := by exact_mod_cast hJ
+    linarith
+  have hcard' : (Fintype.card ((Fin p × Bool) ⊕ Bool) : ℝ) ≤ 2*b+2 := by
+    simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]
+    push_cast
+    have : (p:ℝ) ≤ b := by exact_mod_cast hp
+    linarith
+  have hmono : log (1 + 2 * Fintype.card (I ⊕ J) * Fintype.card ((Fin p × Bool) ⊕ Bool)) ≤
+      log (1 + 2 * (2*b) * (2*b+2)) := by
+    apply log_le_log (by positivity)
+    have h0 : (0:ℝ) ≤ Fintype.card (I ⊕ J) := by positivity
+    have h0' : (0:ℝ) ≤ Fintype.card ((Fin p × Bool) ⊕ Bool) := by positivity
+    nlinarith [mul_le_mul hcard hcard' h0' (by positivity : (0:ℝ) ≤ 2*b)]
+  have he : (n:ℝ) * 1 / (160 * ((C+1)/g)) = n * g / (160 * (C+1)) := by
+    field_simp
+  rw [he] at hobs
+  exact hobs.trans hmono
 
 end Paper.Precision
 

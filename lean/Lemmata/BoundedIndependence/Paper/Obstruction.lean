@@ -132,31 +132,31 @@ lemma disjoint_xs_ys (d v : Fin n → Bool) (k : Fin n) : ¬(xs d v k = true ∧
 /-! ### The experiment -/
 
 section Experiment
-variable {r p : ℕ} (A B : Fin r → (Fin n → Bool) → ℝ) (w : Fin r → (Fin n → Bool) → Fin p → ℝ)
-  (z : Fin r → Fin p → (Fin n → Bool) → Bool) (K : ℝ)
+variable {ι δ : Type} [Fintype ι] [Fintype δ] (A B : ι → (Fin n → Bool) → ℝ) (w : ι → (Fin n → Bool) → δ → ℝ)
+  (z : ι → δ → (Fin n → Bool) → Bool) (K : ℝ)
 
 /-- The signed experiment of a multiplier `l`. -/
-def term (l : Fin r) (x y : Fin n → Bool) : ℝ :=
+def term (l : ι) (x y : Fin n → Bool) : ℝ :=
   A l x * B l y * ∑ j, w l x j * LPPCP.bit (z l j y)
 
 /-- The total signed experiment. -/
 def U (x y : Fin n → Bool) : ℝ := ∑ l, term A B w z l x y
 
 /-- The emission probability of a non-null label `(l, j, s)`. -/
-def emit (x y : Fin n → Bool) (t : Fin r × Fin p × Bool) : ℝ :=
+def emit (x y : Fin n → Bool) (t : ι × δ × Bool) : ℝ :=
   A t.1 x * w t.1 x t.2.1 * B t.1 y * (if z t.1 t.2.1 y = t.2.2 then 1 else 0) / K
 
 /-- The output kernel for owners `d`: a label, or the null label with the remaining mass. -/
-def kern (d v : Fin n → Bool) : Option (Fin r × Fin p × Bool) → ℝ
+def kern (d v : Fin n → Bool) : Option (ι × δ × Bool) → ℝ
   | none => 1 - ∑ t, emit A B w z K (xs d v) (ys d v) t
   | some t => emit A B w z K (xs d v) (ys d v) t
 
 /-- The averaged left factor, with bit `a` inserted at `i`. -/
-def α (d : Fin n → Bool) (i : Fin n) (l : Fin r) (a : Bool) (j : Fin p) : ℝ :=
+def α (d : Fin n → Bool) (i : Fin n) (l : ι) (a : Bool) (j : δ) : ℝ :=
   (∑ v, A l (Function.update (xs d v) i a) * w l (Function.update (xs d v) i a) j) / 2^n
 
 /-- The averaged right factor, with bit `b` inserted at `i`. -/
-def β (d : Fin n → Bool) (i : Fin n) (l : Fin r) (b : Bool) (j : Fin p) (s : Bool) : ℝ :=
+def β (d : Fin n → Bool) (i : Fin n) (l : ι) (b : Bool) (j : δ) (s : Bool) : ℝ :=
   (∑ v, B l (Function.update (ys d v) i b) *
     (if z l j (Function.update (ys d v) i b) = s then 1 else 0)) / 2^n
 
@@ -164,7 +164,7 @@ lemma bit_split (s : Bool) : LPPCP.bit s = ∑ s', LPPCP.bit s' * (if s = s' the
   cases s <;> simp
 
 /-- The averaged experiment factors into the two sides. -/
-lemma avg_term (d : Fin n → Bool) (i : Fin n) (l : Fin r) (a b : Bool) :
+lemma avg_term (d : Fin n → Bool) (i : Fin n) (l : ι) (a b : Bool) :
     (∑ v, term A B w z l (Function.update (xs d v) i a) (Function.update (ys d v) i b)) / 2^n =
       ∑ j, ∑ s, LPPCP.bit s * α A w d i l a j * β B z d i l b j s := by
   have hpow : (0:ℝ) < 2^n := by positivity
@@ -177,7 +177,7 @@ lemma avg_term (d : Fin n → Bool) (i : Fin n) (l : Fin r) (a b : Bool) :
     refine sum_congr rfl fun j _ => ?_
     rw [bit_split (z l j (Function.update (ys d v) i b)), mul_sum, mul_sum]
     refine sum_congr rfl fun s _ => by ring
-  have hind (j : Fin p) (s : Bool) :
+  have hind (j : δ) (s : Bool) :
       (∑ v, (A l (Function.update (xs d v) i a) * w l (Function.update (xs d v) i a) j) *
         (B l (Function.update (ys d v) i b) *
           (if z l j (Function.update (ys d v) i b) = s then 1 else 0))) / 2^n =
@@ -210,11 +210,11 @@ lemma avg_term (d : Fin n → Bool) (i : Fin n) (l : Fin r) (a b : Bool) :
 end Experiment
 
 section Kernel
-variable {r p : ℕ} {A B : Fin r → (Fin n → Bool) → ℝ} {w : Fin r → (Fin n → Bool) → Fin p → ℝ}
-  {z : Fin r → Fin p → (Fin n → Bool) → Bool} {K : ℝ}
+variable {ι δ : Type} [Fintype ι] [Fintype δ] {A B : ι → (Fin n → Bool) → ℝ} {w : ι → (Fin n → Bool) → δ → ℝ}
+  {z : ι → δ → (Fin n → Bool) → Bool} {K : ℝ}
 
 lemma emit_nn (hA : ∀ l x, 0 ≤ A l x) (hB : ∀ l y, 0 ≤ B l y) (hw : ∀ l x j, 0 ≤ w l x j)
-    (hK : 0 < K) (x y : Fin n → Bool) (t : Fin r × Fin p × Bool) : 0 ≤ emit A B w z K x y t := by
+    (hK : 0 < K) (x y : Fin n → Bool) (t : ι × δ × Bool) : 0 ≤ emit A B w z K x y t := by
   unfold emit
   apply div_nonneg _ hK.le
   refine mul_nonneg (mul_nonneg (mul_nonneg (hA _ _) (hw _ _ _)) (hB _ _)) ?_
@@ -225,7 +225,7 @@ lemma emit_sum (hw1 : ∀ l x, ∑ j, w l x j = 1) (x y : Fin n → Bool) :
   simp only [emit, Fintype.sum_prod_type, ← sum_div]
   congr 1
   refine sum_congr rfl fun l _ => ?_
-  have h (j : Fin p) : ∑ s : Bool, A l x * w l x j * B l y * (if z l j y = s then 1 else 0) =
+  have h (j : δ) : ∑ s : Bool, A l x * w l x j * B l y * (if z l j y = s then 1 else 0) =
       A l x * B l y * w l x j := by
     rw [Fintype.sum_bool]; cases z l j y <;> simp <;> ring
   simp only [h, ← mul_sum, hw1, mul_one]
@@ -233,7 +233,7 @@ lemma emit_sum (hw1 : ∀ l x, ∑ j, w l x j = 1) (x y : Fin n → Bool) :
 lemma kern_nn (hA : ∀ l x, 0 ≤ A l x) (hB : ∀ l y, 0 ≤ B l y) (hw : ∀ l x j, 0 ≤ w l x j)
     (hw1 : ∀ l x, ∑ j, w l x j = 1) (hK : 0 < K)
     (hdisj : ∀ x y, (∀ k, ¬(x k = true ∧ y k = true)) → ∑ l, A l x * B l y ≤ K)
-    (d v : Fin n → Bool) (t : Option (Fin r × Fin p × Bool)) : 0 ≤ kern A B w z K d v t := by
+    (d v : Fin n → Bool) (t : Option (ι × δ × Bool)) : 0 ≤ kern A B w z K d v t := by
   cases t with
   | none =>
     simp only [kern, sub_nonneg, emit_sum hw1]
@@ -245,8 +245,8 @@ lemma kern_sum (d v : Fin n → Bool) : ∑ t, kern A B w z K d v t = 1 := by
   rw [Fintype.sum_option]; simp only [kern]; ring
 
 /-- The conditional law of a label given the data bit at a left-owned position. -/
-lemma cond_left {d : Fin n → Bool} {i : Fin n} (hd : d i = true) (b : Bool) (l : Fin r)
-    (j : Fin p) (s : Bool) :
+lemma cond_left {d : Fin n → Bool} {i : Fin n} (hd : d i = true) (b : Bool) (l : ι)
+    (j : δ) (s : Bool) :
     Info.cond (kern A B w z K d) i b (some (l, j, s)) = α A w d i l b j * β B z d i l false j s / K := by
   have hpow : (0:ℝ) < 2^n := by positivity
   unfold Info.cond
@@ -268,8 +268,8 @@ lemma cond_left {d : Fin n → Bool} {i : Fin n} (hd : d i = true) (b : Bool) (l
   rw [hFG]; ring
 
 /-- The conditional law of a label given the data bit at a right-owned position. -/
-lemma cond_right {d : Fin n → Bool} {i : Fin n} (hd : d i = false) (b : Bool) (l : Fin r)
-    (j : Fin p) (s : Bool) :
+lemma cond_right {d : Fin n → Bool} {i : Fin n} (hd : d i = false) (b : Bool) (l : ι)
+    (j : δ) (s : Bool) :
     Info.cond (kern A B w z K d) i b (some (l, j, s)) = α A w d i l false j * β B z d i l b j s / K := by
   have hpow : (0:ℝ) < 2^n := by positivity
   unfold Info.cond
@@ -322,39 +322,39 @@ lemma cond_sum (hκ1 : ∀ v, ∑ t, κ v t = 1) (i : Fin n) (b : Bool) :
 end Laws
 
 section Main
-variable {r p : ℕ} {A B : Fin r → (Fin n → Bool) → ℝ} {w : Fin r → (Fin n → Bool) → Fin p → ℝ}
-  {z : Fin r → Fin p → (Fin n → Bool) → Bool} {K : ℝ}
+variable {ι δ : Type} [Fintype ι] [Fintype δ] {A B : ι → (Fin n → Bool) → ℝ} {w : ι → (Fin n → Bool) → δ → ℝ}
+  {z : ι → δ → (Fin n → Bool) → Bool} {K : ℝ}
 
 lemma α_nn (hA : ∀ l x, 0 ≤ A l x) (hw : ∀ l x j, 0 ≤ w l x j) (d : Fin n → Bool) (i : Fin n)
-    (l : Fin r) (a : Bool) (j : Fin p) : 0 ≤ α A w d i l a j :=
+    (l : ι) (a : Bool) (j : δ) : 0 ≤ α A w d i l a j :=
   div_nonneg (sum_nonneg fun v _ => mul_nonneg (hA _ _) (hw _ _ _)) (by positivity)
 
-lemma β_nn (hB : ∀ l y, 0 ≤ B l y) (d : Fin n → Bool) (i : Fin n) (l : Fin r) (b : Bool)
-    (j : Fin p) (s : Bool) : 0 ≤ β B z d i l b j s :=
+lemma β_nn (hB : ∀ l y, 0 ≤ B l y) (d : Fin n → Bool) (i : Fin n) (l : ι) (b : Bool)
+    (j : δ) (s : Bool) : 0 ≤ β B z d i l b j s :=
   div_nonneg (sum_nonneg fun v _ => mul_nonneg (hB _ _) (by split_ifs <;> norm_num))
     (by positivity)
 
-lemma α_flip (d : Fin n → Bool) (i : Fin n) (l : Fin r) (a : Bool) (j : Fin p) :
+lemma α_flip (d : Fin n → Bool) (i : Fin n) (l : ι) (a : Bool) (j : δ) :
     α A w (flip i d) i l a j = α A w d i l a j := by
   simp only [α, xs_flip]
 
-lemma β_flip (d : Fin n → Bool) (i : Fin n) (l : Fin r) (b : Bool) (j : Fin p) (s : Bool) :
+lemma β_flip (d : Fin n → Bool) (i : Fin n) (l : ι) (b : Bool) (j : δ) (s : Bool) :
     β B z (flip i d) i l b j s = β B z d i l b j s := by
   simp only [β, ys_flip]
 
 lemma flip_self (d : Fin n → Bool) (i : Fin n) : flip i d i = !d i := by simp [flip]
 
 /-- The square-root arrays of the four-point inequality. -/
-def sa (A : Fin r → (Fin n → Bool) → ℝ) (w : Fin r → (Fin n → Bool) → Fin p → ℝ)
-    (d : Fin n → Bool) (i : Fin n) (l : Fin r) (a : Bool) : Fin p → ℝ :=
+def sa (A : ι → (Fin n → Bool) → ℝ) (w : ι → (Fin n → Bool) → δ → ℝ)
+    (d : Fin n → Bool) (i : Fin n) (l : ι) (a : Bool) : δ → ℝ :=
   fun j => sqrt (α A w d i l a j)
 
-def sb (B : Fin r → (Fin n → Bool) → ℝ) (z : Fin r → Fin p → (Fin n → Bool) → Bool)
-    (d : Fin n → Bool) (i : Fin n) (l : Fin r) (b : Bool) : Fin p → Bool → ℝ :=
+def sb (B : ι → (Fin n → Bool) → ℝ) (z : ι → δ → (Fin n → Bool) → Bool)
+    (d : Fin n → Bool) (i : Fin n) (l : ι) (b : Bool) : δ → Bool → ℝ :=
   fun j s => sqrt (β B z d i l b j s)
 
 lemma signed_eq (hA : ∀ l x, 0 ≤ A l x) (hB : ∀ l y, 0 ≤ B l y) (hw : ∀ l x j, 0 ≤ w l x j)
-    (d : Fin n → Bool) (i : Fin n) (l : Fin r) (a b : Bool) :
+    (d : Fin n → Bool) (i : Fin n) (l : ι) (a b : Bool) :
     LPPCP.Frontier.signed (sa A w d i l a) (sb B z d i l b) =
       (∑ v, term A B w z l (Function.update (xs d v) i a) (Function.update (ys d v) i b)) / 2^n := by
   rw [avg_term]
@@ -377,7 +377,7 @@ theorem info_obstruction (hA : ∀ l x, 0 ≤ A l x) (hB : ∀ l y, 0 ≤ B l y)
         U A B w z (Function.update x i false) (Function.update y i true) -
         U A B w z (Function.update x i false) (Function.update y i false) -
         U A B w z (Function.update x i true) (Function.update y i true)) :
-    n * Δ / (160 * K) ≤ log (1 + 2 * r * p) := by
+    n * Δ / (160 * K) ≤ log (1 + 2 * Fintype.card ι * Fintype.card δ) := by
   have hpow : (0:ℝ) < 2^n := by positivity
   set κ := fun d => kern A B w z K d with hκdef
   have hnn (d : Fin n → Bool) := kern_nn (z := z) hA hB hw hw1 hK hdisj d
@@ -386,13 +386,14 @@ theorem info_obstruction (hA : ∀ l x, 0 ≤ A l x) (hB : ∀ l y, 0 ≤ B l y)
   let G : (Fin n → Bool) → Fin n → ℝ := fun d i =>
     (Info.kl (Info.cond (κ d) i false) (Info.law (κ d)) +
       Info.kl (Info.cond (κ d) i true) (Info.law (κ d))) / 2
-  have hcard : (Fintype.card (Option (Fin r × Fin p × Bool)) : ℝ) = 1 + 2 * r * p := by
+  have hcard : (Fintype.card (Option (ι × δ × Bool)) : ℝ) =
+      1 + 2 * Fintype.card ι * Fintype.card δ := by
     simp [Fintype.card_option, Fintype.card_prod]; ring
-  have hupper (d : Fin n → Bool) : ∑ i, G d i ≤ log (1 + 2 * r * p) := by
+  have hupper (d : Fin n → Bool) : ∑ i, G d i ≤ log (1 + 2 * Fintype.card ι * Fintype.card δ) := by
     rw [← hcard]; exact Info.info_bits (κ d) (hnn d) (hsum d)
   -- Hellinger lower bound of the gain, restricted to the non-null labels
   have hhell (d : Fin n → Bool) (i : Fin n) :
-      (∑ t : Fin r × Fin p × Bool, (sqrt (Info.cond (κ d) i false (some t)) -
+      (∑ t : ι × δ × Bool, (sqrt (Info.cond (κ d) i false (some t)) -
         sqrt (Info.cond (κ d) i true (some t)))^2) / 4 ≤ G d i := by
     have hl := Info.hellinger_le (Info.cond (κ d) i false) (Info.cond (κ d) i true)
       (cond_nn (hnn d) i false) (cond_nn (hnn d) i true) (cond_sum (hsum d) i false)
@@ -434,12 +435,12 @@ theorem info_obstruction (hA : ∀ l x, 0 ≤ A l x) (hB : ∀ l y, 0 ≤ B l y)
         LPPCP.Frontier.signed (sa A w d i l false) (sb B z d i l true) -
         LPPCP.Frontier.signed (sa A w d i l false) (sb B z d i l false) -
         LPPCP.Frontier.signed (sa A w d i l true) (sb B z d i l true)) := by
-      let f : Fin r → (Fin n → Bool) → ℝ := fun l v =>
+      let f : ι → (Fin n → Bool) → ℝ := fun l v =>
         term A B w z l (Function.update (xs d v) i true) (Function.update (ys d v) i false) +
         term A B w z l (Function.update (xs d v) i false) (Function.update (ys d v) i true) -
         term A B w z l (Function.update (xs d v) i false) (Function.update (ys d v) i false) -
         term A B w z l (Function.update (xs d v) i true) (Function.update (ys d v) i true)
-      have hl (l : Fin r) : LPPCP.Frontier.signed (sa A w d i l true) (sb B z d i l false) +
+      have hl (l : ι) : LPPCP.Frontier.signed (sa A w d i l true) (sb B z d i l false) +
           LPPCP.Frontier.signed (sa A w d i l false) (sb B z d i l true) -
           LPPCP.Frontier.signed (sa A w d i l false) (sb B z d i l false) -
           LPPCP.Frontier.signed (sa A w d i l true) (sb B z d i l true) =
@@ -459,7 +460,7 @@ theorem info_obstruction (hA : ∀ l x, 0 ≤ A l x) (hB : ∀ l y, 0 ≤ B l y)
     refine hdata.trans ?_
     rw [hX, hY, ← sum_add_distrib, mul_sum]
     refine sum_le_sum fun l _ => ?_
-    have hbsum (c : Bool) (j : Fin p) : ∑ s, (sb B z d i l c j s)^2 =
+    have hbsum (c : Bool) (j : δ) : ∑ s, (sb B z d i l c j s)^2 =
         (∑ v, B l (Function.update (ys d v) i c)) / 2^n := by
       simp only [sb]
       rw [Finset.sum_congr rfl fun s _ => Real.sq_sqrt (β_nn hB d i l c j s)]
@@ -509,7 +510,8 @@ theorem info_obstruction (hA : ∀ l x, 0 ≤ A l x) (hB : ∀ l y, 0 ≤ B l y)
   rw [sum_comm] at htotal
   have hup := sum_le_sum fun d (_ : d ∈ univ) => hupper d
   simp only [sum_const, card_univ, nsmul_eq_mul, Fintype.card_fin, card_cube] at htotal hup
-  have : (n:ℝ) * (2^n * Δ / (160 * K)) ≤ 2^n * log (1 + 2 * r * p) := htotal.trans hup
+  have : (n:ℝ) * (2^n * Δ / (160 * K)) ≤ 2^n * log (1 + 2 * Fintype.card ι * Fintype.card δ) :=
+    htotal.trans hup
   have h3 : (n:ℝ) * (2^n * Δ / (160 * K)) = 2^n * (n * Δ / (160 * K)) := by ring
   rw [h3] at this
   exact le_of_mul_le_mul_left this hpow
