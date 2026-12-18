@@ -1,0 +1,58 @@
+schema_version: 1
+id: bounded-independence-lower-bounds
+lean_namespace: Lemmata.BoundedIndependence
+subject: math.OC
+cross_lists: [cs.CC, cs.DS, math.CO]
+topics: [extended-formulations, nonnegative-rank]
+note: >-
+  Presents and formalizes the results of two papers by Nico Pelleriti and Sebastian Pokutta:
+  @pelleriti2026exponential, on lower bounds for linear and semidefinite formulations and their
+  approximations via bounded independence, and its companion @pelleriti2026formulation, on
+  formulation-preserving gap amplification.
+abstract: >-
+  A linear or semidefinite formulation of an optimization problem represents every feasible
+  solution by one fixed point of a convex set and every instance by an affine function that takes
+  the exact objective value at these points. We give a lower bounding technique for the size of
+  such formulations, exact or approximate. It bounds the nonnegative rank and the positive
+  semidefinite rank of slack matrices simultaneously, and it rests on a local-versus-global
+  phenomenon: we encode the instances and a subset of selected solutions by strings that look
+  uniformly random on every small set of coordinates, while the slack of each selected solution is
+  negative at its own string. Instances of Max-E3-LIN-2 with one fixed sparse system matrix provide
+  such encodings. As applications we obtain bounds of order $\exp(\Omega(N))$ for linear and
+  semidefinite formulations of symmetric $(1,2)$-TSP within factor $1.0088$, of graphic TSP within
+  $1.00588$, of maximum-weight stable set within every fixed factor on one bounded-degree graph per
+  order, which proves the Sparse Graph Conjecture, and of Max-E3-LIN-2 and Max-3-SAT below the
+  factors $2$ and $8/7$; nearly exponential bounds for explicit matroids with polynomial-time
+  independence oracles; and a formulation-preserving gap amplification based on proofs of
+  proximity, which turns shrinking gaps into constant ones.
+contributors:
+  - {name: Nico Pelleriti, orcid: 0009-0000-5193-184X}
+  - {name: Sebastian Pokutta, orcid: 0000-0001-7365-3000}
+ai_use: >-
+  Generative AI was used extensively in this work. The original lower bound argument was
+  collaboratively developed by multiple AI agents working in a shared workspace under the
+  direction of and in close interaction with the authors; the agents included Claude Opus 5.5
+  (Anthropic), Claude Fable 5.2 (Anthropic), GPT-6.2 Astra and GPT-6.3 (OpenAI). The Lean
+  formalization was developed by AI agents and replayed independently by a further agent. The
+  first version of the papers and of this entry was drafted with the help of Claude Opus 5.5 from
+  the audited arguments and the formalization, and the authors edited and reviewed the
+  mathematical arguments and formal statements. The authors then edited the text heavily and
+  rewrote large parts of it in their own style. The authors take responsibility for the final
+  content, including material developed with the aid of generative AI.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics (EF-LiOpt-3)
+  project at the Berlin Mathematics Research Center MATH$^+$ (EXC-2046/2, project ID 390685689),
+  funded by the Deutsche Forschungsgemeinschaft (DFG, German Research Foundation) under Germany's
+  Excellence Strategy. This work has been partially supported by OpenAI's Academic Researchers
+  program.
+pages:
+  - index.md
+  - method.md
+  - base-instance.md
+  - applications.md
+  - amplification.md
+exports:
+  - name: Lemmata.BoundedIndependence.main
+    kind: theorem
+    page: method.md
+    label: thm-bounded-independence-lower-bounds

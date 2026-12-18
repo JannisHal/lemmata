@@ -1,0 +1,153 @@
+---
+title: Gap amplification
+---
+
+The [base instance](#cor-bounded-independence-lower-bounds-linked) also gives lower bounds when
+the gap shrinks: on one fixed system of equations, certifying a vanishing fraction of violated
+equations still requires strongly exponential size. The companion paper
+[@pelleriti2026formulation] turns such shrinking gaps into constant gaps, in a way that preserves
+formulations. A reduction between problems transfers lower bounds on formulations only if it is
+*exact*: the slack of the source must be expressed through the slack of the target, entry by
+entry, up to a nonnegative remainder of small rank. Reductions that work instance by instance,
+as in complexity theory, need not do this. The tool that makes exact reductions possible here is
+the proof of proximity.
+
+## Proofs of proximity
+
+A verifier of membership in a language might check a witness for *some* valid word rather than
+the word one intends to price. A proof of proximity takes the supplied word as a second oracle
+and must reject every proof at a rate proportional to the distance of the word from the language
+[@bensasson2006robust; @dinur2007pcp]. This makes the language a constraint that can be enforced
+by local tests, while its input bits remain accessible to a separate price comparison.
+
+```{prf:theorem} Proximity input
+:label: thm-bounded-independence-lower-bounds-pcpp
+
+(Theorem 2.1 of [@pelleriti2026formulation]) There are absolute $t$ and $\sigma>0$ with the
+following property. Let $W\subseteq\{0,1\}^M$ be described by a NAND circuit with $w$ existential
+witness bits and $k$ gates. There is a list of $R\ge1$ equiprobable nonadaptive tests on an input
+$z$ and $p$ proof bits, with $p+R\le(M+w+k+1)^t$, each reading at most one input bit and six proof
+bits. Every $z\in W$ has a perfectly accepting proof, and for every $z,\pi$ the failure fraction
+is at least $\sigma\min_{z'\in W}\operatorname{ham}(z,z')/M$.
+```
+
+The tester is nonuniform: we need its existence and polynomial size, not optimal proof length.
+
+## Exact reductions
+
+For minimization put $S_{xy}=f_x(y)-c_x$, the slack of solution $y$ on instance $x$ at the
+certificate $c_x$. A formulation assigns a nonnegative affine function to each row, taking
+exactly the values $S_{xy}$ at the points of the solutions.
+
+```{prf:lemma} Exact pullback
+:label: lem-bounded-independence-lower-bounds-pullback
+
+(Lemma 3.1 of [@pelleriti2026formulation]) Suppose $a,b>0$ and
+$$
+aS_{xy}=bT_{x,E(y)}+\sum_{j=1}^rA_j(x)B_j(y),\qquad A_j,B_j\ge0.
+$$
+Then any formulation of $T$ with $s$ inequalities gives one of $S$ with $s+r$ inequalities.
+```
+
+## The amplifier
+
+```{prf:theorem} Formulation-preserving gap amplification
+:label: thm-bounded-independence-lower-bounds-amplification
+
+(Theorem 4.1 of [@pelleriti2026formulation]) Let $m\ge1$, $1\le\delta m\le m$ and fix
+$0<\rho<1$. For every row let $u_x\in\{0,1\}^m$, and let the solution words $v(y)$ belong to a
+common nonempty language $W\subseteq\{0,1\}^m$ given by a polynomial-size existential circuit,
+with $\operatorname{ham}(u_x,z)\ge\delta m$ for all $x$ and all $z\in W$. Put
+$f_x(y)=\operatorname{ham}(u_x,v(y))/m$. There are constants $0<u<v<1$ depending only on $\rho$,
+a polynomial-size unweighted system of quadratic equations over $\mathbb F_2$ with at most three
+addresses each, and a common encoding $E$, such that the failure fraction $F_x$ satisfies
+$$
+F_x(w)\ge v\quad\text{for all }x,w,\qquad
+\lambda(f_x(y)-\rho\delta)=b\big(F_x(E(y))-u\big)+R_{xy},
+$$
+where $\lambda,b>0$, $\lambda\rho\delta=bu$, $R\ge0$ and
+$\operatorname{rank}_+R=O_\rho(m^2\log(m+1))$. Only answers to unary equations vary with the row.
+```
+
+The amplifier first samples parities with a controlled linear loss, then adds a proof of
+proximity for the common language, and finally writes every test as unweighted local equations.
+Applied to the base instance with a vanishing fraction $|T|/m=\Theta(m^{-1/22})$, it gives a
+constant gap on a fixed host.
+
+```{prf:corollary} A shrinking-gap application
+:label: cor-bounded-independence-lower-bounds-shrinking
+
+(Corollary 5.2 of [@pelleriti2026formulation]) There are polynomial-size fixed hosts of
+unweighted quadratic checks, with failure at least $v$ everywhere, on which a common linear
+program certifying failure at least $u$ needs $\exp(m^{\Omega(1)})$ inequalities, where $m$ is the
+number of triples of the base instance and $0<u<v<1$ do not depend on $m$. The paper composition
+gives the exponent $41/44$ and the same bound for semidefinite formulations.
+```
+
+## Which matrices admit a local gap reduction?
+
+The distance construction starts from much more structure than an arbitrary hard matrix. A
+*strong local gap reduction* writes a nonnegative matrix $S$ as
+$S_{xy}=P_{xy}(F_x(E(y))-c_x)+R_{xy}$ with cheap $P,R$, a common encoding $E$ and local costs
+$F_x$ that exceed $c_x$ by a constant $g>0$ on *every* input. A matrix is *cheap* if it has
+polynomial nonnegative rank.
+
+```{prf:theorem} Affine feature characterization
+:label: thm-bounded-independence-lower-bounds-characterization
+
+(Theorem 6.2 of [@pelleriti2026formulation]) For a fixed host and for row-dependent costs, and
+for both multiplier conventions, the following are equivalent.
+
+1. $S$ admits a strong local gap reduction.
+2. There are cheap $P,R$, polynomially many sign features $s:Y\to\{-1,1\}^p$, a set
+   $W\supseteq s(Y)$ given by a polynomial-size existential circuit, and affine forms
+   $G_x(v)=b_x+\sum_ja_{xj}v_j$ with $S_{xy}=P_{xy}G_x(s(y))+R_{xy}$ and $G_x\ge\gamma>0$ on all of
+   $W$, with a constant $\gamma$ and coefficients bounded by $\max_x(|b_x|+\sum_j|a_{xj}|)\le1$ for
+   row-dependent costs and $\max_x|b_x|+\sum_j\max_x|a_{xj}|\le1$ for a fixed host.
+3. A reduction exists to polynomially many unweighted quadratic equations over $\mathbb F_2$, each
+   on at most three bits, with a common constant threshold and a constant margin; for a fixed host
+   only unary answers change.
+```
+
+The positivity condition is on *all* of $W$: a truth table on the encoded columns alone does not
+ensure that an assignment outside the encoding is costly. The paper also shows that this boundary
+is genuine for the exact multiplier-and-remainder architecture: by an information obstruction,
+some hard matrices admit no such representation, even when an entire curve of entrywise
+approximations and their excesses has small nonnegative rank.
+
+## Applications of the amplified gap
+
+```{prf:theorem} Metric TSP via amplification
+:label: thm-bounded-independence-lower-bounds-amplified-tsp
+
+(Theorem 9.1 of [@pelleriti2026formulation]) There is a fixed $\alpha_0>1$ such that for an
+unbounded sequence of city counts $N$ and $1\le\alpha\le\alpha_0$, every common $\alpha$-approximate
+linear program for symmetric $(1,2)$-TSP has size $\exp(N^{\Omega(1)})$. This also holds for
+general symmetric metric TSP.
+```
+
+The price of every tour already includes $N$, so a simulation that adds one unit per violated
+check cannot by itself turn $o(m)$ violations into a constant ratio; the proof of proximity
+changes the scale of the violations before the cities are paid for. The simulation itself is
+linear (Lemma 9.2): a fixed list of $Q$ ternary predicates becomes $(1,2)$-metrics on
+$Q\le N\le BQ$ cities and common tours whose cost is $N$ plus the number of failed predicates.
+The direct analysis of selected tours, without amplification, reaches the factor $1.0088$
+([](#thm-bounded-independence-lower-bounds-tsp)).
+
+```{prf:theorem} Further applications
+:label: thm-bounded-independence-lower-bounds-targets
+
+(Theorem 10.1 of [@pelleriti2026formulation]) There are families with the following common
+linear programming lower bounds of size $\exp(m^{\Omega(1)})$, at the factors indicated and all
+smaller factors down to one, where $0<u<v<1$ are the constants of the amplifier:
+
+| Family | Factor |
+|---|---|
+| Binary-weight independent set, clique and vertex cover on fixed graphs | $1+(v-u)/8$ |
+| Binary-weight frequency-two set cover and pair hitting set on fixed systems | $1+(v-u)/8$ |
+| Max-3-SAT with $8Q$ clauses; binary-weight Max-3-SAT on a fixed list | $(8-u)/(8-v)$ |
+```
+
+The direct reductions of the [applications](applications.md) give stronger bounds for these
+problems; the point here is the amplifier, which applies to every target that can simulate local
+equations exactly.
