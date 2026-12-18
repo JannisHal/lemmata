@@ -240,4 +240,47 @@ end HighRate.Family
 
 end Matroids
 
+section Targets
+open Filter Finset
+open scoped Classical
+
+namespace LPPCP.Conflict
+open Quadratic
+
+/-- **Theorem 10.1 of the companion paper.** For every `0 < ρ < 1` there are amplifier constants
+`0 < u < v < 1` (`u = mix 1 d * c / (K+1)`, `v = mix 1 d * s / (K+1)`) and fixed hosts on which
+common linear programs need `H = exp(κ m^(1/14))` inequalities for: binary-weight independent
+set, clique and vertex cover (`Result`) and binary-weight frequency-two set cover and pair hitting
+set (`Host.Sets`), at factor `1 + (v-u)/8`; and Max-3-SAT on `8Q` clauses, unweighted and with
+binary weights on a fixed list (`Host.Clauses`), at factor `(8-u)/(8-v)`. -/
+theorem further_targets {ρ : ℝ} (hρ : 0 < ρ) (hr : ρ < 1) :
+    let γ := (1-ρ)/8
+    ∃ (L K d t : ℕ) (c s κ : ℝ), 1 ≤ L ∧ 0 < κ ∧
+      0 < mix 1 d*c/(K+1:ℝ) ∧ mix 1 d*c/(K+1:ℝ) < mix 1 d*s/(K+1:ℝ) ∧
+      mix 1 d*s/(K+1:ℝ) < 1 ∧ ∀ᶠ n : ℕ in atTop,
+      let H := Real.exp (κ*((n*L:ℕ):ℝ)^(1/14:ℝ))
+      ∃ (A : Amplified (3*n) (n*L) L (sampleSize (n*L) γ) K d t ρ c s H)
+        (hM : 0 < sampleSize (n*L) γ),
+        let D := targetHost A hM
+        Result _ _ _ D (mix 1 d*c/(K+1:ℝ)) (mix 1 d*s/(K+1:ℝ)) H ∧
+        D.Clauses (mix 1 d*c/(K+1:ℝ)) (mix 1 d*s/(K+1:ℝ)) H ∧
+        D.Sets (mix 1 d*c/(K+1:ℝ)) (mix 1 d*s/(K+1:ℝ)) H := by
+  intro γ
+  obtain ⟨L,K,d,t,c,s,κ,hL,hκ,hc,hcs,hs,h⟩ := from_pcp hρ hr
+  refine ⟨L,K,d,t,c,s,κ,hL,hκ,hc,hcs,hs,?_⟩
+  filter_upwards [h] with n hn
+  obtain ⟨A,hM,ha⟩ := hn
+  have hR := A.Q.tapes
+  have : Nonempty (Checks (sampleSize (n*L) γ) K A.Q.R 1 d) :=
+    Fintype.card_pos_iff.mp (by rw [checks_card]; positivity)
+  refine ⟨A,hM,ha,Host.clauses _ ?_ (cost A hM) hcs hs,Host.sets _ ha⟩
+  have he : Requires (output 1 d A.Q.C (eval A.Q.B ∘ rhs A.A A.b) c)
+      (Real.exp (κ*((n*L:ℕ):ℝ)^(1/14:ℝ))) := fun _ _ _ _ _ => A.hard
+  refine Bases.RS.rescale he assignment (by norm_num : (0:ℝ) < 1) ?_
+  intro x w; rw [one_mul]; unfold targetHost output; rw [compiled_eq]
+
+end LPPCP.Conflict
+
+end Targets
+
 end Lemmata.BoundedIndependence

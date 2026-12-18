@@ -24,14 +24,17 @@ by local tests, while its input bits remain accessible to a separate price compa
 :label: thm-bounded-independence-lower-bounds-pcpp
 
 (Theorem 2.1 of [@pelleriti2026formulation]) There are absolute $t$ and $\sigma>0$ with the
-following property. Let $W\subseteq\{0,1\}^M$ be described by a NAND circuit with $w$ existential
-witness bits and $k$ gates. There is a list of $R\ge1$ equiprobable nonadaptive tests on an input
-$z$ and $p$ proof bits, with $p+R\le(M+w+k+1)^t$, each reading at most one input bit and six proof
-bits. Every $z\in W$ has a perfectly accepting proof, and for every $z,\pi$ the failure fraction
-is at least $\sigma\min_{z'\in W}\operatorname{ham}(z,z')/M$.
+following property. Let $W\subseteq\{0,1\}^M$, $M\ge1$, be described by a circuit with $w$
+existential witness bits and $k$ gates. There is a list of $R\ge1$ equiprobable nonadaptive tests
+on an input $z$ and $p$ proof bits, with $p+R\le(M+w+k+1)^t$, each reading at most seven bits of
+the input and the proof together. Every $z\in W$ has a perfectly accepting proof, and for every
+$z,\pi$ and every $\delta\le1$ with $\operatorname{ham}(z,z')\ge\delta M$ for all $z'\in W$, the
+failure fraction is at least $\sigma\delta$.
 ```
 
-The tester is nonuniform: we need its existence and polynomial size, not optimal proof length.
+The tester is nonuniform: we need its existence and polynomial size, not optimal proof length. The
+paper's tester reads at most one input bit and six proof bits; the formal statement bounds the
+total by seven, which is all the amplifier below uses.
 
 ## Exact reductions
 
@@ -49,25 +52,34 @@ $$
 Then any formulation of $T$ with $s$ inequalities gives one of $S$ with $s+r$ inequalities.
 ```
 
+The formalization proves the lemma in the form used by the amplifier, where the remainder is the
+parity loss of the sampled system.
+
 ## The amplifier
 
 ```{prf:theorem} Formulation-preserving gap amplification
 :label: thm-bounded-independence-lower-bounds-amplification
 
-(Theorem 4.1 of [@pelleriti2026formulation]) Let $m\ge1$, $1\le\delta m\le m$ and fix
-$0<\rho<1$. For every row let $u_x\in\{0,1\}^m$, and let the solution words $v(y)$ belong to a
-common nonempty language $W\subseteq\{0,1\}^m$ given by a polynomial-size existential circuit,
-with $\operatorname{ham}(u_x,z)\ge\delta m$ for all $x$ and all $z\in W$. Put
-$f_x(y)=\operatorname{ham}(u_x,v(y))/m$. There are constants $0<u<v<1$ depending only on $\rho$,
-a polynomial-size unweighted system of quadratic equations over $\mathbb F_2$ with at most three
-addresses each, and a common encoding $E$, such that the failure fraction $F_x$ satisfies
+(Theorem 4.1 of [@pelleriti2026formulation], for linear languages) Fix $0<\rho<1$. There are
+constants $0<u<v<1$, depending only on $\rho$, with the following property. Let $m\ge1$ and
+$1\le\delta m\le m$, let $A$ be a binary matrix with $m$ rows, so that the solution words
+$v(y)=Ay$ range over the language $W=\operatorname{im}A$, and for every row let
+$u_x\in\{0,1\}^m$ with $\operatorname{ham}(u_x,Ay)\ge\delta m$ for all $x$ and $y$. Put
+$f_x(y)=\operatorname{ham}(u_x,Ay)/m$. There are a polynomial-size unweighted system of quadratic
+equations over $\mathbb F_2$ with at most three addresses each and a common encoding $E$ such
+that the failure fraction $F_x$ satisfies
 $$
 F_x(w)\ge v\quad\text{for all }x,w,\qquad
 \lambda(f_x(y)-\rho\delta)=b\big(F_x(E(y))-u\big)+R_{xy},
 $$
-where $\lambda,b>0$, $\lambda\rho\delta=bu$, $R\ge0$ and
-$\operatorname{rank}_+R=O_\rho(m^2\log(m+1))$. Only answers to unary equations vary with the row.
+where $\lambda,b>0$, $\lambda\rho\delta=bu$, and $R\ge0$ has nonnegative rank at most
+$2m+4\sum_j|B_j|$ for the sampled parity checks $B_j$, which is polynomial in $m$. Only answers
+to unary equations vary with the row.
 ```
+
+The paper proves the theorem for every common language given by a polynomial-size existential
+circuit, with $\operatorname{rank}_+R=O_\rho(m^2\log(m+1))$; the formal statement covers linear
+languages, the case used for the base instance.
 
 The amplifier first samples parities with a controlled linear loss, then adds a proof of
 proximity for the common language, and finally writes every test as unweighted local equations.
@@ -79,10 +91,13 @@ constant gap on a fixed host.
 
 (Corollary 5.2 of [@pelleriti2026formulation]) There are polynomial-size fixed hosts of
 unweighted quadratic checks, with failure at least $v$ everywhere, on which a common linear
-program certifying failure at least $u$ needs $\exp(m^{\Omega(1)})$ inequalities, where $m$ is the
-number of triples of the base instance and $0<u<v<1$ do not depend on $m$. The paper composition
-gives the exponent $41/44$ and the same bound for semidefinite formulations.
+program certifying failure at least $u$ needs $\exp(\kappa m^{1/14})$ inequalities, where $m$ is
+the number of equations of the base instance and $0<u<v<1$ and $\kappa>0$ do not depend on $m$.
 ```
+
+The paper composes the amplifier with the stronger vanishing-fraction bound of
+[](#cor-bounded-independence-lower-bounds-linked), which gives the exponent $41/44$, and obtains
+the same bound for semidefinite formulations.
 
 ## Which matrices admit a local gap reduction?
 
@@ -120,11 +135,14 @@ approximations and their excesses has small nonnegative rank.
 ```{prf:theorem} Metric TSP via amplification
 :label: thm-bounded-independence-lower-bounds-amplified-tsp
 
-(Theorem 9.1 of [@pelleriti2026formulation]) There is a fixed $\alpha_0>1$ such that for an
-unbounded sequence of city counts $N$ and $1\le\alpha\le\alpha_0$, every common $\alpha$-approximate
-linear program for symmetric $(1,2)$-TSP has size $\exp(N^{\Omega(1)})$. This also holds for
-general symmetric metric TSP.
+(Theorem 9.1 of [@pelleriti2026formulation]) There are a fixed $\alpha_0>1$ and $\kappa>0$ such
+that for all large $m$ there is a number $N$ of cities with $m\le N\le\operatorname{poly}(m)$ for
+which, for every $1\le\alpha\le\alpha_0$, every common $\alpha$-approximate linear program for
+symmetric $(1,2)$-TSP on $N$ cities has at least $\exp(\kappa m^{1/14})$ inequalities. In
+particular, the size is $\exp(N^{\Omega(1)})$.
 ```
+
+Since $(1,2)$-metrics are metrics, the same holds for general symmetric metric TSP.
 
 The price of every tour already includes $N$, so a simulation that adds one unit per violated
 check cannot by itself turn $o(m)$ violations into a constant ratio; the proof of proximity
@@ -140,8 +158,8 @@ amplification.
 :label: thm-bounded-independence-lower-bounds-targets
 
 (Theorem 10.1 of [@pelleriti2026formulation]) There are families with the following common
-linear programming lower bounds of size $\exp(m^{\Omega(1)})$, at the factors indicated and all
-smaller factors down to one, where $0<u<v<1$ are the constants of the amplifier:
+linear programming lower bounds of size $\exp(\kappa m^{1/14})$, $\kappa>0$, at the factors
+indicated, where $0<u<v<1$ are the constants of the amplifier:
 
 | Family | Factor |
 |---|---|
@@ -150,7 +168,8 @@ smaller factors down to one, where $0<u<v<1$ are the constants of the amplifier:
 | Max-3-SAT with $8Q$ clauses; binary-weight Max-3-SAT on a fixed list | $(8-u)/(8-v)$ |
 ```
 
-These bounds are weaker than those of the direct reductions in the [applications](applications.md),
+A formulation within a smaller factor is also one within the factors indicated, so the bounds hold
+at all smaller factors down to one. These bounds are weaker than those of the direct reductions in the [applications](applications.md),
 since gap amplification weakens the size lower bounds. They are cleaner, however: they follow
 directly from gap amplification, as an alternative approach, for every target that can simulate
 local equations exactly.

@@ -113,3 +113,27 @@ exports:
     kind: theorem
     page: applications.md
     label: thm-bounded-independence-lower-bounds-matroids
+  - name: Lemmata.BoundedIndependence.LPPCP.circuit_pcpp
+    kind: theorem
+    page: amplification.md
+    label: thm-bounded-independence-lower-bounds-pcpp
+  - name: Lemmata.BoundedIndependence.LPPCP.amplify_linear
+    kind: theorem
+    page: amplification.md
+    label: thm-bounded-independence-lower-bounds-amplification
+  - name: Lemmata.BoundedIndependence.LPPCP.amplified_unconditional
+    kind: theorem
+    page: amplification.md
+    label: cor-bounded-independence-lower-bounds-shrinking
+  - name: Lemmata.BoundedIndependence.LPPCP.Frontier.characterization
+    kind: theorem
+    page: amplification.md
+    label: thm-bounded-independence-lower-bounds-characterization
+  - name: Lemmata.BoundedIndependence.LPPCP.Conflict.pcp_tsp
+    kind: theorem
+    page: amplification.md
+    label: thm-bounded-independence-lower-bounds-amplified-tsp
+  - name: Lemmata.BoundedIndependence.LPPCP.Conflict.further_targets
+    kind: theorem
+    page: amplification.md
+    label: thm-bounded-independence-lower-bounds-targets
