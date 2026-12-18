@@ -2,6 +2,7 @@ module
 
 public import Lemmata.BoundedIndependence.Paper.Obstruction
 public import Lemmata.BoundedIndependence.LPPCP.Frontier.Equivalence
+public import Lemmata.BoundedIndependence.LemmataBridge.Core
 public import Mathlib
 
 /-!
@@ -247,6 +248,70 @@ theorem strong_lower {C : ℕ} {fixed scalar : Bool} {q b : ℕ} {g : ℝ} (hg :
     field_simp
   rw [he] at hobs
   exact hobs.trans hmono
+
+/-! ### The coarse approximation -/
+
+lemma common_eq (x y : Fin n → Bool) :
+    (common x y : ℝ) = ∑ i, (if x i = true ∧ y i = true then (1:ℝ) else 0) := by
+  unfold common; rw [Finset.natCast_card_filter]
+
+/-- `Z = C + 1 + t²` has nonnegative rank at most `1 + n²`. -/
+lemma rank_coarse (C : ℕ) :
+    Lemmata.ExtendedFormulations.nonnegRank
+      (fun x y : Fin n → Bool => (C:ℝ) + 1 + (common x y : ℝ)^2 : Matrix _ _ ℝ) ≤ 1 + n^2 := by
+  have h : LPPCP.RankLE (fun x y : Fin n → Bool => (C:ℝ) + 1 + (common x y : ℝ)^2) (1 + n^2) := by
+    refine ⟨Option (Fin n × Fin n), inferInstance, by simp [Fintype.card_option]; ring_nf; omega,
+      ⟨⟨fun o x => match o with
+          | none => (C:ℝ) + 1
+          | some (i, j) => if x i = true ∧ x j = true then 1 else 0,
+        fun o y => match o with
+          | none => 1
+          | some (i, j) => if y i = true ∧ y j = true then 1 else 0,
+        fun o x => by rcases o with _ | ⟨i, j⟩ <;> simp only <;> (try split_ifs) <;> positivity,
+        fun o y => by rcases o with _ | ⟨i, j⟩ <;> simp only <;> (try split_ifs) <;> positivity,
+        fun x y => ?_⟩⟩⟩
+    rw [Fintype.sum_option, common_eq, sq, sum_mul_sum, Fintype.sum_prod_type]
+    simp only [mul_one]
+    congr 1
+    refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
+    by_cases hi : x i = true <;> by_cases hj : x j = true <;> by_cases hi' : y i = true <;>
+      by_cases hj' : y j = true <;> simp [hi, hj, hi', hj']
+  exact LemmataBridge.rankLE_iff.mp h
+
+/-- `2t` has nonnegative rank at most `n`. -/
+lemma rank_twice :
+    Lemmata.ExtendedFormulations.nonnegRank
+      (fun x y : Fin n → Bool => 2 * (common x y : ℝ) : Matrix _ _ ℝ) ≤ n := by
+  have h : LPPCP.RankLE (fun x y : Fin n → Bool => 2 * (common x y : ℝ)) n := by
+    refine ⟨Fin n, inferInstance, by simp,
+      ⟨⟨fun i x => if x i = true then 2 else 0, fun i y => if y i = true then 1 else 0,
+        fun i x => by split_ifs <;> norm_num, fun i y => by split_ifs <;> norm_num,
+        fun x y => ?_⟩⟩⟩
+    rw [common_eq, mul_sum]
+    refine sum_congr rfl fun i _ => ?_
+    by_cases hx : x i = true <;> by_cases hy : y i = true <;> simp [hx, hy]
+  exact LemmataBridge.rankLE_iff.mp h
+
+/-- The coarse approximation `Z = S + 2t` has relative error at most `C^(-1/2) + 2/C`. -/
+lemma coarse_error {C : ℕ} (hC : 0 < C) (x y : Fin n → Bool) :
+    2 * (common x y : ℝ) ≤ (1/sqrt C + 2/C) * smat n C x y := by
+  have hC' : (0:ℝ) < C := by exact_mod_cast hC
+  have hs := Real.sqrt_pos.mpr hC'
+  set t := (common x y : ℝ)
+  have hS : smat n C x y = C + (1 - t)^2 := rfl
+  have hSC : (C:ℝ) ≤ smat n C x y := by rw [hS]; nlinarith [sq_nonneg (1-t)]
+  have h1 : 2 * (t - 1) * sqrt C ≤ (t-1)^2 + C := by
+    nlinarith [sq_nonneg (t - 1 - sqrt C), Real.sq_sqrt hC'.le]
+  have h2 : 2 * (t - 1) ≤ smat n C x y / sqrt C := by
+    rw [le_div_iff₀ hs, hS]; nlinarith
+  have h3 : (2:ℝ) ≤ 2 / C * smat n C x y := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hC']; linarith
+  have : (1/sqrt C) * smat n C x y = smat n C x y / sqrt C := by ring
+  nlinarith
+
+lemma smat_coarse (C : ℕ) (x y : Fin n → Bool) :
+    smat n C x y + 2 * (common x y : ℝ) = C + 1 + (common x y : ℝ)^2 := by
+  unfold smat; ring
 
 end Paper.Precision
 
