@@ -23,7 +23,7 @@ private lemma level (h : Short G) (nn : NN w) (pq : 0 < q) (hr : 2 ≤ m)
     obtain ⟨t,td,vt⟩ := touch v va
     exact other (anti t td v vu) vt.symm
   have f : Boundary G D A (shadow G U A) :=
-    ⟨h,hub,anti.sub le_rfl (shadow_sub ..),touch,dis.mono_right (shadow_sub ..),
+    ⟨excludes_of_hub h hub,anti.sub le_rfl (shadow_sub ..),touch,dis.mono_right (shadow_sub ..),
       fun _ hv => (mem_shadow.mp hv).2⟩
   refine ⟨boundary_book nn pq hr cap f ((shadow_sub ..).trans uv) av sz,?_⟩
   intro x hx y hy

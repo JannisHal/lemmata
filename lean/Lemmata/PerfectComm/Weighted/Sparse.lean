@@ -20,12 +20,12 @@ def Spot (G : SimpleGraph α) (w : α → ℝ) (U : Finset α) (a d : ℝ) :=
 structure Scene (G : SimpleGraph α) (w : α → ℝ) (U : Finset α) (q W a : ℝ) : Prop where
   nn : NN w
   size : mass w U = W
-  big : W = 10^10 * a
+  big : W = 4096 * a
   pw : 0 < W
   pq : 0 < q
   tiny : q ≤ (1:ℝ)/10^12
-  atom : ∀ x ∈ U, w x ≤ 10*a
-  sp : Sparse G w U (10*a)
+  atom : ∀ x ∈ U, w x ≤ 4*a
+  sp : Sparse G w U (4*a)
   no : ¬ Hole G w U a (q^5*W)
 
 def shadow (G : SimpleGraph α) (V A : Finset α) :=
@@ -84,7 +84,7 @@ lemma small5 : q^5*W ≤ a := by
 
 lemma loss (vu : V ⊆ U) {x : α} (xu : x ∈ U) :
     mass w V ≤ mass w (nbr Gᶜ V x) + 20*a := by
-  linarith only [p.nn.avoid G V x,p.atom x xu,(p.nn.dmono G vu x).trans (p.sp x xu)]
+  linarith only [p.pa,p.nn.avoid G V x,p.atom x xu,(p.nn.dmono G vu x).trans (p.sp x xu)]
 
 lemma hit (au : A ⊆ U) (vu : V ⊆ U) (dis : Disjoint A V)
     (am : q^5*W ≤ mass w A) : mass w V ≤ mass w (shadow G V A) + a := by

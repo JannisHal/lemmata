@@ -48,22 +48,23 @@ theorem feasible_of_cliques [Fintype α] (pg : Perfect G)
 def choices (G : SimpleGraph α) (w : α → ℝ) (p : ℝ) (C : Palette α b) (x : α) :=
   univ.filter fun i => p < deg G w (C i) x
 
-lemma change (hx : x ∈ shortage d X (trim G w p C)) (xs : x ∈ S)
-    (ok : feasible G d X C S) :
-    ∃ i ∈ choices G w p C x, feasible G d X (thin G C i x) S := by
-  obtain ⟨A,stable,sub,ful⟩ := ok
-  have avail : ∃ i, x ∈ A i ∧ p < deg G w (C i) x := by
-    by_contra! no
-    apply (mem_filter.mp hx).2.not_ge
-    apply (ful x (mem_inter.mpr ⟨xs,(mem_filter.mp hx).1⟩)).trans
-    apply sum_le_sum
-    intro i _
-    by_cases xa : x ∈ A i
-    · have h : x ∈ trim G w p C i := mem_filter.mpr ⟨sub i xa,no i xa⟩
-      simp [bit,h,xa]
-    · simp [bit,xa]
-  obtain ⟨i,xi,high⟩ := avail
-  refine ⟨i,mem_filter.mpr ⟨mem_univ _,high⟩,A,stable,?_,ful⟩
+/-- An assigned color is available at every deficient sampled vertex. -/
+lemma assigned_choice {A : Palette α b} (hx : x ∈ shortage d X (trim G w p C))
+    (sub : ∀ i, A i ⊆ C i) (ful : d x ≤ count A x) :
+    ∃ i, x ∈ A i ∧ p < deg G w (C i) x := by
+  by_contra! no
+  apply (mem_filter.mp hx).2.not_ge
+  apply ful.trans
+  apply sum_le_sum
+  intro i _
+  by_cases xa : x ∈ A i
+  · have h : x ∈ trim G w p C i := mem_filter.mpr ⟨sub i xa,no i xa⟩
+    simp [bit,h,xa]
+  · simp [bit,xa]
+
+lemma assigned_preserved {A : Palette α b} {i : Fin b}
+    (stable : ∀ j, G.IsIndepSet (A j : Set α)) (sub : ∀ j, A j ⊆ C j)
+    (xi : x ∈ A i) : ∀ j, A j ⊆ thin G C i x j := by
   intro j y yj
   unfold thin
   split
@@ -74,6 +75,13 @@ lemma change (hx : x ∈ shortage d X (trim G w p C)) (xs : x ∈ S)
     have a := (mem_nbr.mp adj).2
     exact stable i xi yj a.ne a
   · exact sub j yj
+
+lemma change (hx : x ∈ shortage d X (trim G w p C)) (xs : x ∈ S)
+    (ok : feasible G d X C S) :
+    ∃ i ∈ choices G w p C x, feasible G d X (thin G C i x) S := by
+  obtain ⟨A,stable,sub,ful⟩ := ok
+  obtain ⟨i,xi,high⟩ := assigned_choice hx sub (ful x (mem_inter.mpr ⟨xs,(mem_filter.mp hx).1⟩))
+  exact ⟨i,mem_filter.mpr ⟨mem_univ _,high⟩,A,stable,assigned_preserved stable sub xi,ful⟩
 
 lemma halve_many (nn : NN w) (pp : 0 < p) (hx : x ∈ shortage d X (trim G w p C))
     (budget : volume w C ≤ r*p)

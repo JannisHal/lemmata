@@ -22,6 +22,14 @@ theorem hull_eq_stab (G : SimpleGraph α) : convexHull ℝ (points G) = stabPoly
   simp only [points, Set.mem_ofPred_eq, h]
   exact exists_congr fun _ => and_congr_right fun _ => eq_comm
 
+/-- The nontrivial direction of the clique description, with the archive's `stabPolytope`. -/
+theorem mem_stab_of_cliques {α : Type} [Fintype α] [DecidableEq α] {G : SimpleGraph α}
+    (pg : Perfect G) {x : α → ℝ} (pos : ∀ v, 0 ≤ x v)
+    (cl : ∀ K : Finset α, G.IsClique (K : Set α) → ∑ v ∈ K, x v ≤ 1) :
+    x ∈ stabPolytope G := by
+  rw [← hull_eq_stab]
+  exact pg.from_cliques pos cl
+
 variable [Fintype α]
 
 /-- The variables are `(x,z)`. Put each clique equation in the affine subspace,
