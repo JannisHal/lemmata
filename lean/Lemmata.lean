@@ -554,7 +554,9 @@ public import Lemmata.BoundedIndependence.OAI.Computability.UniqueGames.PCP.Prep
 public import Lemmata.BoundedIndependence.OAI.Computability.UniqueGames.PCP.SourceNoiseParameterLemmas
 public import Lemmata.BoundedIndependence.OAI.Computability.UniqueGames.PCP.VertexPadding
 public import Lemmata.BoundedIndependence.OAI.Computability.UniqueGames.PCP.ZigzagGraphsLemmas
+public import Lemmata.BoundedIndependence.Paper.Circuit
 public import Lemmata.BoundedIndependence.Paper.Exponent
+public import Lemmata.BoundedIndependence.Paper.Image
 public import Lemmata.BoundedIndependence.Paper.Pullback
 public import Lemmata.BoundedIndependence.Paper.Targets
 public import Lemmata.BoundedIndependence.Paper.TargetsSDP

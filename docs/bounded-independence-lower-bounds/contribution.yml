@@ -125,7 +125,7 @@ exports:
     kind: theorem
     page: amplification.md
     label: lem-bounded-independence-lower-bounds-pullback
-  - name: Lemmata.BoundedIndependence.LPPCP.amplify_linear
+  - name: Lemmata.BoundedIndependence.Paper.amplify_circuit
     kind: theorem
     page: amplification.md
     label: thm-bounded-independence-lower-bounds-amplification

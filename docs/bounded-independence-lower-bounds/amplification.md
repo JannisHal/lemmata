@@ -60,13 +60,13 @@ $\operatorname{rank}_{\rm psd}S\le\operatorname{rank}_{\rm psd}P\operatorname{ra
 ```{prf:theorem} Formulation-preserving gap amplification
 :label: thm-bounded-independence-lower-bounds-amplification
 
-(Theorem 4.1 of [@pelleriti2026formulation], for linear languages) Fix $0<\rho<1$. There are
-constants $0<u<v<1$, depending only on $\rho$, with the following property. Let $m\ge1$ and
-$1\le\delta m\le m$, let $A$ be a binary matrix with $m$ rows, so that the solution words
-$v(y)=Ay$ range over the language $W=\operatorname{im}A$, and for every row let
-$u_x\in\{0,1\}^m$ with $\operatorname{ham}(u_x,Ay)\ge\delta m$ for all $x$ and $y$. Put
-$f_x(y)=\operatorname{ham}(u_x,Ay)/m$. There are a polynomial-size unweighted system of quadratic
-equations over $\mathbb F_2$ with at most three addresses each and a common encoding $E$ such
+(Theorem 4.1 of [@pelleriti2026formulation]) Fix $0<\rho<1$. There are constants $0<u<v<1$,
+depending only on $\rho$, with the following property. Let $m\ge1$ and $1\le\delta m\le m$. For
+every row let $u_x\in\{0,1\}^m$, and let the solution words $v(y)$ belong to a common language
+$W\subseteq\{0,1\}^m$ given by an existential circuit with $w$ witness bits and $G$ gates,
+$w+G\le(m+1)^s$ for a fixed $s$, such that $\operatorname{ham}(u_x,z)\ge\delta m$ for all $x$ and
+all $z\in W$. Put $f_x(y)=\operatorname{ham}(u_x,v(y))/m$. There are an unweighted system of
+quadratic equations, of size polynomial in $m$ for fixed $s$, over $\mathbb F_2$ with at most three addresses each and a common encoding $E$ such
 that the failure fraction $F_x$ satisfies
 $$
 F_x(w)\ge v\quad\text{for all }x,w,\qquad
@@ -77,9 +77,9 @@ $2m+4\sum_j|B_j|$ for the sampled parity checks $B_j$, which is polynomial in $m
 to unary equations vary with the row.
 ```
 
-The paper proves the theorem for every common language given by a polynomial-size existential
-circuit, with $\operatorname{rank}_+R=O_\rho(m^2\log(m+1))$; the formal statement covers linear
-languages, the case used for the base instance.
+The paper bounds the remainder more precisely, $\operatorname{rank}_+R=O_\rho(m^2\log(m+1))$.
+The verifier for the sampled words comes from a proof of proximity for the image of $W$ under
+the sampled parity checks, which has a local presentation built from the circuit of $W$.
 
 The amplifier first samples parities with a controlled linear loss, then adds a proof of
 proximity for the common language, and finally writes every test as unweighted local equations.
