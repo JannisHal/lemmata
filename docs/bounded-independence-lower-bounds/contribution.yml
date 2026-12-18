@@ -81,6 +81,10 @@ exports:
     kind: theorem
     page: base-instance.md
     label: lem-bounded-independence-lower-bounds-linear
+  - name: Lemmata.BoundedIndependence.explicit_sparse
+    kind: theorem
+    page: base-instance.md
+    label: lem-bounded-independence-lower-bounds-explicit
   - name: Lemmata.BoundedIndependence.FixedHost.Rank.regular_supply
     kind: theorem
     page: base-instance.md
@@ -117,6 +121,10 @@ exports:
     kind: theorem
     page: amplification.md
     label: thm-bounded-independence-lower-bounds-pcpp
+  - name: Lemmata.BoundedIndependence.Paper.exact_pullback
+    kind: theorem
+    page: amplification.md
+    label: lem-bounded-independence-lower-bounds-pullback
   - name: Lemmata.BoundedIndependence.LPPCP.amplify_linear
     kind: theorem
     page: amplification.md

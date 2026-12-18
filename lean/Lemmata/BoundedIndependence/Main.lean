@@ -22,6 +22,7 @@ public import Lemmata.BoundedIndependence.Stable.Consequences
 public import Lemmata.BoundedIndependence.Stable.Knapsack
 public import Lemmata.BoundedIndependence.Stable.Subdivision
 public import Lemmata.BoundedIndependence.LPPCP
+public import Lemmata.BoundedIndependence.Paper.Pullback
 public import Lemmata.BoundedIndependence.FixedHost.Paired.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.Graphic.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.PSD.Linked
@@ -77,6 +78,77 @@ theorem fixed_and_vanishing {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1/2) :
   exact ⟨h₁, h₂ _ _ h₃⟩
 
 end BaseInstance
+
+section Explicit
+open Finset OAI.UniqueGamesTheorem.Foundations.PCP ExpanderFamily
+open scoped Classical
+
+/-- **Lemma 5.3 (explicit sparse matrices).** For every `k ≥ 1` there are a recipe `R` and
+constants `c > 0`, `g ≥ 2` and `D₁` such that for every `i` the matrix `R.array i` (rows indexed
+by the ports of the `i`-th expander, columns by two copies of `Vertex i × Fin (3n)`) has `m` rows
+and `m / k` columns with `g^i ≤ m ≤ D₁ g^i`, exactly six ones in every row and at most `6k` ones
+in every column, is independent through `2 ⌊c m⌋`, and comes with the partition `R.group i` of
+its rows into blocks of `k`. -/
+theorem explicit_sparse {k : ℕ} (hk : 0 < k) :
+    ∃ (R : Stable.Tanner.Recipe k) (c : ℝ) (g D₁ : ℕ), 0 < c ∧ 2 ≤ g ∧ ∀ i : ℕ,
+      Fintype.card ((Vertex i × Fin (3*R.n)) ⊕ (Vertex i × Fin (3*R.n))) * k =
+        Fintype.card (Vertex i × (R.F.PortType × Fin R.M)) ∧
+      g^i ≤ Fintype.card (Vertex i × (R.F.PortType × Fin R.M)) ∧
+      Fintype.card (Vertex i × (R.F.PortType × Fin R.M)) ≤ D₁ * g^i ∧
+      (∀ r, (R.array i r).card = 6) ∧
+      (∀ v, (univ.filter fun r => v ∈ R.array i r).card ≤ 6*k) ∧
+      IndependentTo (R.array i)
+        (2 * ⌊c * (Fintype.card (Vertex i × (R.F.PortType × Fin R.M)) : ℝ)⌋₊) ∧
+      Nonempty ((Vertex i × Fin (6*R.n)) × Fin k ≃ Vertex i × (R.F.PortType × Fin R.M)) := by
+  obtain ⟨R⟩ := Stable.Tanner.recipes hk
+  have hn := R.hn
+  have hM := R.pos
+  -- the local partition fixes the number of ports
+  have hports : Fintype.card R.F.PortType * R.M = 6*R.n*k := by
+    have := Fintype.card_congr R.partition
+    simp only [Fintype.card_prod, Fintype.card_fin] at this
+    linarith
+  refine ⟨R, 1 / (12 * R.n * k * R.M), ExpanderFamily.growth, 6*R.n*k, by positivity,
+    ExpanderFamily.growth_gt_one, fun i => ?_⟩
+  have hrows : Fintype.card (Vertex i × (R.F.PortType × Fin R.M)) = 6*R.n*k * ExpanderFamily.growth^i := by
+    rw [Fintype.card_prod, Fintype.card_prod, Fintype.card_fin, ExpanderFamily.card_vertex]
+    calc ExpanderFamily.growth^i * (Fintype.card R.F.PortType * R.M)
+        = ExpanderFamily.growth^i * (6*R.n*k) := by rw [hports]
+      _ = 6*R.n*k * ExpanderFamily.growth^i := by ring
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ⟨R.group i⟩⟩
+  · rw [hrows, Fintype.card_sum, Fintype.card_prod, Fintype.card_fin, ExpanderFamily.card_vertex]; ring
+  · rw [hrows]
+    exact Nat.le_mul_of_pos_left _ (by positivity)
+  · rw [hrows]
+  · intro r
+    have hat (j : Vertex i × (R.F.PortType × Fin R.M)) :
+        (Stable.Tanner.atEnd R.localRows j).card = 3 := by
+      rw [Stable.Tanner.atEnd, card_image_of_injective _ (Prod.mk_right_injective j.1)]
+      exact R.triple _
+    rw [Stable.Tanner.Recipe.array, Stable.Tanner.checks, card_disjSum, hat, hat]
+  · intro v
+    exact Stable.Tanner.usage _ _ R.occ v
+  · apply R.independent_at
+    have hV : (0:ℝ) < (Fintype.card (Vertex i) : ℝ) := by
+      exact_mod_cast Fintype.card_pos
+    have hc : 1 / (12 * (R.n:ℝ) * k * R.M) *
+        (Fintype.card (Vertex i × (R.F.PortType × Fin R.M)) : ℝ) =
+        (Fintype.card (Vertex i) : ℝ) / (2 * R.M) := by
+      rw [hrows, ExpanderFamily.card_vertex]; push_cast
+      field_simp
+      ring
+    have hfl := Nat.floor_le (by positivity :
+      (0:ℝ) ≤ 1 / (12 * (R.n:ℝ) * k * R.M) *
+        (Fintype.card (Vertex i × (R.F.PortType × Fin R.M)) : ℝ))
+    rw [hc] at hfl ⊢
+    have hM' : (0:ℝ) < R.M := by exact_mod_cast hM
+    have key : (2 * R.M * ⌊(Fintype.card (Vertex i) : ℝ) / (2 * R.M)⌋₊ : ℝ) ≤
+        (Fintype.card (Vertex i) : ℝ) := by
+      have := mul_le_mul_of_nonneg_left hfl (by positivity : (0:ℝ) ≤ 2 * R.M)
+      rwa [mul_div_cancel₀ _ (by positivity)] at this
+    exact_mod_cast key
+
+end Explicit
 
 section Applications
 open Finset Lemmata.ExtendedFormulations

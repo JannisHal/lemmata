@@ -49,11 +49,11 @@ exactly the values $S_{xy}$ at the points of the solutions.
 $$
 aS_{xy}=bT_{x,E(y)}+\sum_{j=1}^rA_j(x)B_j(y),\qquad A_j,B_j\ge0.
 $$
-Then any formulation of $T$ with $s$ inequalities gives one of $S$ with $s+r$ inequalities.
+Then any formulation of $T$ with $s$ inequalities gives one of $S$ with $s+r$ inequalities. More
+generally, if $S=P\circ T(E)+R$, with $\circ$ the entrywise product, then
+$\operatorname{rank}_+S\le\operatorname{rank}_+P\operatorname{rank}_+T+\operatorname{rank}_+R$ and
+$\operatorname{rank}_{\rm psd}S\le\operatorname{rank}_{\rm psd}P\operatorname{rank}_{\rm psd}T+\operatorname{rank}_{\rm psd}R$.
 ```
-
-The formalization proves the lemma in the form used by the amplifier, where the remainder is the
-parity loss of the sampled system.
 
 ## The amplifier
 

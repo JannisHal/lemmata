@@ -41,14 +41,13 @@ may prescribe $L$ layers of $n$ rows and require that every variable occur once 
 
 (Lemma 5.3) For every fixed integer $k\ge1$ there are constants $c>0$, $g\ge2$ and $D_1$ and, for
 every $i\ge0$, binary matrices $A_i$ with $m_i$ rows and $m_i/k$ columns, $g^i\le m_i\le
-D_1g^i$, with six ones in every row and $6k$ ones in every column, which are independent through
-$2\lfloor cm_i\rfloor$. Their rows come with a fixed partition into blocks of $k$, and $A_i$ can
-be computed in time polynomial in $m_i$.
+D_1g^i$, with six ones in every row and at most $6k$ ones in every column, which are independent
+through $2\lfloor cm_i\rfloor$. Their rows come with a fixed partition into blocks of $k$.
 ```
 
 The explicit matrices are transposes of parity-check matrices of expander codes, by the method
-of @sipser1996expander and @zemor2001expander. The formalization covers the independence of the
-construction; the sizes and the running time are proved in the paper.
+of @sipser1996expander and @zemor2001expander. The paper also shows that $A_i$ can be computed in
+time polynomial in $m_i$.
 
 ## Polynomial interpolation
 
