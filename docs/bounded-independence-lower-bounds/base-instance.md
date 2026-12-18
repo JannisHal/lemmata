@@ -30,9 +30,11 @@ variables, an equation of Max-E3-LIN-2.
 
 (Lemma 5.2) Let $L,n$ be positive integers and $d\ge0$ with $1024L^2d\le n$. There is an
 $Ln\times3n$ binary matrix that is independent through $2d$, has three parts of $n$ variables,
-one variable from each part in every row, and each variable in exactly $L$ rows. One may
-prescribe $L$ layers of $n$ rows and require that every variable occur once in each layer.
+one variable from each part in every row, and each variable in exactly $L$ rows.
 ```
+
+The paper also uses a layered variant, for the tours of the [applications](applications.md): one
+may prescribe $L$ layers of $n$ rows and require that every variable occur once in each layer.
 
 ```{prf:lemma} Explicit sparse matrices
 :label: lem-bounded-independence-lower-bounds-explicit
@@ -45,7 +47,8 @@ be computed in time polynomial in $m_i$.
 ```
 
 The explicit matrices are transposes of parity-check matrices of expander codes, by the method
-of @sipser1996expander and @zemor2001expander.
+of @sipser1996expander and @zemor2001expander. The formalization covers the independence of the
+construction; the sizes and the running time are proved in the paper.
 
 ## Polynomial interpolation
 
@@ -70,8 +73,8 @@ $v_y=Ay$.
 ```{prf:theorem} Max-E3-LIN-2 with a fixed system matrix
 :label: thm-bounded-independence-lower-bounds-base
 
-(Theorem 6.1) Let $0<\Delta<1/2$ and let $L$ be an integer with $L(1/2-\Delta)^2>3$. For every
-sufficiently large $n$ there are an $Ln\times3n$ matrix $A$ as in
+(Theorem 6.1) Let $0<\Delta<1/2$ and let $L$ be an integer with $L(1/2-\Delta)^2>3$. There are
+constants $c,c'>0$ such that for every $n\ge1024L^2$ there are an $Ln\times3n$ matrix $A$ as in
 [](#lem-bounded-independence-lower-bounds-regular), with distinct rows and independent through
 $2d$ for some $d\ge n/(2048L^2)$, and a set $D$ of more than $\Delta m$ rows, $m=Ln$, such that
 for every $T\subseteq D$
@@ -80,8 +83,8 @@ $$
 $$
 For $0<\eta\le|T|/m$ the nonnegative matrix indexed by $x,y\in\mathbb F_2^{3n}$,
 $M_{xy}=\operatorname{wt}(\mathbf 1_T+A(x+y))/m-\eta$, satisfies
-$\eta\exp(c_Lm\eta^{3/2})\le c_2\min\{\operatorname{rank}_+M,(\operatorname{rank}_{\rm psd}M)^2\}$
-for some $c_L>0$ and an absolute constant $c_2>0$.
+$\eta\exp(cm\eta^{3/2})\le c'\operatorname{rank}_+M$ and
+$\eta\exp(cm\eta^{3/2})\le c'(\operatorname{rank}_{\rm psd}M)^2$.
 ```
 
 ```{prf:corollary} Fixed and vanishing fractions
@@ -91,14 +94,15 @@ for some $c_L>0$ and an absolute constant $c_2>0$.
 $A$ and sets $D$ as above such that, for linear and semidefinite formulations of the minimum
 number of violated equations on the right-hand sides $\mathbf 1_T+Ax$:
 
-1. for $T=D$, certifying any fixed fraction $0<\eta\le\Delta$ of violated equations requires size
+1. for $T=D$, certifying the fraction $\eta=\Delta$ of violated equations requires size
    $\exp(\Omega(m))$;
 2. for fixed $0<a<2/3$ and $0<\theta\le1$ and all large $m$ there is $T\subseteq D$ of size
    $\lfloor m^{1-a}\rfloor$ for which certifying the vanishing fraction $\eta=\theta|T|/m$
    requires size $\exp(\Omega(m^{1-3a/2}))$.
 ```
 
-For $\Delta=\frac12-\varepsilon$ and $\eta=\varepsilon$, part 1 is the extended formulation
+By [](#thm-bounded-independence-lower-bounds-base), the same holds for every fixed fraction
+$0<\eta\le\Delta$. For $\Delta=\frac12-\varepsilon$ and $\eta=\varepsilon$, this is the extended formulation
 counterpart of the optimal inapproximability theorem of @hastad2001some for Max-E3-LIN-2:
 every instance has at most a fraction $\frac12+\varepsilon$ of satisfiable equations, while
 certifying that at most a fraction $1-\varepsilon$ can be satisfied requires exponential size.

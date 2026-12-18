@@ -25,10 +25,10 @@ multiples of its shifted Hamming matrix.
 ```{prf:theorem} Constraint satisfaction on one fixed system matrix
 :label: thm-bounded-independence-lower-bounds-csp
 
-(Main Theorem 3, Appendix A) For all guarantees and factors in the stated ranges there are
-$\kappa,L>0$ and, for all sufficiently large $n$, one system matrix $A$ with $Ln$ equations on
-$3n$ variables such that the following problems require linear and semidefinite formulations of
-size at least $\exp(\kappa n)$.
+(Main Theorem 3, Appendix A) For each of the following problems and each guarantee or factor in
+the stated range there are $\kappa,L>0$ and, for all sufficiently large $n$, a system matrix $A$
+with $Ln$ equations on $3n$ variables such that the problem requires linear and semidefinite
+formulations of size at least $\exp(\kappa n)$.
 
 1. Max-E3-LIN-2 with system matrix $A$, the right-hand sides varying, with guarantees $(c,s)$ for
    all $\frac12<s\le c<1$; hence at every factor $1\le\alpha<2$.
@@ -59,11 +59,14 @@ This gives every fixed factor.
 (Main Theorem 4, Theorems B.1 and B.3) For every fixed $\alpha\ge1$ there are $c>0$ and $D$ such
 that for every sufficiently large $N$ some graph on $N$ vertices of maximum degree at most $D$
 requires linear and semidefinite formulations of size at least $\exp(cN)$ for maximum-weight
-stable set within factor $\alpha$, even with zero-one weights. The graphs can be constructed
-deterministically in polynomial time. At $\alpha=1$ this proves the Sparse Graph Conjecture of
-@braun2016average, and it gives explicit knapsack polytopes with $m$ items whose linear and
-semidefinite extension complexities are $\exp(\Omega(m))$.
+stable set within factor $\alpha$, even with zero-one weights. At $\alpha=1$, odd subdivisions of
+sparse graphs prove the Sparse Graph Conjecture of @braun2016average, and there are knapsack
+polytopes with $m$ items whose linear and semidefinite extension complexities are
+$\exp(\Omega(m))$.
 ```
+
+The graphs come from a fixed recipe built from explicit expanders; the paper shows that they,
+and the knapsack instances, can be constructed deterministically in polynomial time.
 
 The stable-set polytopes of these graphs are explicit $0/1$-polytopes of dimension $N$ whose
 linear and semidefinite extension complexities are $\exp(\Omega(N))$. Most $0/1$-polytopes have
@@ -82,9 +85,9 @@ unchanged on all metrics. Parity gadgets realize the equations of a layered syst
 ```{prf:theorem} Metric and graphic TSP
 :label: thm-bounded-independence-lower-bounds-tsp
 
-(Main Theorem 5, Theorem C.1) There is $c>0$ such that for every sufficiently large $N$, every
-linear or semidefinite formulation of size less than $\exp(cN)$ fails to approximate the following
-versions of TSP on $N$ cities within the stated factors: symmetric $(1,2)$-metrics in which every
+(Main Theorem 5, Theorem C.1) For each of the following versions of TSP there is $c>0$ such that,
+for every sufficiently large number $N$ of cities, every linear or semidefinite formulation of
+size less than $\exp(cN)$ fails to approximate it within the stated factor: symmetric $(1,2)$-metrics in which every
 city has at most four neighbors at distance one, factor $1.0088$; shortest-path metrics of
 connected graphs of maximum degree three, factor $1.00588$; and of connected cubic graphs, factor
 $1.00353$ for even $N$.
@@ -109,8 +112,7 @@ per element. Nevertheless:
 :label: thm-bounded-independence-lower-bounds-matroids
 
 (Main Theorem 6, Theorem D.1) There are matroids $M_N$ on $N$ elements, for every sufficiently
-large $N$, constructible in deterministic polynomial time and with polynomial-time independence
-oracles, such that for every fixed $1\le\alpha<2$ every linear or semidefinite formulation of
+large $N$, with independence decided by explicit tests, such that for every fixed $1\le\alpha<2$ every linear or semidefinite formulation of
 maximum-weight bases or independent sets within factor $\alpha$ has size
 $$
 \exp\Big(\Omega_\alpha\Big(\frac{N}{(\log N)^{5/2}(\log\log N)^3}\Big)\Big).
@@ -118,6 +120,9 @@ $$
 The same holds for minimum-cost bases at every fixed factor, and for exact extensions of the base
 and independence polytopes. At factor two a linear program with $2N+1$ inequalities suffices.
 ```
+
+The paper shows that the matroids and their independence tests can be computed in deterministic
+polynomial time.
 
 The matroids are elementary split matroids [@berczi2023hypergraph], defined by caps on the
 intersections with *centers*, sets of elements that come from a Reed–Solomon code whose symbols

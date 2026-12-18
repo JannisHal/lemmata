@@ -81,3 +81,35 @@ exports:
     kind: theorem
     page: base-instance.md
     label: lem-bounded-independence-lower-bounds-linear
+  - name: Lemmata.BoundedIndependence.FixedHost.Rank.regular_supply
+    kind: theorem
+    page: base-instance.md
+    label: lem-bounded-independence-lower-bounds-regular
+  - name: Lemmata.BoundedIndependence.HighRate.rs_strings
+    kind: theorem
+    page: base-instance.md
+    label: lem-bounded-independence-lower-bounds-rs
+  - name: Lemmata.BoundedIndependence.Method.seed
+    kind: theorem
+    page: base-instance.md
+    label: thm-bounded-independence-lower-bounds-base
+  - name: Lemmata.BoundedIndependence.fixed_and_vanishing
+    kind: theorem
+    page: base-instance.md
+    label: cor-bounded-independence-lower-bounds-linked
+  - name: Lemmata.BoundedIndependence.csp_bounds
+    kind: theorem
+    page: applications.md
+    label: thm-bounded-independence-lower-bounds-csp
+  - name: Lemmata.BoundedIndependence.stable_bounds
+    kind: theorem
+    page: applications.md
+    label: thm-bounded-independence-lower-bounds-stable
+  - name: Lemmata.BoundedIndependence.tsp_bounds
+    kind: theorem
+    page: applications.md
+    label: thm-bounded-independence-lower-bounds-tsp
+  - name: Lemmata.BoundedIndependence.HighRate.Family.matroid_bounds
+    kind: theorem
+    page: applications.md
+    label: thm-bounded-independence-lower-bounds-matroids
