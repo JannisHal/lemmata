@@ -23,6 +23,7 @@ public import Lemmata.BoundedIndependence.Stable.Knapsack
 public import Lemmata.BoundedIndependence.Stable.Subdivision
 public import Lemmata.BoundedIndependence.LPPCP
 public import Lemmata.BoundedIndependence.Paper.Pullback
+public import Lemmata.BoundedIndependence.Paper.Exponent
 public import Lemmata.BoundedIndependence.FixedHost.Paired.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.Graphic.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.PSD.Linked

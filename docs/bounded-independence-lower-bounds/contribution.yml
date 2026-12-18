@@ -129,7 +129,7 @@ exports:
     kind: theorem
     page: amplification.md
     label: thm-bounded-independence-lower-bounds-amplification
-  - name: Lemmata.BoundedIndependence.LPPCP.amplified_unconditional
+  - name: Lemmata.BoundedIndependence.Paper.shrinking_gap
     kind: theorem
     page: amplification.md
     label: cor-bounded-independence-lower-bounds-shrinking

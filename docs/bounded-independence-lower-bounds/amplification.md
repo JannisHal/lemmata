@@ -90,14 +90,14 @@ constant gap on a fixed host.
 :label: cor-bounded-independence-lower-bounds-shrinking
 
 (Corollary 5.2 of [@pelleriti2026formulation]) There are polynomial-size fixed hosts of
-unweighted quadratic checks, with failure at least $v$ everywhere, on which a common linear
-program certifying failure at least $u$ needs $\exp(\kappa m^{1/14})$ inequalities, where $m$ is
-the number of equations of the base instance and $0<u<v<1$ and $\kappa>0$ do not depend on $m$.
+unweighted quadratic checks, with failure at least $v$ everywhere, on which certifying failure at
+least $u$ needs linear and semidefinite formulations of size $\exp(\kappa m^{41/44})$, where $m$
+is the number of equations of the base instance and $0<u<v<1$ and $\kappa>0$ do not depend on
+$m$.
 ```
 
-The paper composes the amplifier with the stronger vanishing-fraction bound of
-[](#cor-bounded-independence-lower-bounds-linked), which gives the exponent $41/44$, and obtains
-the same bound for semidefinite formulations.
+The exponent comes from the vanishing-fraction bound of
+[](#cor-bounded-independence-lower-bounds-linked) at $a=1/22$, where $1-3a/2=41/44$.
 
 ## Which matrices admit a local gap reduction?
 
