@@ -98,6 +98,127 @@ lemma log_budget (B : Polynomial ℕ) : ∃ a b : ℝ, ∀ n : ℕ,
         rw [log_mul (by positivity) (by positivity), log_pow]
     _ = _ := by push_cast; ring
 
+/-! ### Theorem 7.4: fixed relative accuracy does not suffice -/
+
+/-- The constant `C = ⌈n^(1/4)⌉` of Theorem 7.4. -/
+def C4 (n : ℕ) : ℕ := ⌈(n:ℝ)^(1/4:ℝ)⌉₊
+
+lemma C4_facts {n : ℕ} (hn : 1 ≤ n) :
+    1 ≤ C4 n ∧ (n:ℝ)^(1/4:ℝ) ≤ C4 n ∧ ((C4 n : ℕ) : ℝ) + 1 ≤ 3 * (n:ℝ)^(1/4:ℝ) := by
+  have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
+  have h1 : (1:ℝ) ≤ (n:ℝ)^(1/4:ℝ) := one_le_rpow hn' (by norm_num)
+  have hc : (n:ℝ)^(1/4:ℝ) ≤ C4 n := Nat.le_ceil _
+  have hc' : ((C4 n : ℕ) : ℝ) < (n:ℝ)^(1/4:ℝ) + 1 := Nat.ceil_lt_add_one (by positivity)
+  refine ⟨?_, hc, by linarith⟩
+  have : (1:ℝ) ≤ C4 n := h1.trans hc
+  exact_mod_cast this
+
+lemma quarter_split {n : ℕ} (hn : 1 ≤ n) :
+    (n:ℝ) = (n:ℝ)^(1/4:ℝ) * (n:ℝ)^(3/4:ℝ) := by
+  rw [← rpow_add (by exact_mod_cast hn)]; norm_num
+
+/-- `n / (C+1) ≥ n^(3/4) / 3` for `C = ⌈n^(1/4)⌉`. -/
+lemma C4_ratio {n : ℕ} (hn : 1 ≤ n) :
+    (n:ℝ)^(3/4:ℝ) / 3 ≤ (n:ℝ) / (((C4 n : ℕ) : ℝ) + 1) := by
+  obtain ⟨-, -, h3⟩ := C4_facts hn
+  have hn0 : (0:ℝ) < n := by exact_mod_cast hn
+  have hp : 0 < (n:ℝ)^(1/4:ℝ) := rpow_pos_of_pos hn0 _
+  have hp3 : 0 < (n:ℝ)^(3/4:ℝ) := rpow_pos_of_pos hn0 _
+  have hsplit := quarter_split hn
+  calc (n:ℝ)^(3/4:ℝ) / 3 = ((n:ℝ)^(1/4:ℝ) * (n:ℝ)^(3/4:ℝ)) / (3 * (n:ℝ)^(1/4:ℝ)) := by
+        field_simp
+    _ = (n:ℝ) / (3 * (n:ℝ)^(1/4:ℝ)) := by rw [← hsplit]
+    _ ≤ (n:ℝ) / (((C4 n : ℕ) : ℝ) + 1) :=
+        div_le_div_of_nonneg_left hn0.le (by positivity) h3
+
+/-- **Theorem 7.4 of the companion paper.** For `C = ⌈n^(1/4)⌉`, the matrix
+`S = C + (1 - ⟨x, y⟩)²` on the full cube has, at every fixed relative error `ε > 0`, approximations
+`S ≤ Z ≤ (1+ε) S` of nonnegative rank at most `1 + n²` for all large `n`; yet every approximation
+at relative error `1/(4C)` has nonnegative rank at least `exp(c n^(3/4))`, and `S` admits no
+polynomial strong local gap reduction, in any of the four versions. -/
+theorem coarse_separation :
+    (∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∃ Z : (Fin n → Bool) → (Fin n → Bool) → ℝ,
+      (∀ x y, smat n (C4 n) x y ≤ Z x y ∧ Z x y ≤ (1 + ε) * smat n (C4 n) x y) ∧
+      Lemmata.ExtendedFormulations.nonnegRank (Z : Matrix _ _ ℝ) ≤ 1 + n^2) ∧
+    (∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ Z : (Fin n → Bool) → (Fin n → Bool) → ℝ,
+      (∀ x y, smat n (C4 n) x y ≤ Z x y ∧ Z x y ≤ (1 + 1/(4 * C4 n)) * smat n (C4 n) x y) →
+      (⌈exp (c * (n:ℝ)^(3/4:ℝ))⌉₊ : ℕ∞) ≤ Lemmata.ExtendedFormulations.nonnegRank (Z : Matrix _ _ ℝ)) ∧
+    (∀ fixed scalar : Bool,
+      ¬ LPPCP.Frontier.Admits (fun n => smat n (C4 n)) fixed scalar) := by
+  have hq : Tendsto (fun n : ℕ => (n:ℝ)^(1/4:ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
+  refine ⟨fun ε hε => ?_, ⟨1/7680, by norm_num, ?_⟩, fun fixed scalar => ?_⟩
+  · -- the coarse approximation `Z = C + 1 + t²`
+    filter_upwards [hq.eventually_ge_atTop (4/ε^2 + 4/ε + 1), eventually_ge_atTop 1] with n hn hn1
+    obtain ⟨hC1, hC, -⟩ := C4_facts hn1
+    set C := C4 n
+    have hCR : 4/ε^2 + 4/ε + 1 ≤ (C:ℝ) := hn.trans hC
+    have hCpos : (0:ℝ) < C := by
+      have : (0:ℝ) < 4/ε^2 + 4/ε + 1 := by positivity
+      linarith
+    have herr : 1/sqrt C + 2/C ≤ ε := by
+      have h1 : 1/sqrt C ≤ ε/2 := by
+        rw [div_le_iff₀ (Real.sqrt_pos.mpr hCpos)]
+        have h4 : 4/ε^2 ≤ (C:ℝ) := by
+          linarith [div_nonneg (by norm_num : (0:ℝ) ≤ 4) hε.le]
+        have : (2/ε)^2 ≤ (C:ℝ) := by rw [div_pow]; norm_num; linarith
+        have := Real.le_sqrt_of_sq_le this
+        rw [div_le_iff₀ hε] at this; nlinarith [Real.sqrt_nonneg C]
+      have h2 : 2/(C:ℝ) ≤ ε/2 := by
+        rw [div_le_iff₀ hCpos]
+        have : 4/ε ≤ (C:ℝ) := by linarith [div_nonneg (by norm_num : (0:ℝ) ≤ 4) (sq_nonneg ε)]
+        rw [div_le_iff₀ hε] at this; nlinarith
+      linarith
+    refine ⟨fun x y => (C:ℝ) + 1 + (common x y : ℝ)^2, fun x y => ⟨?_, ?_⟩, rank_coarse C⟩
+    · show smat n C x y ≤ (C:ℝ) + 1 + (common x y : ℝ)^2
+      rw [← smat_coarse]; linarith [(Nat.cast_nonneg (common x y) : (0:ℝ) ≤ _)]
+    · show (C:ℝ) + 1 + (common x y : ℝ)^2 ≤ (1 + ε) * smat n C x y
+      rw [← smat_coarse]
+      have h := coarse_error (by exact_mod_cast hC1 : 0 < C) x y
+      have hs := (smat_pos (by exact_mod_cast hC1 : 0 < C) x y).le
+      nlinarith [mul_le_mul_of_nonneg_right herr hs]
+  · -- the approximate rank at relative error `1/(4C)`
+    have hX := hq.eventually_ge_atTop 1
+    have h3 : Tendsto (fun n : ℕ => (n:ℝ)^(3/4:ℝ) / 7680) atTop atTop :=
+      ((tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop).atTop_div_const
+        (by norm_num)
+    filter_upwards [h3.eventually_ge_atTop (log 3), eventually_ge_atTop 1] with n hX3 hn1 Z hZ
+    obtain ⟨hC1, -, -⟩ := C4_facts hn1
+    set X := (n:ℝ)^(3/4:ℝ) / 7680
+    set L := (n:ℝ) / (1280 * (((C4 n : ℕ) : ℝ) + 1))
+    have hL : 2 * X ≤ L := by
+      have := C4_ratio hn1
+      simp only [X, L]
+      rw [show (n:ℝ) / (1280 * (((C4 n : ℕ) : ℝ) + 1)) = (n / (((C4 n : ℕ) : ℝ) + 1)) / 1280 by
+        field_simp]
+      linarith
+    have hrank := rank_ge Z L (fun ι _ A B hA hB he => by
+      exact approx_lower (by exact_mod_cast hC1) A B hA hB
+        (fun x y => (he x y) ▸ (hZ x y).1) (fun x y => (he x y) ▸ (hZ x y).2))
+    refine le_trans ?_ hrank
+    apply ENat.natCast_le_natCast.mpr
+    apply Nat.ceil_mono
+    have he3 : 3 ≤ exp X := by
+      rw [← exp_log (by norm_num : (0:ℝ) < 3)]; exact exp_le_exp.mpr hX3
+    have : exp (2 * X) = exp X * exp X := by rw [← exp_add]; ring_nf
+    have hmono : exp (2 * X) ≤ exp L := exp_le_exp.mpr hL
+    show exp (1/7680 * (n:ℝ)^(3/4:ℝ)) ≤ (exp L - 1)/2
+    have hx : 1/7680 * (n:ℝ)^(3/4:ℝ) = X := by simp only [X]; ring
+    rw [hx]; nlinarith
+  · -- no polynomial strong local gap reduction
+    rintro ⟨B, q, g, hq0, hg, H⟩
+    obtain ⟨a₀, b₀, hbud⟩ := log_budget B
+    have hev := log_small a₀ b₀ (g/480) (3/4) (by positivity) (by norm_num)
+    obtain ⟨n, hn, hn1⟩ := (hev.and (eventually_ge_atTop 1)).exists
+    have hs := Precision.strong_lower hg (H n)
+    have hrat := C4_ratio hn1
+    have hb := hbud n
+    have : g/480 * (n:ℝ)^(3/4:ℝ) ≤ n * g / (160 * (((C4 n : ℕ) : ℝ) + 1)) := by
+      rw [show (n:ℝ) * g / (160 * (((C4 n : ℕ) : ℝ) + 1)) =
+        g / 160 * (n / (((C4 n : ℕ) : ℝ) + 1)) by field_simp]
+      nlinarith
+    linarith
+
 end Paper.Separations
 
 end Lemmata.BoundedIndependence
