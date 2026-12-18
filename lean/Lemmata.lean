@@ -570,6 +570,7 @@ public import Lemmata.BoundedIndependence.Paper.Layered
 public import Lemmata.BoundedIndependence.Paper.Mixtures
 public import Lemmata.BoundedIndependence.Paper.Obstruction
 public import Lemmata.BoundedIndependence.Paper.OneMatrix
+public import Lemmata.BoundedIndependence.Paper.PositiveCosts
 public import Lemmata.BoundedIndependence.Paper.Precision
 public import Lemmata.BoundedIndependence.Paper.Probabilistic
 public import Lemmata.BoundedIndependence.Paper.Profile
