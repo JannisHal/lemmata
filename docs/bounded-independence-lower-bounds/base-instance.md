@@ -30,11 +30,11 @@ variables, an equation of Max-E3-LIN-2.
 
 (Lemma 5.2) Let $L,n$ be positive integers and $d\ge0$ with $1024L^2d\le n$. There is an
 $Ln\times3n$ binary matrix that is independent through $2d$, has three parts of $n$ variables,
-one variable from each part in every row, and each variable in exactly $L$ rows.
+one variable from each part in every row, and each variable in exactly $L$ rows. One may
+prescribe $L$ layers of $n$ rows each and require that every variable occur once in each layer.
 ```
 
-The paper also uses a layered variant, for the tours of the [applications](applications.md): one
-may prescribe $L$ layers of $n$ rows and require that every variable occur once in each layer.
+The layers are used for the tours of the [applications](applications.md).
 
 ```{prf:lemma} Explicit sparse matrices
 :label: lem-bounded-independence-lower-bounds-explicit

@@ -564,6 +564,7 @@ public import Lemmata.BoundedIndependence.Paper.Fractions
 public import Lemmata.BoundedIndependence.Paper.Hoeffding
 public import Lemmata.BoundedIndependence.Paper.Image
 public import Lemmata.BoundedIndependence.Paper.Info
+public import Lemmata.BoundedIndependence.Paper.Layered
 public import Lemmata.BoundedIndependence.Paper.Mixtures
 public import Lemmata.BoundedIndependence.Paper.Obstruction
 public import Lemmata.BoundedIndependence.Paper.OneMatrix

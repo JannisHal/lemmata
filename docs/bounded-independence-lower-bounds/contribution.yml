@@ -85,7 +85,7 @@ exports:
     kind: theorem
     page: base-instance.md
     label: lem-bounded-independence-lower-bounds-explicit
-  - name: Lemmata.BoundedIndependence.FixedHost.Rank.regular_supply
+  - name: Lemmata.BoundedIndependence.Paper.Layered.layered_supply
     kind: theorem
     page: base-instance.md
     label: lem-bounded-independence-lower-bounds-regular
