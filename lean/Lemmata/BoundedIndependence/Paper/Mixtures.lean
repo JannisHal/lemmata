@@ -368,11 +368,8 @@ lemma size_bound {J : ℕ} (m : Fin J → ℕ) {a : ℝ} (ha : 0 < a) {w G T : �
     _ ≤ (K + 3)^4 * (T + 1)^16 + (4 * (K + 1) + 2) * (T + 1)^16 := Nat.add_le_add hA4 hB
     _ = ((K + 3)^4 + 4 * (K + 1) + 2) * (T + 1)^16 := by ring
 
-/-- **Theorem 8.1 of the companion paper.** For a family of block-mixture instances whose number
-of blocks, total length and verifier size are polynomially bounded, the matrices
-`S x y = Σ_j wgt x j · ham(u_xj, v_j(y))/d_j - ρ` have a scalar reduction to constant-gap
-unweighted quadratic costs with polynomial additive overhead (`Compiles S false true`). -/
-theorem block_mixtures {β ρ : ℝ} (hρ : 0 < ρ) (hρβ : ρ < β) (hβ1 : β ≤ 1)
+/-- Theorem 8.1 under the additional hypothesis `β ≤ 1`. -/
+theorem block_mixtures_le {β ρ : ℝ} (hρ : 0 < ρ) (hρβ : ρ < β) (hβ1 : β ≤ 1)
     (F : ℕ → Instance β ρ) (B₀ : Polynomial ℕ)
     (hsize : ∀ n, (F n).J + (∑ j, (F n).m j) + (F n).w + (F n).G ≤ B₀.eval n) :
     LPPCP.Frontier.Compiles (X := fun n => (F n).X) (Y := fun n => (F n).Y)
@@ -391,6 +388,51 @@ theorem block_mixtures {β ρ : ℝ} (hρ : 0 < ρ) (hρβ : ρ < β) (hβ1 : β
   rw [hev]
   exact block_mixture (F n).m (F n).d (F n).hd (F n).hdm (F n).hJ (F n).C (F n).u (F n).v
     (F n).hv (F n).wgt (F n).hw (F n).hw1 hρ hρβ hβ1 (F n).promise hb
+
+/-- The clipped mixture is at most one. -/
+lemma clipped_le_one {β ρ : ℝ} (I : Instance β ρ) (x : I.X) (z : Cube (∑ j, I.m j)) :
+    ∑ j, I.wgt x j * min (dist (blk I.m (I.u x) j) (blk I.m z j) / I.d j) 1 ≤ 1 := by
+  calc ∑ j, I.wgt x j * min (dist (blk I.m (I.u x) j) (blk I.m z j) / I.d j) 1
+      ≤ ∑ j, I.wgt x j := sum_le_sum fun j _ =>
+        mul_le_of_le_one_right (I.hw x j) (min_le_right _ _)
+    _ = 1 := I.hw1 x
+
+/-- An instance with a weaker promise. -/
+def Instance.weaken {β ρ : ℝ} (I : Instance β ρ) {β' ρ' : ℝ}
+    (h : ∀ x z pf, I.C.reject z pf = false →
+      β' ≤ ∑ j, I.wgt x j * min (dist (blk I.m (I.u x) j) (blk I.m z j) / I.d j) 1) :
+    Instance β' ρ' :=
+  { I with promise := h }
+
+/-- **Theorem 8.1 of the companion paper.** For a family of block-mixture instances whose number
+of blocks, total length and verifier size are polynomially bounded, the matrices
+`S x y = Σ_j wgt x j · ham(u_xj, v_j(y))/d_j - ρ` have a scalar reduction to constant-gap
+unweighted quadratic costs with polynomial additive overhead (`Compiles S false true`). -/
+theorem block_mixtures {β ρ : ℝ} (hρ : 0 < ρ) (hρβ : ρ < β)
+    (F : ℕ → Instance β ρ) (B₀ : Polynomial ℕ)
+    (hsize : ∀ n, (F n).J + (∑ j, (F n).m j) + (F n).w + (F n).G ≤ B₀.eval n) :
+    LPPCP.Frontier.Compiles (X := fun n => (F n).X) (Y := fun n => (F n).Y)
+      (fun n => (F n).S) false true := by
+  by_cases hρ1 : ρ < 1
+  · -- the promise with `min β 1`
+    let F' : ℕ → Instance (min β 1) ρ := fun n =>
+      (F n).weaken (fun x z pf hz => (min_le_left _ _).trans ((F n).promise x z pf hz))
+    exact block_mixtures_le hρ (lt_min hρβ hρ1) (min_le_right _ _) F' B₀ hsize
+  · -- no rows at all: the promise exceeds the clipped mixture, which is at most one
+    have hX (n : ℕ) : IsEmpty (F n).X := by
+      refine ⟨fun x => ?_⟩
+      obtain ⟨y⟩ := (F n).ne
+      obtain ⟨pf, hpf⟩ := (F n).hv y
+      have h1 := (F n).promise x _ pf hpf
+      have h2 := clipped_le_one (F n) x ((F n).v y)
+      linarith
+    let F' : ℕ → Instance 1 (1/2) := fun n =>
+      (F n).weaken (fun x _ _ _ => isEmptyElim (α := (F n).X) x)
+    have hS : (fun n => (F n).S) = (fun n => (F' n).S) := by
+      funext n x
+      exact isEmptyElim (α := (F n).X) x
+    rw [hS]
+    exact block_mixtures_le (by norm_num) (by norm_num) le_rfl F' B₀ hsize
 
 end Paper.Mixtures
 

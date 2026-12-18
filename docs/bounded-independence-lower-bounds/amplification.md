@@ -243,7 +243,7 @@ write $a_{xj}(z)=\operatorname{ham}(u_{xj},z_j)/d_j$. Suppose that on every $z\i
 $$
 \sum_jw_{xj}\min\{a_{xj}(z),1\}\ge\beta>\rho>0
 $$
-for fixed constants $\beta\le1$ and $\rho$. Then $S_{xy}=\sum_jw_{xj}a_{xj}(v(y))-\rho$ has a scalar
+for fixed constants $\beta$ and $\rho$. Then $S_{xy}=\sum_jw_{xj}a_{xj}(v(y))-\rho$ has a scalar
 reduction to constant-gap unweighted quadratic costs with polynomial additive overhead.
 ```
 
