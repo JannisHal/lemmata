@@ -131,8 +131,10 @@ check cannot by itself turn $o(m)$ violations into a constant ratio; the proof o
 changes the scale of the violations before the cities are paid for. The simulation itself is
 linear (Lemma 9.2): a fixed list of $Q$ ternary predicates becomes $(1,2)$-metrics on
 $Q\le N\le BQ$ cities and common tours whose cost is $N$ plus the number of failed predicates.
-The direct analysis of selected tours, without amplification, reaches the factor $1.0088$
-([](#thm-bounded-independence-lower-bounds-tsp)).
+This result is weaker than the direct analysis of selected tours, without amplification, which
+reaches the factor $1.0088$ with size $\exp(\Omega(N))$
+([](#thm-bounded-independence-lower-bounds-tsp)); it is included as a nice application of gap
+amplification.
 
 ```{prf:theorem} Further applications
 :label: thm-bounded-independence-lower-bounds-targets
@@ -148,6 +150,7 @@ smaller factors down to one, where $0<u<v<1$ are the constants of the amplifier:
 | Max-3-SAT with $8Q$ clauses; binary-weight Max-3-SAT on a fixed list | $(8-u)/(8-v)$ |
 ```
 
-The direct reductions of the [applications](applications.md) give stronger bounds for these
-problems; the point here is the amplifier, which applies to every target that can simulate local
-equations exactly.
+These bounds are weaker than those of the direct reductions in the [applications](applications.md),
+since gap amplification weakens the size lower bounds. They are cleaner, however: they follow
+directly from gap amplification, as an alternative approach, for every target that can simulate
+local equations exactly.

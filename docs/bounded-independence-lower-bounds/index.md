@@ -11,7 +11,8 @@ This entry presents the results of two papers by Nico Pelleriti and Sebastian Po
 bounded independence* [@pelleriti2026exponential], and its companion *Formulation-preserving
 PCPs and lower bounds for approximate linear programs* [@pelleriti2026formulation]. The entry
 states the results and explains the ideas behind them. The proofs are in the Lean formalization
-and, in prose, in the papers. The numbers in parentheses refer to the papers.
+and, in prose, in the papers. The numbers in parentheses refer to the papers. Both papers are
+being submitted to arXiv; their arXiv identifiers will be added here once they are available.
 :::
 
 How large must a single linear or semidefinite program be if it is to approximate **every**
@@ -38,12 +39,11 @@ local information.
 
 | Result | What it says | Paper |
 |---|---|---|
-| [Factorization theorem](#thm-bounded-independence-lower-bounds-factorization) | A formulation of size $q$ bounds the nonnegative rank, and in the semidefinite case the positive semidefinite rank, of every submatrix of its slack matrix by $q+1$ [@braun2019affine]. | Thm 2.4 |
-| [Rank lower bound](#thm-bounded-independence-lower-bounds) | If the row strings and the column strings are $2d$-wise uniform and every column is a polynomial of degree at most $d$ whose noisy value at the column's own string is at most $-\delta$, then $\delta e^{c_1 d(1-\rho)^{3/2}}\le c_2\min\{\operatorname{rank}_+M,(\operatorname{rank}_{\rm psd}M)^2\}$. | Main Thm 1, Thm 3.1 |
-| [Approximation theorem](#thm-bounded-independence-lower-bounds-approximation) | After noise, a positive semidefinite matrix-valued function on the cube is close to a positive semidefinite polynomial of degree $d$, with error exponentially small in $d$. | Thm 3.4 |
-| [Shifted Hamming matrices](#cor-bounded-independence-lower-bounds-hamming) | $\operatorname{ham}(u_x,v_y)/m-\eta$ has both ranks $\exp(\Omega(d\eta^{3/2}))$ for $2d$-wise uniform strings. | Cor 3.6 |
+| [Rank lower bound](#thm-bounded-independence-lower-bounds) | The core of the technique. If the row strings and the column strings are $2d$-wise uniform and every column is a polynomial of degree at most $d$ whose noisy value at the column's own string is at most $-\delta$, then both ranks are exponential: $\delta e^{c_1 d(1-\rho)^{3/2}}\le c_2\min\{\operatorname{rank}_+M,(\operatorname{rank}_{\rm psd}M)^2\}$. | Main Thm 1, Thm 3.1 |
+| [Approximation theorem](#thm-bounded-independence-lower-bounds-approximation) | The key that makes the rank lower bound work. After noise, a positive semidefinite matrix-valued function on the cube is close to a positive semidefinite polynomial of degree $d$, with error exponentially small in $d$. Applied to the factors of a small factorization, it shows that they cannot make the separating matrix very negative. | Thm 3.4 |
+| [Shifted Hamming matrices](#cor-bounded-independence-lower-bounds-hamming) | One of the first outcomes of the technique: $\operatorname{ham}(u_x,v_y)/m-\eta$ has both ranks $\exp(\Omega(d\eta^{3/2}))$ for $2d$-wise uniform strings. | Cor 3.6 |
 | [Selected solutions](#thm-bounded-independence-lower-bounds-selected) | It suffices that the slack of one selected solution per column string is a sum of $k$-juntas; all other solutions are unrestricted. | Thm 4.2 |
-| [Products of cones](#cor-bounded-independence-lower-bounds-blocks) | Block-diagonal semidefinite formulations with blocks of orders $r_i$ obey the bound with $1+\sum_i r_i^2$; second-order cone formulations with $1+q+4D$. | Cor 4.4 |
+| [Products of cones](#cor-bounded-independence-lower-bounds-blocks) | As a corollary, the bounds also hold for formulations over products of cones: block-diagonal semidefinite formulations with blocks of orders $r_i$ obey them with $1+\sum_i r_i^2$ in place of the size, and second-order cone formulations with $1+q+4D$. | Cor 4.4 |
 
 ### Sources of bounded independence and the base instance
 
@@ -83,8 +83,8 @@ instances [@gupta2026approximating].
 | [Exact pullback](#lem-bounded-independence-lower-bounds-pullback) | A slack identity with a nonnegative remainder of rank $r$ turns a formulation of the target into one of the source with $r$ more inequalities. | Lemma 3.1 |
 | [Gap amplification](#thm-bounded-independence-lower-bounds-amplification) | A shrinking gap $\delta$ to a common language becomes a constant gap on unweighted equations, with an exact slack identity and a polynomial remainder. | Thm 4.1 |
 | [Shrinking gaps](#cor-bounded-independence-lower-bounds-shrinking) | Fixed hosts of unweighted quadratic checks with a constant gap need size $\exp(m^{\Omega(1)})$. | Cor 5.2 |
-| [Metric TSP via amplification](#thm-bounded-independence-lower-bounds-amplified-tsp) | A constant factor $\alpha_0>1$ needs size $\exp(N^{\Omega(1)})$. | Thm 9.1 |
-| [Further targets](#thm-bounded-independence-lower-bounds-targets) | Independent set, clique, vertex cover, set cover, hitting set and Max-3-SAT at constant factors. | Thm 10.1 |
+| [Metric TSP via amplification](#thm-bounded-independence-lower-bounds-amplified-tsp) | A constant factor $\alpha_0>1$ needs size $\exp(N^{\Omega(1)})$. This is weaker than the [direct result](#thm-bounded-independence-lower-bounds-tsp), factor $1.0088$ with size $\exp(\Omega(N))$, but it is a nice application of gap amplification. | Thm 9.1 |
+| [Further targets](#thm-bounded-independence-lower-bounds-targets) | Independent set, clique, vertex cover, set cover, hitting set and Max-3-SAT at constant factors. These bounds are weaker than the direct ones, since gap amplification weakens the size lower bounds, but they are cleaner: they follow directly from gap amplification, as an alternative approach. | Thm 10.1 |
 | [Characterization](#thm-bounded-independence-lower-bounds-characterization) | Exactly the matrices with an affine feature representation admit a strong local gap reduction. | Thm 6.2 |
 
 ## Key ideas
