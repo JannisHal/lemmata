@@ -20,7 +20,7 @@ private lemma Shield.symm (h : Shield G A B T) : Shield G B A T := by
   intro t ht r hr v hv u hu tv ru vu
   exact (h r hr t ht u hu v hv ru tv vu.symm).symm
 
-private lemma near_path (free : Free G) (p : Scene G w U q W a)
+private lemma near_path (five : No5 G) (seven : No7 G) (p : Scene G w U q W a)
     (good : Robust G w U (q^5*W)) :
     ∃ A ⊆ U, ∃ B ⊆ U, ∃ T ⊆ U, q^5*W ≤ mass w A ∧ q^5*W ≤ mass w B ∧
       W - 60*a ≤ mass w T ∧ Disjoint A T ∧ Disjoint B T ∧ Shield G A B T := by
@@ -53,13 +53,13 @@ private lemma near_path (free : Free G) (p : Scene G w U q W a)
   obtain ⟨xv,yv,zv⟩ := avoid v hv
   have ne : r ≠ t := fun he => other tx (he ▸ xr.symm)
   have rt : Gᶜ.Adj r t := (G.compl_adj _ _).mpr ⟨ne,fun e =>
-    free.five r x y z t xr.symm xy yz zt e.symm ry xz ty.symm rz.symm tx⟩
+    five r x y z t xr.symm xy yz zt e.symm ry xz ty.symm rz.symm tx⟩
   by_contra! h
   have rv : Gᶜ.Adj r v := (G.compl_adj _ _).mpr
     ⟨fun e => disjoint_left.mp da hr (e.symm ▸ hv),h.1⟩
   have tu : Gᶜ.Adj t u := (G.compl_adj _ _).mpr
     ⟨fun e => disjoint_left.mp db ht (e.symm ▸ hu),h.2⟩
-  exact free.seven u r x y z t v ru.symm xr.symm xy yz zt tv uv.symm
+  exact seven u r x y z t v ru.symm xr.symm xy yz zt tv uv.symm
     xu'.symm ry xz ty.symm zv tu rv.symm yu'.symm rz tx.symm yv zu' rt.symm xv.symm
 
 /-- A small shadow on one side bounds every degree from the opposite side
@@ -71,7 +71,7 @@ private lemma guard (p : Scene G w U q W a) (au : A ⊆ U) (bu : B ⊆ U)
   have enough : 20*a ≤ mass w (shadow G T A) := by
     linarith only [p.hit au tu da am,tm,p.big,p.pa]
   obtain ⟨P,pa,pl,ph⟩ := shadow_trim p.nn (by linarith [p.pa]) enough
-    (d:=10*a) (fun r hr => (p.nn.dmono G tu r).trans (p.sp r (au hr)))
+    (d:=10*a) (fun r hr => (p.nn.dmono G tu r).trans ((p.sp r (au hr)).trans (by linarith [p.pa])))
   let J := shadow G T P
   have jt : J ⊆ T := shadow_sub ..
   refine ⟨J,by dsimp [J]; linarith,?_⟩
@@ -82,7 +82,7 @@ private lemma guard (p : Scene G w U q W a) (au : A ⊆ U) (bu : B ⊆ U)
   have rt : R ⊆ T \ J := nbr_sub ..
   have ru : R ⊆ U := (rt.trans sdiff_subset).trans tu
   have lm : a ≤ mass w L := by
-    have lim : mass w (nbr G T t) ≤ 10*a := (p.nn.dmono G tu t).trans (p.sp t (bu ht))
+    have lim : mass w (nbr G T t) ≤ 10*a := (p.nn.dmono G tu t).trans ((p.sp t (bu ht)).trans (by linarith [p.pa]))
     dsimp only [L,J]
     linarith only [p.nn.diff (shadow G T P) (nbr G T t),lim,pl,p.pa]
   have anti : Anti G L R := by
@@ -151,9 +151,9 @@ private lemma edge_bound (nn : NN w) (zt : Z ⊆ T) (sh : Shield G A B T)
   simp only [mul_add,sum_add_distrib,flow] at bound
   exact bound.trans (add_le_add (link_bound nn ca la) (link_bound nn cb lb))
 
-theorem robust_spot (free : Free G) (p : Scene G w U q W a)
+theorem robust_spot_of_cycles (five : No5 G) (seven : No7 G) (p : Scene G w U q W a)
     (good : Robust G w U (q^5*W)) : Spot G w U a (5*q*W) := by
-  obtain ⟨A,au,B,bu,T,tu,am,bm,tm,da,db,sh⟩ := near_path free p good
+  obtain ⟨A,au,B,bu,T,tu,am,bm,tm,da,db,sh⟩ := near_path five seven p good
   obtain ⟨J,jm,lb⟩ := guard p au bu tu am tm da sh
   obtain ⟨K,km,la⟩ := guard p bu au tu bm tm db sh.symm
   let V := T \ (J ∪ K)
@@ -204,5 +204,9 @@ theorem robust_spot (free : Free G) (p : Scene G w U q W a)
     obtain ⟨uz,ud⟩ := mem_sdiff.mp hu
     exact (p.nn.dmono G sdiff_subset u).trans
       (le_of_not_gt fun ht => ud (mem_filter.mpr ⟨uz,ht⟩))
+
+theorem robust_spot (free : Free G) (p : Scene G w U q W a)
+    (good : Robust G w U (q^5*W)) : Spot G w U a (5*q*W) :=
+  robust_spot_of_cycles free.five free.seven p good
 
 end Lemmata.PerfectComm.Weighted

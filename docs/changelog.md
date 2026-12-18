@@ -10,6 +10,14 @@ entry shows its own last change and links to the exact commit.
 
 Newest first. Add an item in the same pull request as the change it describes.
 
+## 2026-12-18
+
+- [Nearly logarithmic communication for clique versus stable set](clique-stable-set/index.md)
+  adds the $n^{13}$ separator theorem for perfect graphs and the strict
+  $9/(8n^{12})$ mass bound. It also gives the explicit $2^{18}LJ^2$ communication
+  bound and the construction times for exact extended formulations. Here $L$ is
+  the binary length of $n$ and $J$ that of $L$.
+
 ## 2026-12-14
 
 - Lean now proves the [first harmonic estimate](grothendieck-lower-bounds/dyadic-rotations.md#lem-grothendieck-lower-bounds-dyadic-first-moment)

@@ -8,24 +8,28 @@ contributors:
   - {name: Nico Pelleriti, orcid: 0009-0000-5193-184X}
   - {name: Sebastian Pokutta, orcid: 0000-0001-7365-3000}
 note: >-
-  Formalizes the main results of the accompanying manuscript by Nico Pelleriti and Sebastian
-  Pokutta, which will be submitted to arXiv shortly, and the prediction protocol of their
-  companion manuscript; the arXiv identifier will be added here once it is available.
+  Formalizes the main results of the accompanying manuscript by Nico Pelleriti and
+  Sebastian Pokutta, which will be submitted to arXiv shortly. Its arXiv identifier
+  will be added here once it is available.
 abstract: >-
-  On an $n$-vertex perfect graph, Alice holds a clique and Bob a stable set. They can decide
-  disjointness deterministically with $O(\log n\,(\log\log n)^2)$ bits. They keep two short
-  public lists of sparse sets. When combining two calls, they count how often each vertex
-  occurs and request half as many occurrences, each worth twice as much. This gives an exact
-  linear extended formulation of the stable-set polytope with $n^{O((\log\log n)^2)}$
-  inequalities. Whether polynomial size always suffices remains open. A separate protocol
-  gives $O_H(\log^2 n/\log\log n)$ bits for graphs omitting any fixed induced graph $H$.
+  On perfect graphs with $n\ge 2$ vertices, deterministic communication for clique
+  versus stable set takes $O(\log n\,(\log\log n)^2)$ bits.
+  A family of at most $n^{13}$ (graph) cuts separates all disjoint pairs, giving
+  certificates of length $O(\log n)$. The stable-set polytope admits an exact linear extended
+  formulation with $n^{O((\log\log n)^2)}$ inequalities. We give a deterministic
+  algorithm with the same asymptotic time bound. On graphs omitting a fixed induced graph $H$,
+  a separate protocol uses $O_H(\log^2 n/\log\log n)$ bits.
 ai_use: >-
   Generative AI was used extensively under the authors' direction. AI agents developed the
   protocol, proof and Lean formalization, building on an earlier protocol and formalization
   by OpenAI Codex. An additional OpenAI assistant contributed a path count and a simplification
   of the high-degree bound, reviewed the proofs, adapted them to the archive's definitions of
   extension complexity and the stable-set polytope, and prepared the exposition, figures and
-  interactive example. The authors take responsibility for the content.
+  interactive example. OpenAI Codex also extended the formalization to the numbered
+  statements, explicit constants and construction times, and revised the exposition to
+  follow the manuscript. AI assistants developed the separator proof, its Lean
+  formalization and the example on allocating slack among successful cuts.
+  The authors take responsibility for the content.
 acknowledgements: >-
   This research was conducted in the context of the Agentic AI in Mathematics (EF-LiOpt-3) project
   at the Berlin Mathematics Research Center MATH$^+$ (EXC-2046/2, project ID 390685689), funded by
@@ -37,46 +41,62 @@ exports:
     kind: definition
     page: index.md
     label: def-clique-stable-set-perfect
-  - name: Lemmata.PerfectComm.nearly_logarithmic
+  - name: Lemmata.PerfectComm.Paper.main_bound
     kind: theorem
     page: index.md
-    label: thm-clique-stable-set-near
+    label: thm-clique-stable-set-numerical
+  - name: Lemmata.PerfectComm.Separator.polynomial_separator
+    kind: theorem
+    page: index.md
+    label: thm-clique-stable-set-separator
+  - name: Lemmata.PerfectComm.Weighted.Sparse
+    kind: definition
+    page: index.md
+    label: def-clique-stable-set-sparse
+  - name: Lemmata.PerfectComm.Paper.Stage
+    kind: definition
+    page: index.md
+    label: def-clique-stable-set-stage
+  - name: Lemmata.PerfectComm.Paper.finish
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-finish
+  - name: Lemmata.PerfectComm.Paper.high
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-high
+  - name: Lemmata.PerfectComm.Paper.Cut.turing_cut
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-cut
+  - name: Lemmata.PerfectComm.Paper.Base.base
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-initial
   - name: Lemmata.PerfectComm.Multi.demand
     kind: definition
     page: index.md
     label: def-clique-stable-set-demand
-  - name: Lemmata.PerfectComm.Weighted.weighted_alternative
+  - name: Lemmata.PerfectComm.Paper.requests
     kind: theorem
     page: index.md
-    label: lem-clique-stable-set-alternative
+    label: lem-clique-stable-set-requests
+  - name: Lemmata.PerfectComm.Paper.Merge.merge
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-reserve-merge
   - name: Lemmata.PerfectComm.Multi.increase
     kind: theorem
     page: index.md
     label: lem-clique-stable-set-merge
-  - name: Lemmata.PerfectComm.Weighted.communication_bound
+  - name: Lemmata.PerfectComm.Paper.Sample.multicoloring
     kind: theorem
     page: index.md
-    label: thm-clique-stable-set-cycles
-  - name: Lemmata.PerfectComm.bits
-    kind: definition
-    page: index.md
-    label: def-clique-stable-set-budget
-  - name: Lemmata.PerfectComm.induced_five_cycle_free
+    label: lem-clique-stable-set-multicolor
+  - name: Lemmata.PerfectComm.Paper.level
     kind: theorem
     page: index.md
-    label: thm-clique-stable-set-pentagon
-  - name: Lemmata.PerfectComm.perfect_communication
-    kind: theorem
-    page: index.md
-    label: cor-clique-stable-set-perfect
-  - name: Lemmata.PerfectComm.General.forbidden_communication
-    kind: theorem
-    page: index.md
-    label: thm-clique-stable-set-forbidden
-  - name: Lemmata.PerfectComm.General.universal_of_hard
-    kind: theorem
-    page: index.md
-    label: cor-clique-stable-set-universal
+    label: lem-clique-stable-set-level
   - name: Lemmata.PerfectComm.mem_stab_of_cliques
     kind: theorem
     page: index.md
@@ -85,6 +105,162 @@ exports:
     kind: theorem
     page: index.md
     label: thm-clique-stable-set-projection
+  - name: Lemmata.PerfectComm.nearly_logarithmic
+    kind: theorem
+    page: index.md
+    label: thm-clique-stable-set-near
+  - name: Lemmata.PerfectComm.Paper.expected_time
+    kind: theorem
+    page: index.md
+    label: thm-clique-stable-set-expectation
+  - name: Lemmata.PerfectComm.Paper.Leaf.sampled
+    kind: theorem
+    page: index.md
+    label: prop-clique-stable-set-marked
+  - name: Lemmata.PerfectComm.Paper.Sample.exact_lp
+    kind: theorem
+    page: index.md
+    label: prop-clique-stable-set-sampled-system
+  - name: Lemmata.PerfectComm.Paper.Sample.Rejection.exact_draw
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-fair-bits
+  - name: Lemmata.PerfectComm.Paper.Sample.expected_trials
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-retries
+  - name: Lemmata.PerfectComm.Paper.deterministic_time
+    kind: theorem
+    page: index.md
+    label: thm-clique-stable-set-deterministic
+  - name: Lemmata.PerfectComm.StabGen.numerical_bounds
+    kind: theorem
+    page: index.md
+    label: thm-clique-stable-set-direct
+  - name: Lemmata.PerfectComm.Separator.perfect_mass
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-mass
+  - name: Lemmata.PerfectComm.Separator.Clean.test
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-clean
+  - name: Lemmata.PerfectComm.Separator.early_tests
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-early
+  - name: Lemmata.PerfectComm.Separator.Survey.compare
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-comparison
+  - name: Lemmata.PerfectComm.Separator.Survey.noChain
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-no-chain
+  - name: Lemmata.PerfectComm.Separator.Fits.berge
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-berge
+  - name: Lemmata.PerfectComm.Separator.extension_principle
+    kind: theorem
+    page: index.md
+    label: prop-clique-stable-set-extension
+  - name: Lemmata.PerfectComm.Separator.OddHoleFree.parity
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-laminar
+  - name: Lemmata.PerfectComm.Separator.Fast.parity_sharp
+    kind: theorem
+    page: index.md
+    label: cor-clique-stable-set-witnesses
+  - name: Lemmata.PerfectComm.Separator.Fast.winner
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-probes
+  - name: Lemmata.PerfectComm.Separator.Fast.late_size
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-late-size
+  - name: Lemmata.PerfectComm.Separator.Survey.private_vertex
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-private
+  - name: Lemmata.PerfectComm.Separator.Survey.private_bound
+    kind: theorem
+    page: index.md
+    label: cor-clique-stable-set-survivors
+  - name: Lemmata.PerfectComm.Paper.triangle
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-triangle
+  - name: Lemmata.PerfectComm.Paper.three
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-three
+  - name: Lemmata.PerfectComm.Paper.polynomial
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-polynomial
+  - name: Lemmata.PerfectComm.Paper.paths
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-paths
+  - name: Lemmata.PerfectComm.Paper.sparse
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-thin
+  - name: Lemmata.PerfectComm.Weighted.weighted_alternative
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-alternative
+  - name: Lemmata.PerfectComm.Paper.Old.weighted
+    kind: theorem
+    page: index.md
+    label: cor-clique-stable-set-separated
+  - name: Lemmata.PerfectComm.Paper.Old.oldbase
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-old-base
+  - name: Lemmata.PerfectComm.Weighted.communication_bound
+    kind: theorem
+    page: index.md
+    label: thm-clique-stable-set-cycles
+  - name: Lemmata.PerfectComm.Paper.forbidden_any
+    kind: theorem
+    page: index.md
+    label: thm-clique-stable-set-any-order
+  - name: Lemmata.PerfectComm.Paper.prediction_labels
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-labels
+  - name: Lemmata.PerfectComm.Paper.prediction_count
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-prediction-count
+  - name: Lemmata.PerfectComm.Paper.prediction_sequence
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-prediction-sequence
+  - name: Lemmata.PerfectComm.bits
+    kind: definition
+    page: index.md
+    label: def-clique-stable-set-budget
+  - name: Lemmata.PerfectComm.induced_five_cycle_free
+    kind: theorem
+    page: index.md
+    label: thm-clique-stable-set-pentagon
+  - name: Lemmata.PerfectComm.General.forbidden_communication
+    kind: theorem
+    page: index.md
+    label: thm-clique-stable-set-forbidden
+  - name: Lemmata.PerfectComm.General.universal_of_hard
+    kind: theorem
+    page: index.md
+    label: cor-clique-stable-set-universal
+  - name: Lemmata.PerfectComm.perfect_communication
+    kind: theorem
+    page: index.md
+    label: cor-clique-stable-set-perfect
   - name: Lemmata.PerfectComm.perfect_xc_bound
     kind: theorem
     page: index.md
@@ -93,3 +269,19 @@ exports:
     kind: theorem
     page: index.md
     label: cor-clique-stable-set-saving
+  - name: Lemmata.PerfectComm.Paper.anchors
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-anchors
+  - name: Lemmata.PerfectComm.Paper.Det.detmerge
+    kind: theorem
+    page: index.md
+    label: lem-clique-stable-set-anchor-merge
+  - name: Lemmata.PerfectComm.StabGen.Time.public_choices
+    kind: theorem
+    page: index.md
+    label: prop-clique-stable-set-public-choices
+  - name: Lemmata.PerfectComm.Separator.perfect_separator
+    kind: theorem
+    page: index.md
+    label: thm-clique-stable-set-bundled

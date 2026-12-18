@@ -27,24 +27,24 @@ private lemma Apart.sub (h : Apart G w X Y d) (nn : NN w) (ax : A ⊆ X) (by' : 
 
 private lemma three (p : Scene G w U q W a) (few : ¬Robust G w U (q^5*W)) :
     ∃ A ⊆ U, ∃ B ⊆ U, ∃ C ⊆ U,
-      20*a ≤ mass w A ∧ 20*a ≤ mass w B ∧ 20*a ≤ mass w C ∧
+      16*a ≤ mass w A ∧ 16*a ≤ mass w B ∧ 16*a ≤ mass w C ∧
       Apart G w A B (q*W) ∧ Apart G w A C (q*W) ∧ Apart G w B C (q*W) := by
   have pw := p.pw
   have big := p.big
   obtain ⟨A,au,D,du,dis,am,dm,ad,da⟩ := path_cut p.nn (V:=U) le_rfl p.pw p.pq
-    p.tiny p.size.le (b:=W/10) (by linarith) (by linarith [p.size])
+    p.tiny p.size.le (b:=W/8) (by linarith) (by linarith [p.size])
     (fun x hx => (p.atom x hx).trans (by linarith))
     (p.sp.sub p.nn le_rfl (by linarith)) few
   have h : Apart G w A D (q*W) := ⟨dis,ad,da⟩
   obtain ⟨B,bd,C,cd,bc,bm,cm,bl,cl⟩ := path_cut p.nn du p.pw p.pq p.tiny
-    ((p.nn.mono du).trans p.size.le) (b:=W/200) (by linarith) (by linarith)
+    ((p.nn.mono du).trans p.size.le) (b:=W/128) (by linarith) (by linarith)
     (fun x hx => (p.atom x (du hx)).trans (by linarith))
     (p.sp.sub p.nn du (by linarith)) few
   exact ⟨A,au,B,bd.trans du,C,cd.trans du,by linarith,by linarith,by linarith,
     h.sub p.nn le_rfl bd,h.sub p.nn le_rfl cd,⟨bc,bl,cl⟩⟩
 
 private lemma rich (p : Scene G w U q W a) (no : ¬ Spot G w U a (5*q*W))
-    (au : A ⊆ U) (am : 20*a ≤ mass w A) :
+    (au : A ⊆ U) (am : 16*a ≤ mass w A) :
     ∃ X ⊆ A, 10*a ≤ mass w X ∧ ∀ x ∈ X, 5*q*W ≤ deg G w A x := by
   let D := A.filter (fun x => deg G w A x < 5*q*W)
   have da : D ⊆ A := filter_subset ..

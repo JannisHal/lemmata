@@ -16,7 +16,7 @@ def Hub (G : SimpleGraph α) (D : Finset α) :=
 
 /-- An edge and an open two-edge path have the same prescribed endpoints
 on the boundary and miss the core. -/
-private structure Fork (G : SimpleGraph α) (D : Finset α) (a b : α) : Prop where
+structure Fork (G : SimpleGraph α) (D : Finset α) (a b : α) : Prop where
   ne : a ≠ b
   short : ∃ x y, G.Adj a x ∧ G.Adj x y ∧ G.Adj y b ∧ Gᶜ.Adj a y ∧ Gᶜ.Adj x b ∧
     (∀ d ∈ D, Gᶜ.Adj d x) ∧ (∀ d ∈ D, Gᶜ.Adj d y)
@@ -172,9 +172,16 @@ private lemma no_fork (h : Short G) (hub : Hub G D) (f : Fork G D a b)
     · exact no_link5 h f hs hl hr ht pa ls.symm rl.symm rt pb.symm
     · exact no_link6 h f hs hl hr hm ht pa ls.symm rl.symm rm mt pb.symm
 
+/-- The only property of the core used to group common neighborhoods. -/
+def ExcludesFork (G : SimpleGraph α) (D : Finset α) :=
+  ∀ {a b}, Fork G D a b → (∃ s ∈ D, G.Adj a s) → (∃ t ∈ D, G.Adj b t) → False
+
+lemma excludes_of_hub (h : Short G) (hub : Hub G D) : ExcludesFork G D :=
+  fun f left right => no_fork h hub f left right
+
 /-- One witnessed edge between two exclusive neighborhoods forces
 transversal two-edge paths between them to close. -/
-theorem boundary_triangle (h : Short G) (hub : Hub G D)
+theorem boundary_triangle_of_exclusion (excluded : ExcludesFork G D)
     (left : ∃ s ∈ D, G.Adj a s) (right : ∃ t ∈ D, G.Adj b t)
     {U : Finset α} (anti : Anti G D U)
     {x y u w v : α} (hx : x ∈ U) (hy : y ∈ U) (hu : u ∈ U) (hw : w ∈ U) (hv : v ∈ U)
@@ -185,12 +192,26 @@ theorem boundary_triangle (h : Short G) (hub : Hub G D)
     G.Adj u v := by
   by_contra no
   have uv : Gᶜ.Adj u v := (G.compl_adj u v).mpr ⟨fun e => other av (e ▸ au),no⟩
-  refine no_fork h hub ⟨?_,?_,?_⟩ left right
+  refine excluded ⟨?_,?_,?_⟩ left right
   · intro e
     exact other bx (e ▸ ax)
   · exact ⟨x,y,ax,xy,by'.symm,ay,bx.symm,
       fun d hd => anti d hd x hx,fun d hd => anti d hd y hy⟩
   · exact ⟨u,w,v,au,uw,wv,bv.symm,aw,av,uv,bu.symm,bw.symm,
       fun d hd => anti d hd u hu,fun d hd => anti d hd w hw,fun d hd => anti d hd v hv⟩
+
+/-- One witnessed edge between two exclusive neighborhoods forces
+transversal two-edge paths between them to close. -/
+theorem boundary_triangle (h : Short G) (hub : Hub G D)
+    (left : ∃ s ∈ D, G.Adj a s) (right : ∃ t ∈ D, G.Adj b t)
+    {U : Finset α} (anti : Anti G D U)
+    {x y u w v : α} (hx : x ∈ U) (hy : y ∈ U) (hu : u ∈ U) (hw : w ∈ U) (hv : v ∈ U)
+    (ax : G.Adj a x) (xy : G.Adj x y) (by' : G.Adj b y)
+    (ay : Gᶜ.Adj a y) (bx : Gᶜ.Adj b x)
+    (au : G.Adj a u) (uw : G.Adj u w) (wv : G.Adj w v) (bv : G.Adj b v)
+    (aw : Gᶜ.Adj a w) (av : Gᶜ.Adj a v) (bu : Gᶜ.Adj b u) (bw : Gᶜ.Adj b w) :
+    G.Adj u v :=
+  boundary_triangle_of_exclusion (excludes_of_hub h hub) left right anti hx hy hu hw hv
+    ax xy by' ay bx au uw wv bv aw av bu bw
 
 end Lemmata.PerfectComm.Iterated

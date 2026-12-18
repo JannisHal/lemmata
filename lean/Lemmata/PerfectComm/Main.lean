@@ -4,20 +4,19 @@ public import Lemmata.PerfectComm.Bridge
 public import Lemmata.PerfectComm.Comparison
 public import Lemmata.PerfectComm.Multi.Bound
 public import Lemmata.PerfectComm.Weighted.Bound
+public import Lemmata.PerfectComm.Paper.CutMachine
+public import Lemmata.PerfectComm.Paper.Forbidden
+public import Lemmata.PerfectComm.Paper.Leaf.Result
+public import Lemmata.PerfectComm.Paper.Rejection
+public import Lemmata.PerfectComm.Paper.ThreeCycles
+public import Lemmata.PerfectComm.Paper.Time.Public
+public import Lemmata.PerfectComm.Paper.Time.Result
 
 /-! Deterministic clique versus stable set on perfect graphs and on graphs omitting
 an induced pattern. The two protocols share the same exact extension theorem. -/
 @[expose] public section
 namespace Lemmata.PerfectComm
 open Lemmata.XCLowerBounds
-
-/-- The nontrivial direction of the clique description, with the archive's `stabPolytope`. -/
-theorem mem_stab_of_cliques {α : Type} [Fintype α] [DecidableEq α] {G : SimpleGraph α}
-    (pg : Perfect G) {x : α → ℝ} (pos : ∀ v, 0 ≤ x v)
-    (cl : ∀ K : Finset α, G.IsClique (K : Set α) → ∑ v ∈ K, x v ≤ 1) :
-    x ∈ stabPolytope G := by
-  rw [← hull_eq_stab]
-  exact pg.from_cliques pos cl
 
 /- Absorb the extra n inequalities and the rounding of the first logarithm. -/
 private theorem size_power (A X n : ℕ) (hX : 0 < X) (hn : 2 ≤ n) :

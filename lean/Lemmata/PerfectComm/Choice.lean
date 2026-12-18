@@ -84,12 +84,16 @@ private lemma fiveMany {V : Finset α} {r : ℕ} {F : α → α → α → α �
   rw [pow_one,pow_one]
   exact hd
 
+/-- The nonempty columns of the upper triangle of the five-cycle. -/
+def pentagonColumns : List (List Bool) :=
+  [[true], [false,true], [false,false,true], [true,false,false,true]]
+
 /-- Read the four scripts as the four columns above the diagonal of the
 adjacency matrix of a five-cycle, in cyclic order. -/
-theorem choice_tree {V : Finset α} {r : ℕ} {R : Bool → RelationOn α}
+theorem column_choice {V : Finset α} {r : ℕ} {R : Bool → RelationOn α}
     (hr : 4 ≤ r) (hm : 0 < V.card)
     (hsmall : (2*r)^5 * tally V (cycles (R true) (R false)) < V.card^5) :
-    ∃ bs : List Bool, bs.length ≤ 4 ∧ Force V R r bs (fun _ => True) := by
+    ∃ bs : List Bool, bs ∈ pentagonColumns ∧ Force V R r bs (fun _ => True) := by
   by_contra! h
   have wide : V.card < r * num V (fun _ => True) := by
     simp only [num,bit,ite_true,sum_const,smul_eq_mul,mul_one]
@@ -127,5 +131,15 @@ theorem choice_tree {V : Finset α} {r : ℕ} {R : Bool → RelationOn α}
   apply num_mono
   rintro e _ ⟨ae,_,_,_,_⟩
   exact ⟨ab.2,ac.1.2,ad.1.1.2,ae.1.1.1.2,ac.2,ad.1.2,ae.1.1.2,ad.2,ae.1.2,ae.2⟩
+
+/-- Length-only interface for the communication protocol. -/
+theorem choice_tree {V : Finset α} {r : ℕ} {R : Bool → RelationOn α}
+    (hr : 4 ≤ r) (hm : 0 < V.card)
+    (hsmall : (2*r)^5 * tally V (cycles (R true) (R false)) < V.card^5) :
+    ∃ bs : List Bool, bs.length ≤ 4 ∧ Force V R r bs (fun _ => True) := by
+  obtain ⟨bs,mem,ok⟩ := column_choice hr hm hsmall
+  refine ⟨bs,?_,ok⟩
+  simp only [pentagonColumns,List.mem_cons,List.not_mem_nil,or_false] at mem
+  rcases mem with rfl | rfl | rfl | rfl <;> decide
 
 end Lemmata.PerfectComm
