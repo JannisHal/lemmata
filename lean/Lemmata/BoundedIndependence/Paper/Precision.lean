@@ -65,7 +65,7 @@ lemma smat_disjoint {C : ℕ} {x y : Fin n → Bool} (h : ∀ k, ¬(x k = true �
 /-! ### Lower bounds from the information obstruction -/
 
 /-- A nonnegative factorization with one constant positive sign is a signed experiment. -/
-lemma obstruction_plain {r : ℕ} (A B : Fin r → (Fin n → Bool) → ℝ) (hA : ∀ l x, 0 ≤ A l x)
+lemma obstruction_plain {ι : Type} [Fintype ι] (A B : ι → (Fin n → Bool) → ℝ) (hA : ∀ l x, 0 ≤ A l x)
     (hB : ∀ l y, 0 ≤ B l y) {K Δ : ℝ} (hK : 0 < K)
     (hdisj : ∀ x y, (∀ k, ¬(x k = true ∧ y k = true)) → ∑ l, A l x * B l y ≤ K)
     (hfour : ∀ (i : Fin n) (x y : Fin n → Bool), (∀ k, ¬(x k = true ∧ y k = true)) →
@@ -73,7 +73,7 @@ lemma obstruction_plain {r : ℕ} (A B : Fin r → (Fin n → Bool) → ℝ) (hA
         (∑ l, A l (Function.update x i false) * B l (Function.update y i true)) -
         (∑ l, A l (Function.update x i false) * B l (Function.update y i false)) -
         (∑ l, A l (Function.update x i true) * B l (Function.update y i true))) :
-    n * Δ / (160 * K) ≤ log (1 + 2 * r) := by
+    n * Δ / (160 * K) ≤ log (1 + 2 * Fintype.card ι) := by
   have h := Obstruction.info_obstruction (δ := Fin 1) (A := A) (B := B) (w := fun _ _ _ => 1)
     (z := fun _ _ _ => false) hA hB (fun _ _ _ => zero_le_one) (fun _ _ => by simp)
     (fun _ _ _ => by simp [LPPCP.bit]) hK hdisj (fun i x y hxy => by
@@ -83,11 +83,11 @@ lemma obstruction_plain {r : ℕ} (A B : Fin r → (Fin n → Bool) → ℝ) (hA
 
 /-- **Approximate nonnegative rank at relative error `1/(4C)`.** If `S ≤ U ≤ (1 + 1/(4C)) S`
 for a nonnegative factorization `U` with `r` terms, then `n / (1280 (C+1)) ≤ log(1 + 2r)`. -/
-theorem approx_lower {C r : ℕ} (hC : 0 < C) (A B : Fin r → (Fin n → Bool) → ℝ)
+theorem approx_lower {C : ℕ} {ι : Type} [Fintype ι] (hC : 0 < C) (A B : ι → (Fin n → Bool) → ℝ)
     (hA : ∀ l x, 0 ≤ A l x) (hB : ∀ l y, 0 ≤ B l y)
     (hlo : ∀ x y, smat n C x y ≤ ∑ l, A l x * B l y)
     (hhi : ∀ x y, ∑ l, A l x * B l y ≤ (1 + 1/(4*C)) * smat n C x y) :
-    n / (1280 * (C+1)) ≤ log (1 + 2 * r) := by
+    n / (1280 * (C+1)) ≤ log (1 + 2 * Fintype.card ι) := by
   have hC' : (1:ℝ) ≤ C := by exact_mod_cast hC
   have h := obstruction_plain (n := n) A B hA hB (K := 2*(C+1)) (Δ := 1/4) (by positivity)
     (fun x y hxy => by
@@ -119,9 +119,10 @@ theorem approx_lower {C r : ℕ} (hC : 0 < C) (A B : Fin r → (Fin n → Bool) 
 
 /-- **The exact nonnegative rank.** A nonnegative factorization of `S` with `r` terms has
 `n / (160 (C+1)) ≤ log(1 + 2r)`. -/
-theorem exact_lower {C r : ℕ} (A B : Fin r → (Fin n → Bool) → ℝ) (hA : ∀ l x, 0 ≤ A l x)
+theorem exact_lower {C : ℕ} {ι : Type} [Fintype ι] (A B : ι → (Fin n → Bool) → ℝ)
+    (hA : ∀ l x, 0 ≤ A l x)
     (hB : ∀ l y, 0 ≤ B l y) (he : ∀ x y, smat n C x y = ∑ l, A l x * B l y) :
-    n / (160 * (C+1)) ≤ log (1 + 2 * r) := by
+    n / (160 * (C+1)) ≤ log (1 + 2 * Fintype.card ι) := by
   have h := obstruction_plain (n := n) A B hA hB (K := C+1) (Δ := 1) (by positivity)
     (fun x y hxy => by rw [← he, smat_disjoint hxy])
     (fun i x y hxy => by
