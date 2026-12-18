@@ -554,10 +554,15 @@ public import Lemmata.BoundedIndependence.OAI.Computability.UniqueGames.PCP.Prep
 public import Lemmata.BoundedIndependence.OAI.Computability.UniqueGames.PCP.SourceNoiseParameterLemmas
 public import Lemmata.BoundedIndependence.OAI.Computability.UniqueGames.PCP.VertexPadding
 public import Lemmata.BoundedIndependence.OAI.Computability.UniqueGames.PCP.ZigzagGraphsLemmas
+public import Lemmata.BoundedIndependence.Paper.Affine
 public import Lemmata.BoundedIndependence.Paper.Circuit
 public import Lemmata.BoundedIndependence.Paper.Exponent
 public import Lemmata.BoundedIndependence.Paper.Image
+public import Lemmata.BoundedIndependence.Paper.Info
+public import Lemmata.BoundedIndependence.Paper.Obstruction
+public import Lemmata.BoundedIndependence.Paper.Precision
 public import Lemmata.BoundedIndependence.Paper.Pullback
+public import Lemmata.BoundedIndependence.Paper.Separations
 public import Lemmata.BoundedIndependence.Paper.Split
 public import Lemmata.BoundedIndependence.Paper.Targets
 public import Lemmata.BoundedIndependence.Paper.TargetsSDP

@@ -137,6 +137,18 @@ exports:
     kind: theorem
     page: amplification.md
     label: thm-bounded-independence-lower-bounds-characterization
+  - name: Lemmata.BoundedIndependence.Paper.Obstruction.info_obstruction
+    kind: theorem
+    page: amplification.md
+    label: lem-bounded-independence-lower-bounds-information
+  - name: Lemmata.BoundedIndependence.Paper.Separations.coarse_separation
+    kind: theorem
+    page: amplification.md
+    label: thm-bounded-independence-lower-bounds-coarse
+  - name: Lemmata.BoundedIndependence.Paper.Separations.profile_separation
+    kind: theorem
+    page: amplification.md
+    label: thm-bounded-independence-lower-bounds-profile
   - name: Lemmata.BoundedIndependence.Paper.pcp_tsp_sdp
     kind: theorem
     page: amplification.md

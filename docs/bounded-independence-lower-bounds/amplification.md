@@ -123,10 +123,62 @@ for both multiplier conventions, the following are equivalent.
 ```
 
 The positivity condition is on *all* of $W$: a truth table on the encoded columns alone does not
-ensure that an assignment outside the encoding is costly. The paper also shows that this boundary
-is genuine for the exact multiplier-and-remainder architecture: by an information obstruction,
-some hard matrices admit no such representation, even when an entire curve of entrywise
-approximations and their excesses has small nonnegative rank.
+ensure that an assignment outside the encoding is costly.
+
+## Why approximate nonnegative rank is insufficient
+
+The boundary of the characterization is genuine for the exact multiplier-and-remainder
+architecture. Constant relative accuracy can erase precisely the information used by a signed
+witness, and an information obstruction shows that some matrices admit no strong local gap
+reduction even though they are well approximated. Write $t=\langle x,y\rangle$ for rows and columns
+$x,y\in\{0,1\}^n$ and consider $S=C+(1-t)^2$ for a positive integer $C$.
+
+```{prf:lemma} Local information obstruction
+:label: lem-bounded-independence-lower-bounds-information
+
+(Lemma 7.3 of [@pelleriti2026formulation]) Suppose that on the full cube
+$$
+U(x,y)=\sum_{l=1}^r A_l(x)B_l(y)\sum_{j=1}^p w_{lj}(x)z_{lj}(y),
+$$
+where $A_l,B_l\ge0$, $w_l(x)$ is a probability vector, $z_{lj}\in\{-1,1\}$, and the inner mean is
+nonnegative for each $l,x,y$. Suppose $K>0$ and $\sum_lA_l(x)B_l(y)\le K$ for disjoint $x,y$. If at
+every position, for all disjoint inputs with bits $a,b$ inserted there, always
+$U_{10}+U_{01}-U_{00}-U_{11}\ge\Delta$, then
+$$
+\log(1+2rp)\ge n\Delta/(160K).
+$$
+```
+
+The proof runs the experiment on disjoint inputs built from uniform owner and data bits, bounds
+the information of each data bit by squared Hellinger distances through a four-point inequality,
+and sums the information over the positions.
+
+```{prf:theorem} Fixed relative accuracy does not suffice
+:label: thm-bounded-independence-lower-bounds-coarse
+
+(Theorem 7.4 of [@pelleriti2026formulation]) Let $C=\lceil n^{1/4}\rceil$. For every fixed $\varepsilon>0$
+and all large $n$ there is $S\le Z\le(1+\varepsilon)S$ with $\operatorname{rank}_+Z\le1+n^2$. Yet
+every $S\le Z\le(1+1/(4C))S$ has $\operatorname{rank}_+Z\ge\exp(cn^{3/4})$ for a constant $c>0$
+and all large $n$, and $S$ admits no polynomial strong local gap reduction.
+```
+
+```{prf:theorem} Even the general precision profile does not suffice
+:label: thm-bounded-independence-lower-bounds-profile
+
+(Theorem 7.5 of [@pelleriti2026formulation]) Let $n=2^h$ and $C=\lceil n/h^2\rceil$. There is a constant
+$c_0$ such that for every $0<\varepsilon\le1$ there is $0\le D\le\varepsilon S$ with
+$$
+\max\{\operatorname{rank}_+(S+D),\operatorname{rank}_+D\}\le n^{c_0(1+\log(1/\varepsilon))}.
+$$
+Nevertheless $S$ admits no polynomial strong local gap reduction, and
+$\operatorname{rank}_+S=\exp(\Theta(\log^2n))$.
+```
+
+The upper bounds come from the coarse approximation $Z=S+2t=C+1+t^2$, of nonnegative rank at most
+$1+n^2$, and from an exact factorization: identifying the coordinates with the field with $n$
+elements and moving a fixed set of $h^2$ coordinates by all affine maps reproduces the first two
+moments of a uniform sample, which writes $S$ as an average of $n(n-1)$ nonnegative functions of
+$2^{h^2}$ column classes each.
 
 ## Applications of the amplified gap
 
