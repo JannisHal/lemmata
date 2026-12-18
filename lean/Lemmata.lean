@@ -555,6 +555,7 @@ public import Lemmata.BoundedIndependence.OAI.Computability.UniqueGames.PCP.Sour
 public import Lemmata.BoundedIndependence.OAI.Computability.UniqueGames.PCP.VertexPadding
 public import Lemmata.BoundedIndependence.OAI.Computability.UniqueGames.PCP.ZigzagGraphsLemmas
 public import Lemmata.BoundedIndependence.Paper.Affine
+public import Lemmata.BoundedIndependence.Paper.Amplify
 public import Lemmata.BoundedIndependence.Paper.BlockSampler
 public import Lemmata.BoundedIndependence.Paper.Circuit
 public import Lemmata.BoundedIndependence.Paper.Exponent
