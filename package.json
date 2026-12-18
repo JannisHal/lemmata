@@ -7,7 +7,7 @@
   },
   "scripts": {
     "validate": "node tools/lemmata.mjs validate",
-    "preview": "node tools/lemmata.mjs prepare --preview && cd docs && myst start --config myst.runtime.yml",
+    "preview": "node tools/patch-myst.mjs node_modules/mystmd/dist/myst.cjs && node tools/lemmata.mjs prepare --preview && cd docs && myst start --config myst.runtime.yml",
     "check": "tools/check.sh"
   },
   "dependencies": {
