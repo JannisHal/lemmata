@@ -577,6 +577,7 @@ public import Lemmata.BoundedIndependence.Paper.Pullback
 public import Lemmata.BoundedIndependence.Paper.Seed
 public import Lemmata.BoundedIndependence.Paper.Separations
 public import Lemmata.BoundedIndependence.Paper.Shrinking
+public import Lemmata.BoundedIndependence.Paper.SmallerFactors
 public import Lemmata.BoundedIndependence.Paper.Split
 public import Lemmata.BoundedIndependence.Paper.Targets
 public import Lemmata.BoundedIndependence.Paper.TargetsSDP

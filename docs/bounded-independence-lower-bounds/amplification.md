@@ -281,7 +281,8 @@ amplification.
 
 (Theorem 10.1 of [@pelleriti2026formulation]) There are families with the following common
 linear and semidefinite lower bounds of size $\exp(\kappa m^{41/44})$, $\kappa>0$, at the factors
-indicated, where $0<u<v<1$ are the constants of the amplifier:
+indicated and all smaller factors down to one, where $0<u<v<1$ are the constants of the
+amplifier:
 
 | Family | Factor |
 |---|---|
@@ -290,8 +291,8 @@ indicated, where $0<u<v<1$ are the constants of the amplifier:
 | Max-3-SAT with $8Q$ clauses; binary-weight Max-3-SAT on a fixed list | $(8-u)/(8-v)$ |
 ```
 
-A formulation within a smaller factor is also one within the factors indicated, so the bounds hold
-at all smaller factors down to one. These bounds are weaker than those of the direct reductions in the [applications](applications.md),
+At a smaller factor the formulations approximate the optimum within that factor; such a
+formulation also certifies the guarantees used at the factor indicated. These bounds are weaker than those of the direct reductions in the [applications](applications.md),
 since gap amplification weakens the size lower bounds. They are cleaner, however: they follow
 directly from gap amplification, as an alternative approach, for every target that can simulate
 local equations exactly.
