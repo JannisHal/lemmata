@@ -7,11 +7,12 @@ title: Exponential lower bounds for linear and semidefinite formulations and the
 
 :::{note}
 This entry presents the results of two papers by Nico Pelleriti and Sebastian Pokutta:
-*Exponential lower bounds for linear and semidefinite formulations and their approximations via
-bounded independence* [@pelleriti2026exponential], and its companion *Formulation-preserving
-PCPs and lower bounds for approximate linear programs* [@pelleriti2026formulation]. The entry
-states the results and explains the ideas behind them. The proofs are in the Lean formalization
-and, in prose, in the papers. The numbers in parentheses refer to the papers. Both papers are
+the main paper, *Exponential lower bounds for linear and semidefinite formulations and their
+approximations via bounded independence* [@pelleriti2026exponential], and the companion (PCP)
+paper, *Formulation-preserving PCPs and lower bounds for approximate linear programs*
+[@pelleriti2026formulation]. The entry states the results and explains the ideas behind them.
+The proofs are in the Lean formalization and, in prose, in the papers. Theorem numbers without a
+qualifier refer to the main paper; those of the companion paper are marked as such. Both papers are
 being submitted to arXiv; their arXiv identifiers will be added here once they are available.
 :::
 
@@ -37,7 +38,7 @@ local information.
 
 ### The technique
 
-| Result | What it says | Paper |
+| Result | What it says | Main paper |
 |---|---|---|
 | [Rank lower bound](#thm-bounded-independence-lower-bounds) | The core of the technique. If the row strings and the column strings are $2d$-wise uniform and every column is a polynomial of degree at most $d$ whose noisy value at the column's own string is at most $-\delta$, then both ranks are exponential: $\delta e^{c_1 d(1-\rho)^{3/2}}\le c_2\min\{\operatorname{rank}_+M,(\operatorname{rank}_{\rm psd}M)^2\}$. | Main Thm 1, Thm 3.1 |
 | [Approximation theorem](#thm-bounded-independence-lower-bounds-approximation) | The key that makes the rank lower bound work. After noise, a positive semidefinite matrix-valued function on the cube is close to a positive semidefinite polynomial of degree $d$, with error exponentially small in $d$. Applied to the factors of a small factorization, it shows that they cannot make the separating matrix very negative. | Thm 3.4 |
@@ -47,7 +48,7 @@ local information.
 
 ### Sources of bounded independence and the base instance
 
-| Result | What it says | Paper |
+| Result | What it says | Main paper |
 |---|---|---|
 | [Linear maps](#lem-bounded-independence-lower-bounds-linear) | If no $t$ rows of $A$ sum to zero, then $b+Ay$ is $t$-wise uniform. | Lemma 5.1 |
 | [Sparse matrices](#lem-bounded-independence-lower-bounds-regular) | Random and explicit sparse matrices are independent through a constant fraction of their size. | Lemmas 5.2, 5.3 |
@@ -77,9 +78,9 @@ instances [@gupta2026approximating].
 
 ### Gap amplification
 
-| Result | What it says | Paper |
+| Result | What it says | Companion paper |
 |---|---|---|
-| [Proofs of proximity](#thm-bounded-independence-lower-bounds-pcpp) | Every language with a polynomial-size existential circuit has a proof of proximity whose tests read one input bit and six proof bits. | Thm 2.1 of [@pelleriti2026formulation] |
+| [Proofs of proximity](#thm-bounded-independence-lower-bounds-pcpp) | Every language with a polynomial-size existential circuit has a proof of proximity whose tests read one input bit and six proof bits. | Thm 2.1 |
 | [Exact pullback](#lem-bounded-independence-lower-bounds-pullback) | A slack identity with a nonnegative remainder of rank $r$ turns a formulation of the target into one of the source with $r$ more inequalities. | Lemma 3.1 |
 | [Gap amplification](#thm-bounded-independence-lower-bounds-amplification) | A shrinking gap $\delta$ to a common language becomes a constant gap on unweighted equations, with an exact slack identity and a polynomial remainder. | Thm 4.1 |
 | [Shrinking gaps](#cor-bounded-independence-lower-bounds-shrinking) | Fixed hosts of unweighted quadratic checks with a constant gap need linear and semidefinite formulations of size $\exp(\Omega(m^{41/44}))$. | Cor 5.2 |

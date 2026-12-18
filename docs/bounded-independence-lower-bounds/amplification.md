@@ -23,7 +23,7 @@ by local tests, while its input bits remain accessible to a separate price compa
 ```{prf:theorem} Proximity input
 :label: thm-bounded-independence-lower-bounds-pcpp
 
-(Theorem 2.1 of [@pelleriti2026formulation]) There are absolute $t$ and $\sigma>0$ with the
+(Theorem 2.1 of the companion paper) There are absolute $t$ and $\sigma>0$ with the
 following property. Let $W\subseteq\{0,1\}^M$, $M\ge1$, be described by a circuit with $w$
 existential witness bits and $k$ gates. There is a list of $R\ge1$ equiprobable nonadaptive tests
 on an input $z$ and $p$ proof bits, with $p+R\le(M+w+k+1)^t$, each reading one input bit and six
@@ -43,7 +43,7 @@ exactly the values $S_{xy}$ at the points of the solutions.
 ```{prf:lemma} Exact pullback
 :label: lem-bounded-independence-lower-bounds-pullback
 
-(Lemma 3.1 of [@pelleriti2026formulation]) Suppose $a,b>0$ and
+(Lemma 3.1 of the companion paper) Suppose $a,b>0$ and
 $$
 aS_{xy}=bT_{x,E(y)}+\sum_{j=1}^rA_j(x)B_j(y),\qquad A_j,B_j\ge0.
 $$
@@ -58,7 +58,7 @@ $\operatorname{rank}_{\rm psd}S\le\operatorname{rank}_{\rm psd}P\operatorname{ra
 ```{prf:theorem} Formulation-preserving gap amplification
 :label: thm-bounded-independence-lower-bounds-amplification
 
-(Theorem 4.1 of [@pelleriti2026formulation]) Fix $0<\rho<1$. There are constants $0<u<v<1$,
+(Theorem 4.1 of the companion paper) Fix $0<\rho<1$. There are constants $0<u<v<1$,
 depending only on $\rho$, with the following property. Let $m\ge1$ and $1\le\delta m\le m$. For
 every row let $u_x\in\{0,1\}^m$, and let the solution words $v(y)$ belong to a common language
 $W\subseteq\{0,1\}^m$ given by an existential circuit with $w$ witness bits and $G$ gates,
@@ -86,7 +86,7 @@ constant gap on a fixed host.
 ```{prf:corollary} A shrinking-gap application
 :label: cor-bounded-independence-lower-bounds-shrinking
 
-(Corollary 5.2 of [@pelleriti2026formulation]) Fix $0<\rho<1$. There are polynomial-size fixed
+(Corollary 5.2 of the companion paper) Fix $0<\rho<1$. There are polynomial-size fixed
 hosts of unweighted quadratic checks, with failure at least $v$ everywhere, on which certifying
 failure at least $u$ needs linear and semidefinite formulations of size $\exp(\Omega(m^{41/44}))$,
 where $m$ is the number of equations of the base instance and $0<u<v<1$ do not depend on $m$.
@@ -107,7 +107,7 @@ polynomial nonnegative rank.
 ```{prf:theorem} Affine feature characterization
 :label: thm-bounded-independence-lower-bounds-characterization
 
-(Theorem 6.2 of [@pelleriti2026formulation]) For a fixed host and for row-dependent costs, and
+(Theorem 6.2 of the companion paper) For a fixed host and for row-dependent costs, and
 for both multiplier conventions, the following are equivalent.
 
 1. $S$ admits a strong local gap reduction.
@@ -133,7 +133,7 @@ converse fails.
 ```{prf:proposition} Necessary precision profile
 :label: prop-bounded-independence-lower-bounds-precision
 
-(Proposition 7.1 of [@pelleriti2026formulation]) Let $S=P\circ(F(E)-c)+R$ with $0\le F\le1$,
+(Proposition 7.1 of the companion paper) Let $S=P\circ(F(E)-c)+R$ with $0\le F\le1$,
 $c\le1$ and $F(E)-c\ge g>0$, and let $p_*\ge1$ bound both $\operatorname{rank}_+F(E)$ and
 $\operatorname{rank}_+(1-F(E))$. For each integer $k\ge1$ there is $D\ge0$ such that
 $$
@@ -149,7 +149,7 @@ $F^j(1-F)^{k-j}$.
 ```{prf:corollary} Polynomial precision profile
 :label: cor-bounded-independence-lower-bounds-precision
 
-(Proposition 7.1 of [@pelleriti2026formulation], in particular) If the four ranks are at most $n^e$
+(Proposition 7.1 of the companion paper, in particular) If the four ranks are at most $n^e$
 for some $n\ge2$, then for every $0<\varepsilon\le1$ there is $0\le D\le\varepsilon S$ with both
 ranks at most $n^{c(1+\log(1/\varepsilon))}$, where $c$ depends only on $e$ and $g$.
 ```
@@ -157,7 +157,7 @@ ranks at most $n^{c(1+\log(1/\varepsilon))}$, where $c$ depends only on $e$ and 
 ```{prf:proposition} A stronger condition on fixed lists
 :label: prop-bounded-independence-lower-bounds-fixed
 
-(Proposition 7.2 of [@pelleriti2026formulation]) Suppose the cost of every row is the failure
+(Proposition 7.2 of the companion paper) Suppose the cost of every row is the failure
 fraction of an equally weighted fixed list of $m$ tests whose requested bits vary: test $i$ has a
 common answer on each column and each row requests a bit. Let $S=P\circ(F-c)+R$ with $F-c\ge g$,
 $0<g\le1$, and $0<\varepsilon\le1$. With
@@ -182,7 +182,7 @@ $x,y\in\{0,1\}^n$ and consider $S=C+(1-t)^2$ for a positive integer $C$.
 ```{prf:lemma} Local information obstruction
 :label: lem-bounded-independence-lower-bounds-information
 
-(Lemma 7.3 of [@pelleriti2026formulation]) Suppose that on the full cube
+(Lemma 7.3 of the companion paper) Suppose that on the full cube
 $$
 U(x,y)=\sum_{l=1}^r A_l(x)B_l(y)\sum_{j=1}^p w_{lj}(x)z_{lj}(y),
 $$
@@ -202,7 +202,7 @@ and sums the information over the positions.
 ```{prf:theorem} Fixed relative accuracy does not suffice
 :label: thm-bounded-independence-lower-bounds-coarse
 
-(Theorem 7.4 of [@pelleriti2026formulation]) Let $C=\lceil n^{1/4}\rceil$. For every fixed $\varepsilon>0$
+(Theorem 7.4 of the companion paper) Let $C=\lceil n^{1/4}\rceil$. For every fixed $\varepsilon>0$
 and all large $n$ there is $S\le Z\le(1+\varepsilon)S$ with $\operatorname{rank}_+Z\le1+n^2$. Yet
 every $S\le Z\le(1+1/(4C))S$ has $\operatorname{rank}_+Z\ge\exp(cn^{3/4})$ for a constant $c>0$
 and all large $n$, and $S$ admits no polynomial strong local gap reduction.
@@ -211,7 +211,7 @@ and all large $n$, and $S$ admits no polynomial strong local gap reduction.
 ```{prf:theorem} Even the general precision profile does not suffice
 :label: thm-bounded-independence-lower-bounds-profile
 
-(Theorem 7.5 of [@pelleriti2026formulation]) Let $n=2^h$ and $C=\lceil n/h^2\rceil$. There is a constant
+(Theorem 7.5 of the companion paper) Let $n=2^h$ and $C=\lceil n/h^2\rceil$. There is a constant
 $c_0$ such that for every $0<\varepsilon\le1$ there is $0\le D\le\varepsilon S$ with
 $$
 \max\{\operatorname{rank}_+(S+D),\operatorname{rank}_+D\}\le n^{c_0(1+\log(1/\varepsilon))}.
@@ -236,7 +236,7 @@ clipping can be priced.
 ```{prf:theorem} Block mixtures
 :label: thm-bounded-independence-lower-bounds-mixtures
 
-(Theorem 8.1 of [@pelleriti2026formulation]) Let $v_j(y)$ be polynomially many binary blocks of
+(Theorem 8.1 of the companion paper) Let $v_j(y)$ be polynomially many binary blocks of
 polynomial lengths $m_j$ whose joint image lies in a common set $W$ accepted by a polynomial-size
 existential circuit. Fix $1\le d_j\le m_j$. Rows choose words $u_{xj}$ and probabilities $w_{xj}$;
 write $a_{xj}(z)=\operatorname{ham}(u_{xj},z_j)/d_j$. Suppose that on every $z\in W$ and every row
@@ -258,7 +258,7 @@ compiles this affine feature representation.
 ```{prf:theorem} Metric TSP via amplification
 :label: thm-bounded-independence-lower-bounds-amplified-tsp
 
-(Theorem 9.1 of [@pelleriti2026formulation]) There are a fixed $\alpha_0>1$ and $\kappa>0$ such
+(Theorem 9.1 of the companion paper) There are a fixed $\alpha_0>1$ and $\kappa>0$ such
 that for all large $m$ there is a number $N$ of cities with $m\le N\le\operatorname{poly}(m)$ for
 which, for every $1\le\alpha\le\alpha_0$, every common $\alpha$-approximate linear program for
 symmetric $(1,2)$-TSP on $N$ cities has at least $\exp(\kappa m^{41/44})$ inequalities, and
@@ -279,7 +279,7 @@ amplification.
 ```{prf:theorem} Further applications
 :label: thm-bounded-independence-lower-bounds-targets
 
-(Theorem 10.1 of [@pelleriti2026formulation]) There are families with the following common
+(Theorem 10.1 of the companion paper) There are families with the following common
 linear and semidefinite lower bounds of size $\exp(\kappa m^{41/44})$, $\kappa>0$, at the factors
 indicated and all smaller factors down to one, where $0<u<v<1$ are the constants of the
 amplifier:
