@@ -39,6 +39,7 @@ public import Lemmata.BoundedIndependence.Paper.Seed
 public import Lemmata.BoundedIndependence.Paper.Shrinking
 public import Lemmata.BoundedIndependence.Paper.OneMatrix
 public import Lemmata.BoundedIndependence.Paper.Layered
+public import Lemmata.BoundedIndependence.Paper.Caps
 public import Lemmata.BoundedIndependence.FixedHost.Paired.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.Graphic.Exponential
 public import Lemmata.BoundedIndependence.FixedHost.PSD.Linked

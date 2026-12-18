@@ -557,6 +557,7 @@ public import Lemmata.BoundedIndependence.OAI.Computability.UniqueGames.PCP.Zigz
 public import Lemmata.BoundedIndependence.Paper.Affine
 public import Lemmata.BoundedIndependence.Paper.Amplify
 public import Lemmata.BoundedIndependence.Paper.BlockSampler
+public import Lemmata.BoundedIndependence.Paper.Caps
 public import Lemmata.BoundedIndependence.Paper.Circuit
 public import Lemmata.BoundedIndependence.Paper.Exponent
 public import Lemmata.BoundedIndependence.Paper.FixedList
