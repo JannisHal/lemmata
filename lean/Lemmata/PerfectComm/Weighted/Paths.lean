@@ -84,7 +84,7 @@ private lemma initial_cost (nn : NN w) (pW : 0 < W) (pq : 0 < q)
 
 private lemma stage_one (p : Pool G w V q W b) (U : Finset α)
     (tiny : q ≤ (1:ℝ)/10^12) (large : 8*b ≤ mass w V)
-    (atom : ∀ x ∈ V, w x ≤ b/10) :
+    (atom : ∀ x ∈ V, w x ≤ b/8) :
     ∃ P D R, P ⊆ V ∧ D ⊆ V ∧ R ⊆ V ∧ Disjoint D R ∧
     b ≤ mass w D ∧ 5*b ≤ mass w R ∧ Anti G P R ∧
     (∀ x ∈ D, ∃ a ∈ P, G.Adj a x) ∧
@@ -123,7 +123,7 @@ path with both private endpoint sets large. -/
 theorem path_cut (nn : NN w) (vu : V ⊆ U) (pw : 0 < W) (pq : 0 < q)
     (tiny : q ≤ (1:ℝ)/10^12) (vm : mass w V ≤ W)
     (big : W ≤ 200*b) (large : 8*b ≤ mass w V)
-    (atom : ∀ x ∈ V, w x ≤ b/10) (sp : Sparse G w V (b/10))
+    (atom : ∀ x ∈ V, w x ≤ b/8) (sp : Sparse G w V (b/8))
     (few : ¬Robust G w U (q^5*W)) :
     Thin G w V (b/2) (q*W) := by
   by_contra h

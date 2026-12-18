@@ -1,0 +1,15 @@
+Strong Perfect Graph Theorem formalization
+
+The files under lean/Lemmata/PerfectComm/Separator/StrongPerfectGraphTheorem/
+adapt work by Arshia Soltani Moakhar, Iman Gholami, Max Springer, Mahdi
+JafariRaviz and MohammadTaghi Hajiaghayi.
+
+https://github.com/mahdi-jfri/StrongPerfectGraphTheorem/tree/f81220fa3d8ebf987d44ab452f3abadb13c0ac2d
+
+The port retains the 1,201 transitive imports needed for the strong perfect
+graph theorem and Roussel–Rubio lemma. The code is placed under the
+Lemmata.PerfectComm.Separator namespace. Changes for Lean 4.35.0 include
+an import rename, tactic syntax and a walk-support rewrite, local linter
+options and an elaboration limit. Some trailing whitespace was removed.
+The upstream Apache License, Version 2.0, is reproduced in LICENSE.txt
+and next to the adapted Lean sources.

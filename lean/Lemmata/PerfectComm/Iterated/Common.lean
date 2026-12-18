@@ -13,8 +13,7 @@ variable {α : Type} {G : SimpleGraph α} {w : α → ℝ} {q : ℝ} {m : ℕ}
   {V A D U X Y Z : Finset α} {a b x y x' y' z : α}
 
 structure Boundary (G : SimpleGraph α) (D A U : Finset α) : Prop where
-  short : Short G
-  hub : Hub G D
+  excluded : ExcludesFork G D
   anti : Anti G D U
   touch : ∀ a ∈ A, ∃ t ∈ D, G.Adj a t
   dis : Disjoint A U
@@ -51,7 +50,7 @@ lemma swap : Sides G D A U b a Y X Z := by
 lemma cross (xx : x ∈ X) (yy : y ∈ Y) (xy : G.Adj x y)
     (hx : x' ∈ X) (hy : y' ∈ Y) (zz : z ∈ Z)
     (xz : G.Adj x' z) (yz : G.Adj y' z) : G.Adj x' y' :=
-  boundary_triangle s.short s.hub (s.touch a s.left) (s.touch b s.right) s.anti
+  boundary_triangle_of_exclusion s.excluded (s.touch a s.left) (s.touch b s.right) s.anti
     (s.xu xx) (s.yu yy) (s.xu hx) (s.zu zz) (s.yu hy)
     (s.first _ xx).1 xy (s.second _ yy).1 (s.second _ yy).2 (s.first _ xx).2
     (s.first _ hx).1 xz yz.symm (s.second _ hy).1
@@ -60,7 +59,7 @@ lemma cross (xx : x ∈ X) (yy : y ∈ Y) (xy : G.Adj x y)
 lemma transfer (xx : x ∈ X) (hx : x' ∈ X) (yy : y ∈ Y) (zz : z ∈ Z)
     (xz : G.Adj x z) (xy : G.Adj x' y) (yz : G.Adj y z) : G.Adj x' z := by
   obtain ⟨c,hc,cz,l,r⟩ := s.before z zz
-  exact boundary_triangle s.short s.hub (s.touch a s.left) (s.touch c hc) s.anti
+  exact boundary_triangle_of_exclusion s.excluded (s.touch a s.left) (s.touch c hc) s.anti
     (s.xu xx) (s.zu zz) (s.xu hx) (s.yu yy) (s.zu zz)
     (s.first _ xx).1 xz cz (s.miss _ zz).1 (l x xx)
     (s.first _ hx).1 xy yz cz (s.second _ yy).2 (s.miss _ zz).1 (l x' hx) (r y yy)
