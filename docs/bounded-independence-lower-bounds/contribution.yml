@@ -165,7 +165,7 @@ exports:
     kind: theorem
     page: amplification.md
     label: thm-bounded-independence-lower-bounds-mixtures
-  - name: Lemmata.BoundedIndependence.Paper.pcp_tsp_sdp
+  - name: Lemmata.BoundedIndependence.Paper.pcp_tsp_metric
     kind: theorem
     page: amplification.md
     label: thm-bounded-independence-lower-bounds-amplified-tsp

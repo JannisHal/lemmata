@@ -263,10 +263,8 @@ that for all large $m$ there is a number $N$ of cities with $m\le N\le\operatorn
 which, for every $1\le\alpha\le\alpha_0$, every common $\alpha$-approximate linear program for
 symmetric $(1,2)$-TSP on $N$ cities has at least $\exp(\kappa m^{41/44})$ inequalities, and
 every $\alpha$-approximate semidefinite formulation has size at least $\exp(\kappa m^{41/44})$. In
-particular, the size is $\exp(N^{\Omega(1)})$.
+particular, the size is $\exp(N^{\Omega(1)})$. This also holds for general symmetric metric TSP.
 ```
-
-Since $(1,2)$-metrics are metrics, the same holds for general symmetric metric TSP.
 
 The price of every tour already includes $N$, so a simulation that adds one unit per violated
 check cannot by itself turn $o(m)$ violations into a constant ratio; the proof of proximity
