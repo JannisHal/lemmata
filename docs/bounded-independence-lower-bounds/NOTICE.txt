@@ -1,0 +1,11 @@
+The 44 modules under lean/Lemmata/BoundedIndependence/OAI/ (expander families, the zig-zag
+product and their supporting lemmas) are adapted from the Lean port
+RBarish-UTokyo/Max3SAT-MaxSNP-APX-Lean4, revision 10079b2a14bd0df47d2a24364133f6008b9c207f,
+whose directory OAI/Computability/UniqueGames/ is in turn adapted from the OpenAI mathematics
+repository openai/math at commit adc7f1241b42e322a6451854ab7e4b4c146bf78a. Both are licensed
+under the Apache License 2.0; a copy is in LICENSE-APACHE.txt.
+
+Every adapted file retains the upstream attribution comment, which names its source file in
+openai/math and the changes made in the Lean port. A further comment at the top of each file
+records the changes made here: the Lean module system, and all declarations placed in the
+namespace Lemmata.BoundedIndependence.
