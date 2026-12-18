@@ -76,16 +76,19 @@ $T_\rho\chi_S=\rho^{|S|}\chi_S$.
 
 (Main Theorem 1, Theorem 3.1) There are absolute constants $c_1,c_2>0$ with the following
 property. Let the row strings $\phi(x)$ and the column strings $\psi(y)$ both be $2d$-wise
-uniform, $d\ge1$. Let $M_{xy}=F_y(\phi(x))\in[0,1]$, where each $F_y$ is a polynomial on
-$\{-1,1\}^m$ of degree at most $d$. If $\mathbb E_y(T_{\rho^2}F_y)(\psi(y))\le-\delta$ for some
-$0<\rho<1$ and $\delta>0$, then
+uniform. Let $M_{xy}=F_y(\phi(x))\le1$, where each $F_y$ is a polynomial on $\{-1,1\}^m$ of
+degree at most $d$. If $\mathbb E_y(T_{\rho^2}F_y)(\psi(y))\le-\delta$ for some $0<\rho<1$ and
+$\delta>0$, then
 $$
-\delta\exp\{c_1d(1-\rho)^{3/2}\}\le c_2\min\{\operatorname{rank}_+M,\ (\operatorname{rank}_{\rm psd}M)^2\}.
+\delta\exp\{c_1d(1-\rho)^{3/2}\}\le c_2\operatorname{rank}_+M
+\quad\text{and}\quad
+\delta\exp\{c_1d(1-\rho)^{3/2}\}\le c_2(\operatorname{rank}_{\rm psd}M)^2.
 $$
 ```
 
-Column $y$ of $M$ is the restriction of $F_y$ to the row strings; outside them $F_y$ may take any
-values, and the negative value is required at the column's own string, which need not be a row
+A matrix of finite nonnegative or positive semidefinite rank has nonnegative entries, so the
+entries lie in $[0,1]$ whenever a bound is claimed. Column $y$ of $M$ is the restriction of $F_y$
+to the row strings; outside them $F_y$ may take any values, and the negative value is required at the column's own string, which need not be a row
 string, after noise, and only on average over $y$. The polynomials are typically sums of
 $k$-juntas, and the negative value usually comes from a shift; the crucial hypothesis is the
 bounded independence of both families of strings. Bounded independence alone does not suffice:
@@ -144,9 +147,11 @@ $\rho=1-\eta/2$ equals $-\eta/2-\eta^2/8$.
 :label: cor-bounded-independence-lower-bounds-hamming
 
 (Corollary 3.6) There are absolute constants $c_1,c_2>0$ such that, if the strings $u_x$ and $v_y$
-are $2d$-wise uniform, $d\ge1$, and $0<\eta\le1$ leaves every entry nonnegative,
+are $2d$-wise uniform, $d\ge1$ and $0<\eta\le1$, the shifted Hamming matrix $M$ satisfies
 $$
-\eta\exp(c_1d\,\eta^{3/2})\le c_2\min\{\operatorname{rank}_+M,\ (\operatorname{rank}_{\rm psd}M)^2\}.
+\eta\exp(c_1d\,\eta^{3/2})\le c_2\operatorname{rank}_+M
+\quad\text{and}\quad
+\eta\exp(c_1d\,\eta^{3/2})\le c_2(\operatorname{rank}_{\rm psd}M)^2.
 $$
 ```
 
@@ -169,7 +174,7 @@ slightly.
 are a sound instance $f_x$ and numbers $\lambda_x,\mu_x\ge0$, and for every $y$ a solution $w_y$,
 such that
 $$
-\lambda_x\,\tau\big(C(f_x)-\operatorname{val}_{f_x}(w_y)\big)+\mu_x=F_y(\phi(x))\in[0,1],\qquad
+\lambda_x\,\tau\big(C(f_x)-\operatorname{val}_{f_x}(w_y)\big)+\mu_x=F_y(\phi(x))\le1,\qquad
 F_y=a_y+\sum_jh_{yj},\qquad\sum_j\operatorname{osc}(h_{yj})\le1,
 $$
 where $a_y$ is a constant and each $h_{yj}$ is a $k$-junta, $1\le k\le d$. If

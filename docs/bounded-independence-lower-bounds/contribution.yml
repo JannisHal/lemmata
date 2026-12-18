@@ -53,7 +53,31 @@ pages:
   - applications.md
   - amplification.md
 exports:
-  - name: Lemmata.BoundedIndependence.main
+  - name: Lemmata.BoundedIndependence.Method.reduction_ranks
+    kind: theorem
+    page: method.md
+    label: thm-bounded-independence-lower-bounds-factorization
+  - name: Lemmata.BoundedIndependence.Method.rank_lower_bound
     kind: theorem
     page: method.md
     label: thm-bounded-independence-lower-bounds
+  - name: Lemmata.BoundedIndependence.Method.positive_approximation
+    kind: theorem
+    page: method.md
+    label: thm-bounded-independence-lower-bounds-approximation
+  - name: Lemmata.BoundedIndependence.Method.shifted_distance
+    kind: theorem
+    page: method.md
+    label: cor-bounded-independence-lower-bounds-hamming
+  - name: Lemmata.BoundedIndependence.Method.chosen_solutions
+    kind: theorem
+    page: method.md
+    label: thm-bounded-independence-lower-bounds-selected
+  - name: Lemmata.BoundedIndependence.Method.block_solutions
+    kind: theorem
+    page: method.md
+    label: cor-bounded-independence-lower-bounds-blocks
+  - name: Lemmata.BoundedIndependence.linear_maps
+    kind: theorem
+    page: base-instance.md
+    label: lem-bounded-independence-lower-bounds-linear
