@@ -281,6 +281,117 @@ theorem block_mixture (d : Fin J → ℕ) (hd : ∀ j, 1 ≤ d j) (hdm : ∀ j, 
 
 end Instance
 
+/-! ### Families -/
+
+/-- One instance of the block-mixture setting. -/
+structure Instance (β ρ : ℝ) where
+  J : ℕ
+  m : Fin J → ℕ
+  d : Fin J → ℕ
+  hd : ∀ j, 1 ≤ d j
+  hdm : ∀ j, d j ≤ m j
+  hJ : 0 < J
+  w : ℕ
+  G : ℕ
+  C : Circuit (∑ j, m j) w G
+  X : Type
+  Y : Type
+  [ne : Nonempty Y]
+  u : X → Cube (∑ j, m j)
+  v : Y → Cube (∑ j, m j)
+  hv : ∀ y, ∃ pf, C.reject (v y) pf = false
+  wgt : X → Fin J → ℝ
+  hw : ∀ x j, 0 ≤ wgt x j
+  hw1 : ∀ x, ∑ j, wgt x j = 1
+  promise : ∀ x z pf, C.reject z pf = false →
+    β ≤ ∑ j, wgt x j * min (dist (blk m (u x) j) (blk m z j) / d j) 1
+
+/-- The matrix of an instance. -/
+def Instance.S {β ρ : ℝ} (I : Instance β ρ) (x : I.X) (y : I.Y) : ℝ :=
+  ∑ j, I.wgt x j * dist (blk I.m (I.u x) j) (blk I.m (I.v y) j) / I.d j - ρ
+
+lemma size_bound {J : ℕ} (m : Fin J → ℕ) {a : ℝ} (ha : 0 < a) {w G T : ℕ}
+    (hT : J + (∑ j, m j) + w + G ≤ T) :
+    (∑ j, ⌈4 * ((m j : ℝ)+1)^3 / a^4⌉₊ + (∑ j, m j) + w + G + 1)^4 +
+      2 * (∑ j, m j) + 4 * (∑ j, ⌈4 * ((m j : ℝ)+1)^3 / a^4⌉₊) * (∑ j, m j) ≤
+    ((⌈4 / a^4⌉₊ + 3)^4 + 4 * (⌈4 / a^4⌉₊ + 1) + 2) * (T + 1)^16 := by
+  set K := ⌈4 / a^4⌉₊
+  have hmT (j : Fin J) : m j ≤ T := by
+    have := single_le_sum (f := m) (fun _ _ => Nat.zero_le _) (mem_univ j); omega
+  have hJT : J ≤ T := by omega
+  -- the number of masks
+  have hp : ∑ j, ⌈4 * ((m j : ℝ)+1)^3 / a^4⌉₊ ≤ (K + 1) * (T + 1)^4 := by
+    have h1 (j : Fin J) : ⌈4 * ((m j : ℝ)+1)^3 / a^4⌉₊ ≤ (K + 1) * (T + 1)^3 := by
+      apply Nat.ceil_le.mpr
+      have hK : 4 / a^4 ≤ (K:ℝ) := Nat.le_ceil _
+      have hm : ((m j : ℝ)+1)^3 ≤ ((T:ℝ)+1)^3 := by
+        have : (m j : ℝ) ≤ T := by exact_mod_cast hmT j
+        gcongr
+      push_cast
+      calc 4 * ((m j : ℝ)+1)^3 / a^4 = (4 / a^4) * ((m j : ℝ)+1)^3 := by ring
+        _ ≤ (K:ℝ) * ((T:ℝ)+1)^3 := by gcongr
+        _ ≤ ((K:ℝ) + 1) * ((T:ℝ)+1)^3 := by nlinarith [pow_pos (by positivity : (0:ℝ) < (T:ℝ)+1) 3]
+    calc ∑ j, ⌈4 * ((m j : ℝ)+1)^3 / a^4⌉₊ ≤ ∑ _j : Fin J, (K + 1) * (T + 1)^3 :=
+          sum_le_sum fun j _ => h1 j
+      _ = J * ((K + 1) * (T + 1)^3) := by simp
+      _ ≤ (T + 1) * ((K + 1) * (T + 1)^3) := Nat.mul_le_mul_right _ (by omega)
+      _ = (K + 1) * (T + 1)^4 := by ring
+  set P := ∑ j, ⌈4 * ((m j : ℝ)+1)^3 / a^4⌉₊
+  set N := ∑ j, m j
+  have hN : N ≤ T := by omega
+  have hw' : w + G ≤ T := by omega
+  have h1 : 1 ≤ (T + 1)^4 := Nat.one_le_pow _ _ (by omega)
+  have hA : P + N + w + G + 1 ≤ (K + 3) * (T + 1)^4 := by
+    have h2 : T + 1 ≤ (T + 1)^4 := Nat.le_self_pow (by norm_num) _
+    have h3 : N + w + G + 1 ≤ 2 * (T + 1)^4 := by omega
+    calc P + N + w + G + 1 = P + (N + w + G + 1) := by ring
+      _ ≤ (K + 1) * (T + 1)^4 + 2 * (T + 1)^4 := Nat.add_le_add hp h3
+      _ = (K + 3) * (T + 1)^4 := by ring
+  have hA4 : (P + N + w + G + 1)^4 ≤ (K + 3)^4 * (T + 1)^16 := by
+    calc (P + N + w + G + 1)^4 ≤ ((K + 3) * (T + 1)^4)^4 := Nat.pow_le_pow_left hA 4
+      _ = (K + 3)^4 * (T + 1)^16 := by ring
+  have hB : 2 * N + 4 * P * N ≤ (4 * (K + 1) + 2) * (T + 1)^16 := by
+    have h5 : (T + 1)^5 ≤ (T + 1)^16 := Nat.pow_le_pow_right (by omega) (by norm_num)
+    have h6 : T + 1 ≤ (T + 1)^16 := Nat.le_self_pow (by norm_num) _
+    have h7 : 4 * P * N ≤ 4 * (K + 1) * (T + 1)^16 := by
+      calc 4 * P * N ≤ 4 * ((K + 1) * (T + 1)^4) * (T + 1) :=
+            Nat.mul_le_mul (Nat.mul_le_mul_left _ hp) (by omega)
+        _ = 4 * (K + 1) * (T + 1)^5 := by ring
+        _ ≤ 4 * (K + 1) * (T + 1)^16 := Nat.mul_le_mul_left _ h5
+    have h8 : 2 * N ≤ 2 * (T + 1)^16 := by
+      have : N ≤ (T + 1)^16 := le_trans (by omega) h6
+      omega
+    calc 2 * N + 4 * P * N ≤ 2 * (T + 1)^16 + 4 * (K + 1) * (T + 1)^16 := Nat.add_le_add h8 h7
+      _ = (4 * (K + 1) + 2) * (T + 1)^16 := by ring
+  calc (P + N + w + G + 1)^4 + 2 * N + 4 * P * N
+      = (P + N + w + G + 1)^4 + (2 * N + 4 * P * N) := by ring
+    _ ≤ (K + 3)^4 * (T + 1)^16 + (4 * (K + 1) + 2) * (T + 1)^16 := Nat.add_le_add hA4 hB
+    _ = ((K + 3)^4 + 4 * (K + 1) + 2) * (T + 1)^16 := by ring
+
+/-- **Theorem 8.1 of the companion paper.** For a family of block-mixture instances whose number
+of blocks, total length and verifier size are polynomially bounded, the matrices
+`S x y = Σ_j wgt x j · ham(u_xj, v_j(y))/d_j - ρ` have a scalar reduction to constant-gap
+unweighted quadratic costs with polynomial additive overhead (`Compiles S false true`). -/
+theorem block_mixtures {β ρ : ℝ} (hρ : 0 < ρ) (hρβ : ρ < β) (hβ1 : β ≤ 1)
+    (F : ℕ → Instance β ρ) (B₀ : Polynomial ℕ)
+    (hsize : ∀ n, (F n).J + (∑ j, (F n).m j) + (F n).w + (F n).G ≤ B₀.eval n) :
+    LPPCP.Frontier.Compiles (X := fun n => (F n).X) (Y := fun n => (F n).Y)
+      (fun n => (F n).S) false true := by
+  haveI : ∀ n, Nonempty ((fun n => (F n).Y) n) := fun n => (F n).ne
+  apply LPPCP.Frontier.compile
+  set a := (β - ρ)/8 with ha_def
+  have ha : 0 < a := by rw [ha_def]; linarith
+  set K := ⌈4 / a^4⌉₊
+  refine ⟨Polynomial.C ((K + 3)^4 + 4 * (K + 1) + 2) * (B₀ + 1)^16, (6 - ρ) * a^2,
+    by nlinarith, fun n => ?_⟩
+  have hb := size_bound (F n).m ha (hsize n)
+  have hev : (Polynomial.C ((K + 3)^4 + 4 * (K + 1) + 2) * (B₀ + 1)^16).eval n =
+      ((K + 3)^4 + 4 * (K + 1) + 2) * (B₀.eval n + 1)^16 := by
+    simp [Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_mul]
+  rw [hev]
+  exact block_mixture (F n).m (F n).d (F n).hd (F n).hdm (F n).hJ (F n).C (F n).u (F n).v
+    (F n).hv (F n).wgt (F n).hw (F n).hw1 hρ hρβ hβ1 (F n).promise hb
+
 end Paper.Mixtures
 
 end Lemmata.BoundedIndependence
