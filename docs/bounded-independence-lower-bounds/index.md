@@ -133,7 +133,12 @@ comparison.
   maps and from polynomial interpolation, and Max-E3-LIN-2 with a fixed system matrix.
 - [Applications](applications.md): constraint satisfaction, stable set, TSP and matroids.
 - [Gap amplification](amplification.md): proofs of proximity, the amplifier and its
-  applications, and the characterization of gap reductions.
+  applications, the characterization of gap reductions and its limits, and block mixtures.
+
+The formal proofs for expander families and the zig-zag product reuse 44 modules adapted from
+the OpenAI mathematics repository through a Lean port of the hardness of Max-3-SAT. The
+[attribution notice](NOTICE.txt) records the source revisions, and these modules retain their
+[Apache license](LICENSE-APACHE.txt).
 
 ```{include} ../_generated/verification/bounded-independence-lower-bounds.md
 ```
