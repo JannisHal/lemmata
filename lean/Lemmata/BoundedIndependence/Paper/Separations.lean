@@ -296,8 +296,117 @@ theorem profile_separation :
       Lemmata.ExtendedFormulations.nonnegRank
           (smat (2^h) (C5 h) : Matrix (Fin (2^h) → Bool) (Fin (2^h) → Bool) ℝ) ≤
         ⌊exp (c₂ * (h:ℝ)^2)⌋₊) := by
-  refine ⟨?_, ?_, ?_⟩
-  · sorry
+  refine ⟨⟨402, by norm_num, fun h hh1 ε hε hε1 => ?_⟩, ?_, ?_⟩
+  · -- the general precision profile
+    set L := log (1/ε) with hLdef
+    have hL0 : 0 ≤ L := log_nonneg (by rw [le_div_iff₀ hε]; linarith)
+    set E := (2^h : ℝ)^((402:ℝ) * (1 + L)) with hE
+    have hh1' : (1:ℝ) ≤ h := by exact_mod_cast hh1
+    -- powers of two below `E`
+    have hpow (k : ℕ) (hk : (k:ℝ) ≤ h * (402 * (1 + L))) : ((2^k : ℕ) : ℝ) ≤ E := by
+      rw [hE, show (2^h : ℝ) = (2:ℝ)^(h:ℝ) by rw [rpow_natCast], ← rpow_mul (by norm_num)]
+      push_cast
+      rw [← rpow_natCast]
+      exact rpow_le_rpow_of_exponent_le (by norm_num) hk
+    have hceil (k : ℕ) (hk : (k:ℝ) ≤ h * (402 * (1 + L))) :
+        ((2^k : ℕ) : ℕ∞) ≤ (⌈E⌉₊ : ℕ∞) :=
+      ENat.natCast_le_natCast.mpr (Nat.cast_le.mp ((hpow k hk).trans (Nat.le_ceil E)))
+    have hC1 : 1 ≤ C5 h := Nat.one_le_iff_ne_zero.mpr (by
+      unfold C5; rw [Ne, Nat.ceil_eq_zero, not_le]; positivity)
+    have hCR : (1:ℝ) ≤ C5 h := by exact_mod_cast hC1
+    by_cases hcase : 1/sqrt (C5 h) + 2/(C5 h) ≤ ε
+    · -- the coarse approximation
+      refine ⟨fun x y => 2 * (common x y : ℝ), fun x y => ⟨by positivity, ?_⟩, ?_, ?_⟩
+      · have := coarse_error (n := 2^h) hC1 x y
+        have hs := (smat_pos (n := 2^h) hC1 x y).le
+        nlinarith [mul_le_mul_of_nonneg_right hcase hs]
+      · have he : ((fun x y => smat (2^h) (C5 h) x y + 2 * (common x y : ℝ)) : Matrix _ _ ℝ) =
+            (fun x y : Fin (2^h) → Bool => ((C5 h : ℕ) : ℝ) + 1 + (common x y : ℝ)^2) := by
+          funext x y; exact smat_coarse _ x y
+        rw [he]
+        refine (rank_coarse (C5 h)).trans ?_
+        have h3 : ((1 + (2^h)^2 : ℕ) : ℕ∞) ≤ ((2^(3*h) : ℕ) : ℕ∞) := by
+          apply ENat.natCast_le_natCast.mpr
+          have h2 : 2 ≤ 2^h := by
+            calc 2 = 2^1 := rfl
+              _ ≤ 2^h := Nat.pow_le_pow_right (by norm_num) hh1
+          have : 1 + (2^h)^2 ≤ 2^h * (2^h)^2 := by
+            have h4 := Nat.mul_le_mul_right ((2^h)^2) h2
+            have h5 : 1 ≤ (2^h)^2 := Nat.one_le_pow _ _ (by omega)
+            omega
+          calc 1 + (2^h)^2 ≤ 2^h * (2^h)^2 := this
+            _ = 2^(3*h) := by ring
+        exact_mod_cast h3.trans (hceil (3*h) (by push_cast; nlinarith))
+      · refine (rank_twice).trans ?_
+        have h3 : (((2^h : ℕ)) : ℕ∞) ≤ ((2^(3*h) : ℕ) : ℕ∞) :=
+          ENat.natCast_le_natCast.mpr (Nat.pow_le_pow_right (by norm_num) (by omega))
+        exact_mod_cast h3.trans (hceil (3*h) (by push_cast; nlinarith))
+    · -- the exact factorization
+      refine ⟨fun _ _ => 0, fun x y => ⟨le_rfl, ?_⟩, ?_, ?_⟩
+      · exact mul_nonneg hε.le (smat_pos (n := 2^h) hC1 x y).le
+      · have he : ((fun x y => smat (2^h) (C5 h) x y + 0) : Matrix _ _ ℝ) =
+            (smat (2^h) (C5 h) : Matrix _ _ ℝ) := by funext x y; simp
+        rw [he]
+        by_cases hh4 : 4 ≤ h
+        · refine (rank_upper hh4).trans (hceil _ ?_)
+          push_cast
+          suffices h + 2 ≤ (402:ℝ) * (1 + L) by nlinarith
+          by_cases hbig : (h:ℝ) ≤ 400
+          · nlinarith
+          · -- a small `ε` gives a large `log (1/ε)`
+            push_neg at hbig
+            obtain ⟨-, hCh, -⟩ := C5_facts hh4
+            have hsC := Real.sqrt_pos.mpr (by linarith : (0:ℝ) < C5 h)
+            have hle : sqrt (C5 h) ≤ C5 h := by
+              rw [Real.sqrt_le_left (by linarith)]; nlinarith
+            have hε3 : ε < 3 / sqrt (C5 h) := by
+              push_neg at hcase
+              have : 2/((C5 h : ℕ) : ℝ) ≤ 2/sqrt (C5 h) :=
+                div_le_div_of_nonneg_left (by norm_num) hsC hle
+              calc ε < 1/sqrt (C5 h) + 2/(C5 h) := hcase
+                _ ≤ 1/sqrt (C5 h) + 2/sqrt (C5 h) := by linarith
+                _ = 3/sqrt (C5 h) := by ring
+            have hLb : log (sqrt (C5 h) / 3) ≤ L := by
+              rw [hLdef]
+              apply log_le_log (by positivity)
+              rw [one_div, le_inv_comm₀ (by positivity) hε, inv_div]; exact hε3.le
+            have hCl : (h:ℝ) * log 2 - 2 * log h ≤ log (C5 h) := by
+              have h2 : (2^h : ℝ) / (h:ℝ)^2 ≤ C5 h := by
+                rw [div_le_iff₀ (by positivity)]; exact hCh
+              have := log_le_log (by positivity) h2
+              rw [log_div (by positivity) (by positivity), log_pow, log_pow] at this
+              push_cast at this; linarith
+            have hsl : log (sqrt (C5 h) / 3) = log (C5 h) / 2 - log 3 := by
+              rw [log_div (by positivity) (by norm_num), Real.log_sqrt (by linarith)]
+            have hlog3 : log 3 + log h ≤ 2 * sqrt (3 * h) := by
+              rw [← log_mul (by norm_num) (by positivity)]
+              have := Real.log_le_rpow_div (x := 3 * h) (by positivity) (by norm_num : (0:ℝ) < 1/2)
+              rw [Real.sqrt_eq_rpow]; linarith
+            have hsq : 2 * sqrt (3 * h) ≤ (h:ℝ) / 5 := by
+              rw [show (h:ℝ) / 5 = 2 * ((h:ℝ) / 10) by ring]
+              apply mul_le_mul_of_nonneg_left _ (by norm_num)
+              rw [Real.sqrt_le_left (by positivity)]
+              nlinarith
+            have hl2 := Real.log_two_gt_d9
+            have : (h:ℝ) / 8 ≤ L := by nlinarith
+            nlinarith
+        · -- small dimensions: the number of rows
+          have hrows := Lemmata.ExtendedFormulations.Proof.nonnegRank_le_card_rows
+            (smat (2^h) (C5 h) : Matrix (Fin (2^h) → Bool) (Fin (2^h) → Bool) ℝ)
+            (fun x y => (smat_pos hC1 x y).le)
+          refine hrows.trans ?_
+          rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+          refine hceil (2^h) ?_
+          push_neg at hh4
+          have : (2^h : ℝ) ≤ 8 := by
+            have : 2^h ≤ 2^3 := Nat.pow_le_pow_right (by norm_num) (by omega)
+            exact_mod_cast this
+          push_cast; nlinarith
+      · have hz : LPPCP.RankLE (fun (_ : Fin (2^h) → Bool) (_ : Fin (2^h) → Bool) => (0:ℝ)) 0 :=
+          ⟨Empty, inferInstance, by simp, ⟨⟨fun i => i.elim, fun i => i.elim, fun i => i.elim,
+            fun i => i.elim, fun x y => by simp⟩⟩⟩
+        refine (LemmataBridge.rankLE_iff.mp hz).trans ?_
+        exact_mod_cast Nat.zero_le _
   · -- no polynomial strong local gap reduction
     rintro fixed scalar ⟨B, q, g, hq0, hg, H⟩
     obtain ⟨a₀, b₀, hb₀, hbud⟩ := log_budget B
