@@ -566,6 +566,7 @@ public import Lemmata.BoundedIndependence.Paper.Image
 public import Lemmata.BoundedIndependence.Paper.Info
 public import Lemmata.BoundedIndependence.Paper.Mixtures
 public import Lemmata.BoundedIndependence.Paper.Obstruction
+public import Lemmata.BoundedIndependence.Paper.OneMatrix
 public import Lemmata.BoundedIndependence.Paper.Precision
 public import Lemmata.BoundedIndependence.Paper.Profile
 public import Lemmata.BoundedIndependence.Paper.Pullback

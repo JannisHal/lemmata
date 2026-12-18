@@ -25,10 +25,10 @@ multiples of its shifted Hamming matrix.
 ```{prf:theorem} Constraint satisfaction on one fixed system matrix
 :label: thm-bounded-independence-lower-bounds-csp
 
-(Main Theorem 3, Appendix A) For each of the following problems and each guarantee or factor in
-the stated range there are $\kappa,L>0$ and, for all sufficiently large $n$, a system matrix $A$
-with $Ln$ equations on $3n$ variables such that the problem requires linear and semidefinite
-formulations of size at least $\exp(\kappa n)$.
+(Main Theorem 3, Appendix A) For all guarantees and factors in the stated ranges there are
+$\kappa,L>0$ and, for all sufficiently large $n$, one system matrix $A$ with $Ln$ equations on
+$3n$ variables such that the following problems require linear and semidefinite formulations of
+size at least $\exp(\kappa n)$.
 
 1. Max-E3-LIN-2 with system matrix $A$, the right-hand sides varying, with guarantees $(c,s)$ for
    all $\frac12<s\le c<1$; hence at every factor $1\le\alpha<2$.

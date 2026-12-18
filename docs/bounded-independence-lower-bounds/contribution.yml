@@ -101,7 +101,7 @@ exports:
     kind: theorem
     page: base-instance.md
     label: cor-bounded-independence-lower-bounds-linked
-  - name: Lemmata.BoundedIndependence.csp_bounds
+  - name: Lemmata.BoundedIndependence.CSP.csp_one_matrix
     kind: theorem
     page: applications.md
     label: thm-bounded-independence-lower-bounds-csp
