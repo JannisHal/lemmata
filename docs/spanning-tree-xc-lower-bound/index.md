@@ -6,16 +6,19 @@ title: A near-cubic lower bound on the extension complexity of the spanning tree
 ```
 
 :::{note}
-This entry formalizes results of the paper *A Superquadratic Lower Bound on the Extension
+This entry formalizes results of the paper *A Near-Cubic Lower Bound on the Extension
 Complexity of the Spanning Tree Polytope* by Nico Pelleriti and Sebastian Pokutta
-[@pelleriti2026superquadratic]: the extension-complexity lower bound (Theorem 1.1), the
-uniform cap on positive rectangles of the subtour slack matrix (Theorem 4.1), the
-nonnegative-rank lower bound for the full slack matrix (Corollary 5.1), and the sharp
-order of the self-scaled bound for the subtour slack matrix (Proposition 6.1).
-The numbering follows the original arXiv version. The [near-cubic lower bound](#near-cubic), its
-[refinement to three logarithms](#three-log), the [sparse-graph consequences](#sparse-graphs)
-and the [sharper covering bounds](#sharp-layers) are subsequent additions, not statements of
-that version.
+[@pelleriti2026near]: the [near-cubic lower bound](#near-cubic) (Theorem 1.1) and its form
+for one row size after deleting tight rows (Theorem 1.2), the double-broom bound
+(Theorem 1.3), the uniform cap on positive rectangles of the subtour slack matrix
+(Theorem 4.10), the nonnegative-rank lower bound for the full slack matrix (Corollary 4.12),
+the self-scaled bounds (Propositions 5.1 and 5.2), and the transfer to graph minors with the
+[sparse-graph consequences](#sparse-graphs) (Lemma A.1 and Corollary A.2).
+The numbering follows the second arXiv version; the first, titled *A Superquadratic Lower
+Bound on the Extension Complexity of the Spanning Tree Polytope*, had the double-broom bound
+as its main theorem. The [refinement to three logarithms](#three-log) and the
+[sharper covering bounds](#sharp-layers) are subsequent additions, not statements of the
+paper.
 :::
 
 The spanning tree polytope of $K_n$ has extension complexity

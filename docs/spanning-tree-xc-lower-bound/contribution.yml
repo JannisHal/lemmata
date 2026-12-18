@@ -195,11 +195,11 @@ contributors:
   - {name: Sebastian Pokutta, orcid: 0000-0001-7365-3000}
 arxiv: "2612.14834"
 note: >-
-  Formalizes Theorems 1.1 and 4.1, the nonnegative-rank lower bound in Corollary 5.1,
-  and Proposition 6.1 of @pelleriti2026superquadratic. Additions to the entry cover graph minors,
-  explicit sparse families, the leading term of the fractional covering number and lower bounds
-  for a single row size. The near-cubic extension bounds, with seven and with three
-  logarithms, are subsequent results, not theorems of the original arXiv version.
+  Formalizes Theorems 1.1 to 1.3 and 4.10, the nonnegative-rank lower bound in Corollary 4.12,
+  Propositions 5.1 and 5.2, and Lemma A.1 and Corollary A.2 of @pelleriti2026near, numbered
+  as in its second arXiv version. The refinement to three logarithms and the sharper covering
+  bounds (the leading term of the fractional covering number, and covers of a single row size)
+  are additions to the entry, not results of the paper.
 abstract: >-
   Every real linear extended formulation of the spanning tree polytope of $K_n$ has
   $\Omega(n^3/(\ln n)^3)$ inequalities, without any symmetry assumption: more than
