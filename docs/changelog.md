@@ -10,6 +10,15 @@ entry shows its own last change and links to the exact commit.
 
 Newest first. Add an item in the same pull request as the change it describes.
 
+## 2026-12-19
+
+- **New entry:** [Association schemes and 2-dimensional Weisfeiler–Leman polynomial factoring](wl-polynomial-factoring/index.md)
+  formalizes the algebraic and association-scheme core of arXiv:1406.3672: the leading-coefficient
+  zero-divisor criterion over split algebras, transpose closure of $2$-Sylow root-difference
+  relations, exact root multiplicities for polynomial matrix multiplication, closed subsets and
+  partitions of association schemes, the singleton-closure primitivity criterion, and primitivity
+  of Schurian schemes.
+
 ## 2026-12-18
 
 - [Nearly logarithmic communication for clique versus stable set](clique-stable-set/index.md)
