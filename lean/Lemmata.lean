@@ -3659,6 +3659,13 @@ public import Lemmata.PlanarSteinerXC.Radial
 public import Lemmata.PlanarSteinerXC.RadialFaces
 public import Lemmata.PlanarSteinerXC.Statement
 public import Lemmata.PlanarSteinerXC.TwoTerminal
+public import Lemmata.RLModelMismatch.Defs
+public import Lemmata.RLModelMismatch.Main
+public import Lemmata.RLModelMismatch.Proof.Bellman
+public import Lemmata.RLModelMismatch.Proof.Example
+public import Lemmata.RLModelMismatch.Proof.Policy
+public import Lemmata.RLModelMismatch.Proof.Rows
+public import Lemmata.RLModelMismatch.Proof.Sampling
 public import Lemmata.RM59.Compute
 public import Lemmata.RM59.Compute.BinaryValues
 public import Lemmata.RM59.Compute.CatalogUniform

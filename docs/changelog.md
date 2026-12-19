@@ -12,6 +12,12 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-19
 
+- **New entry:** [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  checks the true and proxy tabular Bellman contractions and the Q-table bias bound from
+  Roy, Xu and Pokutta (Lemma 3.2 and the fixed-point part of Theorem 3.3). It proves that the
+  proxy table dominates the true one and bounds the value loss of a greedy stationary policy.
+  The mean sampled update is checked; almost-sure convergence of the sampled process is not.
+
 - **New entry:** [Association schemes and 2-dimensional Weisfeiler–Leman polynomial factoring](wl-polynomial-factoring/index.md)
   formalizes the algebraic and association-scheme core of arXiv:1406.3672: the leading-coefficient
   zero-divisor criterion over split algebras, transpose closure of $2$-Sylow root-difference
