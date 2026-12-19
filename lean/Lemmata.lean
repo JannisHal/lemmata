@@ -4700,6 +4700,8 @@ public import Lemmata.VertexCoverLP.Proof.Hyper
 public import Lemmata.VertexCoverLP.Proof.Upper
 public import Lemmata.VertexCoverLP.Proof.VertexCover
 public import Lemmata.VertexCoverLP.Statement
+public import Lemmata.WlPolynomialFactoring.Main
+public import Lemmata.WlPolynomialFactoring.Statement
 public import Lemmata.XCLowerBounds.Correlation
 public import Lemmata.XCLowerBounds.Defs
 public import Lemmata.XCLowerBounds.Main

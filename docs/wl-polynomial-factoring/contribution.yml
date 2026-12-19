@@ -1,0 +1,51 @@
+schema_version: 1
+id: wl-polynomial-factoring
+lean_namespace: Lemmata.WlPolynomialFactoring
+subject: cs.DM
+cross_lists: [math.CO, cs.DS]
+topics: [permutation-groups]
+arxiv: 1406.3672
+note: >-
+  Formalizes the algebraic and association-scheme results of Chapters 2, 3, and Appendix A of @roy2014deterministic.
+abstract: >-
+  We formalize the algebraic and combinatorial core of the 2-dimensional Weisfeiler–Leman approach to
+  deterministic univariate polynomial factoring over finite fields. Over the split algebra
+  $\mathcal{R} \cong \mathbb{F}^n$, differing degrees across idempotent components yield a
+  non-trivial zero-divisor leading coefficient, the $2$-Sylow edge partition on distinct roots is
+  closed under transpose for odd $w$, and the polynomial product encoding matrix multiplication
+  preserves exact root multiplicities equal to $(A_1 A_2)_{j,k}$. On the combinatorial side, we
+  verify that closed subsets of an association scheme correspond to equivalence-relation partitions,
+  characterize primitive schemes via singleton closures, and prove that a Schurian scheme is
+  primitive if and only if the underlying transitive permutation group is primitive.
+contributors:
+  - Aurko Roy
+ai_use: >-
+  Lean 4 formalization, proofs, and MyST documentation drafted with GitHub Copilot CLI and verified
+  by the Lean kernel and Lemmata audit tools.
+pages:
+  - index.md
+exports:
+  - name: Lemmata.WlPolynomialFactoring.leadingCoeff_zero_divisor_of_deg_ne
+    kind: theorem
+    page: index.md
+    label: thm-wl-polynomial-factoring-zero-divisor
+  - name: Lemmata.WlPolynomialFactoring.relTranspose_twoSylowRel
+    kind: theorem
+    page: index.md
+    label: thm-wl-polynomial-factoring-two-sylow-transpose
+  - name: Lemmata.WlPolynomialFactoring.rootMultiplicity_mulColorPolyComp
+    kind: theorem
+    page: index.md
+    label: thm-wl-polynomial-factoring-root-mult
+  - name: Lemmata.WlPolynomialFactoring.isClosedSubset_iff_equivalence
+    kind: theorem
+    page: index.md
+    label: thm-wl-polynomial-factoring-partition
+  - name: Lemmata.WlPolynomialFactoring.isPrimitive_iff_singleton_closure
+    kind: theorem
+    page: index.md
+    label: thm-wl-polynomial-factoring-primitive
+  - name: Lemmata.WlPolynomialFactoring.schurianScheme_isPrimitive_iff
+    kind: theorem
+    page: index.md
+    label: thm-wl-polynomial-factoring-schurian
