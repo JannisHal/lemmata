@@ -1,0 +1,83 @@
+schema_version: 1
+id: reinforcement-learning-model-mismatch
+lean_namespace: Lemmata.RLModelMismatch
+subject: cs.LG
+cross_lists: [stat.ML]
+arxiv: "1706.04711"
+note: >-
+  Formalizes Lemma 3.2 and the fixed-point analysis in Theorem 3.3 of @roy2017reinforcement,
+  with a stationary-policy comparison and the mean of the sampled Q-update.
+abstract: >-
+  In a finite discounted model the simulator row is unknown, but its confidence offsets
+  can be evaluated through a support function. Dropping the simplex constraint can make
+  proxy rows signed. A directed absolute-mass discrepancy $\beta$ gives the Bellman
+  contraction modulus $\vartheta(1+\beta)$ and a relative bound on the error between the
+  proxy and true robust Q-tables. The proxy fixed point dominates the true table even
+  when the proxy map is not monotone. A policy greedy for the proxy loses at most the
+  sup-norm Q error divided by $1-\vartheta$ in stationary robust Bellman value. The
+  expected sampled update equals the relaxed Bellman step; the almost-sure convergence
+  of the sampled process is not asserted here.
+contributors:
+  - {name: Sebastian Pokutta, orcid: "0000-0001-7365-3000"}
+ai_use: >-
+  OpenAI Codex assisted with the mathematical comparison, Lean proofs, and exposition.
+related:
+  - {kind: paper, title: NeurIPS 2017 proceedings version, url: "https://proceedings.neurips.cc/paper/2017/hash/84c6494d30851c63a55cdb8cb047fadd-Abstract.html"}
+pages: [index.md]
+exports:
+  - name: Lemmata.RLModelMismatch.RowSet.support_translate
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-translation
+  - name: Lemmata.RLModelMismatch.RowSet.mismatchBound_iff
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-discrepancy
+  - name: Lemmata.RLModelMismatch.RowSet.support_gap
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-support-gap
+  - name: Lemmata.RLModelMismatch.RowSet.support_lipschitz
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-row-mass
+  - name: Lemmata.RLModelMismatch.Uncertainty.true_q_contracting
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-true-contraction
+  - name: Lemmata.RLModelMismatch.Uncertainty.proxy_q_contracting
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-proxy-contraction
+  - name: Lemmata.RLModelMismatch.tabular_fixed_points
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-fixed-points
+  - name: Lemmata.RLModelMismatch.tabular_q_bias
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-bias
+  - name: Lemmata.RLModelMismatch.Uncertainty.true_q_le_proxy
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-order
+  - name: Lemmata.RLModelMismatch.stationary_greedy_optimal
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-stationary
+  - name: Lemmata.RLModelMismatch.Uncertainty.greedy_policy_loss
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-policy-loss
+  - name: Lemmata.RLModelMismatch.Simulator.sampleUpdate_mean
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-sample-mean
+  - name: Lemmata.RLModelMismatch.Simulator.abs_centeredTarget_le
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-centered-target
+  - name: Lemmata.RLModelMismatch.SignedExample.signed_proxy_example
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-signed-proxy
