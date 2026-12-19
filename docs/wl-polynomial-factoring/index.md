@@ -5,10 +5,23 @@ title: Association schemes and 2-dimensional Weisfeiler–Leman polynomial facto
 ```{include} ../_generated/provenance/wl-polynomial-factoring.md
 ```
 
-This entry formalizes the core algebraic and combinatorial results of @roy2014deterministic
-(Chapters 2, 3, and Appendix A), which relate deterministic univariate polynomial factoring over
-finite fields under the Extended Riemann Hypothesis (ERH) to $2$-dimensional Weisfeiler–Leman
-refinement and association schemes.
+:::{note}
+This entry formalizes algebraic and combinatorial results of Aurko Roy [@roy2014deterministic]
+that relate deterministic univariate polynomial factoring over finite fields under the Extended
+Riemann Hypothesis (ERH) to $2$-dimensional Weisfeiler–Leman refinement and association schemes.
+Result numbers refer to arXiv v3.
+:::
+
+:::{admonition} Errata
+:class: warning
+
+- **Lemma 3.26.** Merely requiring that the family of neighborhoods $X/R$ partition $X$ is
+  not sufficient. In the two-point scheme, take $R$ to consist of the off-diagonal color.
+  The neighborhoods are the two singletons, but $R^*R=\{I\}$ is not contained in $R$.
+  The [formalized statement](#thm-wl-polynomial-factoring-partition) requires the neighborhood
+  relation to be an equivalence relation. In the partition formulation this amounts to also
+  requiring $x\in xR$ for every $x$.
+:::
 
 ## Split algebra and $2$-Sylow edge relations
 
@@ -21,18 +34,19 @@ via evaluation at the roots, with primitive orthogonal idempotents $\mu_1, \dots
 :label: thm-wl-polynomial-factoring-zero-divisor
 
 Let $P \in \mathbb{F}^n[y]$ be a nonzero polynomial with idempotent components
-$P_1, \dots, P_n \in \mathbb{F}[y]$. If there exist $i, j$ such that
-$\deg(P_i) \neq \deg(P_j)$, then the leading coefficient $a \in \mathbb{F}^n$ of $P$ is a
-non-trivial zero divisor: there exist coordinates $u, v$ with $a_u = 0$ and $a_v \neq 0$.
+$P_1, \dots, P_n \in \mathbb{F}[y]$. If two components have different natural-number degrees
+(`natDegree`, which is $0$ for the zero polynomial), then the leading coefficient
+$a \in \mathbb{F}^n$ of $P$ is a non-trivial zero divisor: there are coordinates $u, v$
+with $a_u = 0$ and $a_v \neq 0$.
 ```
 
 ```{prf:proof} of [](#thm-wl-polynomial-factoring-zero-divisor)
 :nonumber:
 
-Because $P \neq 0$, its leading coefficient $a$ has at least one nonzero coordinate $a_v \neq 0$.
-Every component satisfies $\deg(P_k) \le \deg(P)$. Since $\deg(P_i) \neq \deg(P_j)$, at least one
-of them—say $P_u$—has $\deg(P_u) < \deg(P)$, so the $\deg(P)$-th coefficient of $P_u$ vanishes,
-giving $a_u = 0$.
+Because $P \neq 0$, its leading coefficient $a$ has a nonzero coordinate $a_v$. Every component
+has natural-number degree at most that of $P$. Since two component degrees differ, one component
+$P_u$ has strictly smaller degree than $P$. Its coefficient at the degree of $P$ is therefore zero,
+giving $a_u=0$.
 ```
 
 Writing $p - 1 = 2^r w$ with $w$ odd, @roy2014deterministic partitions off-diagonal pairs of roots
@@ -64,7 +78,8 @@ $$
 :label: thm-wl-polynomial-factoring-root-mult
 
 For distinct roots $\xi_1, \dots, \xi_n \in \mathbb{F}$ and any $j, k$, the multiplicity of
-$\xi_j - \xi_k$ as a root of $P_{S_1, S_2, j}(z)$ equals $(A_1 A_2)_{j, k}$.
+$\xi_j - \xi_k$ as a root of $P_{S_1, S_2, j}(z)$ equals $(A_1 A_2)_{j, k}$, where the matrix
+product is taken over $\mathbb{N}$.
 ```
 
 ```{prf:proof} of [](#thm-wl-polynomial-factoring-root-mult)
@@ -111,8 +126,8 @@ symmetry and transitivity yield $z \in xR$, so $r$ coincides with a color in $R$
 ```
 
 An association scheme is *primitive* if its only closed subsets are $\{I\}$ and $S$. Writing $(R)$
-for the intersection of all closed subsets containing $R$, Theorem 3.3 of @roy2014deterministic
-detects non-primitivity by testing singleton closures:
+for the intersection of all closed subsets containing $R$, the proof of Theorem 3.30
+of @roy2014deterministic detects non-primitivity by testing singleton closures:
 
 ```{prf:theorem} Singleton-closure criterion for primitivity
 :label: thm-wl-polynomial-factoring-primitive
@@ -130,7 +145,7 @@ $s \neq I$, so $S = (\{s\}) \subseteq R \subseteq S$.
 ```
 
 Finally, for a transitive action of a group $G$ on a finite non-empty set $X$, the $2$-orbits
-$G \cdot (x, y)$ form the *Schurian* association scheme $(X, G//X)$ (Example 3.2 and Appendix A of
+$G \cdot (x, y)$ form the *Schurian* association scheme (Example 3.22 and Lemma A.1 of
 @roy2014deterministic).
 
 ```{prf:lemma} Primitivity of Schurian schemes
@@ -149,6 +164,12 @@ Closed subsets $R$ of $(X, G//X)$ correspond bijectively via
 $x \sim_R y \iff y \in xR$, with $\{I\}$ corresponding to equality and $G//X$ to the universal
 relation.
 ```
+
+## Coverage
+
+The entry checks the six results above. It works directly in the split algebra $\mathbb{F}^n$;
+the Chinese remainder identification is background. The formalization does not check the full
+factoring procedure, the polynomial-time reduction of Theorem 3.30, or results depending on ERH.
 
 ## Lean formalization
 

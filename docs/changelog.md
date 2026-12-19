@@ -17,7 +17,8 @@ Newest first. Add an item in the same pull request as the change it describes.
   zero-divisor criterion over split algebras, transpose closure of $2$-Sylow root-difference
   relations, exact root multiplicities for polynomial matrix multiplication, closed subsets and
   partitions of association schemes, the singleton-closure primitivity criterion, and primitivity
-  of Schurian schemes.
+  of Schurian schemes. The entry records why Lemma 3.26 needs the neighborhoods to be classes of
+  their own vertices, not just a partition. The Lean results are unchanged.
 
 ## 2026-12-18
 
