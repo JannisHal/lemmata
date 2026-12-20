@@ -10,8 +10,8 @@ numbering:
 :::{note}
 This entry formalizes results of *Reinforcement Learning under Model Mismatch* by Aurko Roy,
 Huan Xu, and Sebastian Pokutta [@roy2017reinforcement]: Lemma 3.2 and the fixed-point part
-of Theorem 3.3, with a stationary-policy comparison and the mean of the sampled Q-update.
-Result numbers refer to arXiv v2.
+of Theorem 3.3, the deterministic content of Remarks 3.4–3.5, and the mean of the sampled
+Q-update. Result numbers refer to arXiv v2.
 :::
 
 :::{admonition} Errata
@@ -29,6 +29,11 @@ Result numbers refer to arXiv v2.
   multiplies the centered next-state term. The [mean update](#lem-reinforcement-learning-model-mismatch-sample-mean)
   and [centered target bound](#lem-reinforcement-learning-model-mismatch-centered-target) use these
   conventions.
+- **Remarks 3.4–3.5.** Use Lemma 3.2's $\ell_1$ discrepancy in Remark 3.4 rather than the
+  weighted expression from Section 4. In Remark 3.5, the nominal and robust fixed points use
+  different continuation values. Their difference is not just the support of the offsets at
+  the robust value: even [a row with no uncertainty](#ex-reinforcement-learning-model-mismatch-safe-row)
+  can have nonzero Q-error. The conclusion about arbitrarily large absolute losses survives.
 :::
 
 ## Finite transition rows and their support values
@@ -149,6 +154,16 @@ At $Q^\star$, the residual of the proxy map is at most
 $\vartheta\beta\|Q^\star\|_\infty$ by the support gap. A contraction bounds the distance
 to its fixed point by the residual divided by one minus its modulus.
 
+```{prf:lemma} When the relaxation is exact (Remark 3.4)
+:label: lem-reinforcement-learning-model-mismatch-exact
+:nonumber:
+
+$\beta=0$ if and only if $U_i=\widehat U_i$ for every state-action pair $i$.
+```
+
+Indeed, a nearest true offset at distance zero must be the proxy offset itself.
+This characterizes equality of the sets, not a necessary condition for equal fixed points.
+
 ## Ordering the tables and comparing stationary policies
 
 ```{prf:theorem} The proxy fixed point is an upper comparison table
@@ -192,6 +207,84 @@ $Q^\star(s,\widetilde\pi(s))-v^\star(s)$. It is nonnegative, and the upper-table
 bounds it by $V_{\widetilde Q}(s)-v^\star(s)\le\|\widetilde Q-Q^\star\|_\infty$.
 The policy-evaluation map contracts by $\vartheta$.
 
+### A sharper guarantee for the selected policy
+
+An arbitrary upper table need not satisfy the Bellman inequality $Bu\le u$. When it does,
+call it a **supersolution**. Write $Q^\pi$ for the true robust cost of taking the indicated
+first action and then following $\pi$: its entries are $c_i+\vartheta\sigma_{p_i+U_i}(v_\pi)$.
+
+```{prf:theorem} True evaluations between two tables
+:label: thm-reinforcement-learning-model-mismatch-sandwich
+:nonumber:
+
+If $Bu\le u$ and $\pi$ is greedy for $u$, then
+$$
+ v^\star\le v_\pi\le V_u,\qquad Q^\star\le Q^\pi\le u.
+$$
+```
+
+The true policy evaluation map sends $V_u$ below itself. Monotonicity and convergence of
+its iterates give the upper value bound. Applying the true row evaluations then bounds
+$Q^\pi$ above by $Bu$ and below by $Q^\star$.
+
+```{prf:theorem} No discount denominator for a supersolution
+:label: thm-reinforcement-learning-model-mismatch-supersolution-loss
+:nonumber:
+
+For the same $u,\pi$,
+$$
+ \|v_\pi-v^\star\|_\infty\le\|u-Q^\star\|_\infty,\qquad
+ \|Q^\pi-Q^\star\|_\infty\le\vartheta\|v_\pi-v^\star\|_\infty.
+$$
+```
+
+The first estimate uses nonexpansiveness of the action minimum. In the second, the first
+action is prescribed in both tables, so the difference only enters at the next state.
+
+```{prf:corollary} The actual proxy-greedy policy (Definition 3.1)
+:label: cor-reinforcement-learning-model-mismatch-actual-policy
+:nonumber:
+
+For any discrepancy bound $b\ge0$ with $\vartheta(1+b)<1$, every policy $\hat\pi$ greedy for
+$\widehat Q$ satisfies the two pointwise comparisons with $u=\widehat Q$ and
+$$
+ \|v_{\hat\pi}-v^\star\|_\infty\le\|\widehat Q-Q^\star\|_\infty,\qquad
+ \|Q^{\hat\pi}-Q^\star\|_\infty
+ \le \frac{\vartheta^2 b}{1-\vartheta(1+b)}\|Q^\star\|_\infty.
+$$
+```
+
+Indeed $B\widehat Q\le\widehat B\widehat Q=\widehat Q$. This applies to every tie-breaking
+choice at the fixed point; it does not assert that a sequence of greedy actions stabilizes.
+
+### Why nominal learning can fail
+
+```{prf:example} A policy gap at zero proxy mismatch (Remark 3.5)
+:label: ex-reinforcement-learning-model-mismatch-nominal
+:nonumber:
+
+Take $m>0$ and $\vartheta=1/2$. In state zero, both simulator actions stay put. The risky
+action is free but nature can send the agent to state one instead. The safe action costs
+$m/4$ and has no uncertainty. State one is absorbing with cost $m$ for either action. The
+proxy is exact ($\beta=0$). In order (risky, safe, either action at state one), the tables are
+$$
+ Q^{\rm nom}=(0,m/4,2m),\qquad Q^\star=(m,m/2,2m).
+$$
+The nominal selector takes the risky action, the robust selector the safe one. In the true
+robust evaluation the nominal selector loses $m/2$ at state zero.
+```
+
+This family gives arbitrarily large absolute losses by scaling costs, not with a fixed
+cost bound and fixed discount.
+
+```{prf:example} A change in the continuation alone
+:label: ex-reinforcement-learning-model-mismatch-safe-row
+:nonumber:
+
+For the safe action at zero the support of the proxy offsets at $v^\star$ is zero, yet
+$|Q^{\rm nom}(0,\mathrm{safe})-Q^\star(0,\mathrm{safe})|=m/4>0$.
+```
+
 ## What the simulator update computes in mean
 
 Hold the table $Q$ fixed before sampling. The target for next state $j$ is
@@ -232,18 +325,26 @@ Q-tables are $(4/3,0)$ and $(8/5,0)$, with sup-norm error $4/15$.
 
 - The [one-sided fixed-point comparison](#thm-reinforcement-learning-model-mismatch-order)
   does not need monotonicity of the proxy. This yields a [separate greedy-policy value bound](#thm-reinforcement-learning-model-mismatch-policy-loss)
-  with one copy of the sup-norm table error, in addition to the paper's relative Q-factor bound.
+  with one copy of the sup-norm table error in the numerator.
+- The [supersolution comparison](#thm-reinforcement-learning-model-mismatch-sandwich) and
+  [loss bound](#thm-reinforcement-learning-model-mismatch-supersolution-loss) remove the
+  $1/(1-\vartheta)$ loss for Bellman supersolutions. For the
+  [actual proxy-greedy policy](#cor-reinforcement-learning-model-mismatch-actual-policy), the
+  relative Q-error coefficient improves by a factor $\vartheta$ over the proxy-table bound.
+- The [two-state family](#ex-reinforcement-learning-model-mismatch-nominal) quantifies the true
+  policy loss from ignoring uncertainty even when the proxy introduces no mismatch.
 :::
 
 **Differences from the paper.** Nonempty compact row sets make attainment explicit. The
 finite-dimensional discrepancy can equivalently be supplied through comparison witnesses.
-Policy value here means the fixed point of the true stationary policy's Bellman map, not
-an error criterion defined on the learned Q-table.
+Stationary policy value means the fixed point of the true policy's Bellman map. We distinguish
+its first-action table from the learned proxy table.
 
 ## Coverage
 
 The entry checks the support calculation and discrepancy of Lemma 3.2, the deterministic
-analysis behind Theorem 3.3, and the finite-sum mean of its sampled target. It does not
+analysis behind Theorem 3.3, the finite-sum mean of its sampled target, and the deterministic
+claims of Remarks 3.4–3.5 with the correction above. It does not
 formalize the trajectory-based minimax theorem cited in Section 2, the stochastic
 approximation convergence of Theorem 3.3, SARSA or TD, or the projected and nonlinear
 methods and experiments of Sections 4 and 5. Neither the support functions nor the simulator

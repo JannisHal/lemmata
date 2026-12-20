@@ -133,6 +133,65 @@ theorem greedy_policy_loss {q qhat : QTable S A} (hq : IsFixedPt (M.bellmanQ C.t
       rw [dist_eq_norm, norm_sub_rev]
       exact hres
 
+/-- Take the indicated first action and then follow π in the true robust model. -/
+noncomputable def policyQ (π : S → A) : QTable S A :=
+  M.bellmanRows C.trueOffsets (C.policyValue π)
+
+/-- A Bellman supersolution bounds both true evaluations of its greedy policy.
+In particular the result needs neither a contractive nor a monotone proxy map. -/
+theorem supersolution_policy_sandwich {q u : QTable S A}
+    (hq : IsFixedPt (M.bellmanQ C.trueOffsets) q) (hu : M.bellmanQ C.trueOffsets u ≤ u)
+    {π : S → A} (hπ : IsGreedy π u) :
+    (greedyValues q ≤ C.policyValue π ∧ C.policyValue π ≤ greedyValues u) ∧
+    (q ≤ C.policyQ π ∧ C.policyQ π ≤ u) := by
+  have hv : C.policyValue π ≤ greedyValues u :=
+    fixed_le_of_map_le (C.true_policy_contracting π) (C.true_policy_mono π)
+      (fun s => (hu (s, π s)).trans (hπ s).le) (C.policyValue_fixed π)
+  have hlo := C.optimal_le_policy_value hq π
+  exact ⟨⟨hlo, hv⟩, hq.eq.ge.trans (C.true_rows_mono hlo), (C.true_rows_mono hv).trans hu⟩
+
+/-- The state value loses at most one copy of the supersolution error. Taking a
+prescribed action first discounts the remaining policy error once more. -/
+theorem supersolution_policy_loss {q u : QTable S A}
+    (hq : IsFixedPt (M.bellmanQ C.trueOffsets) q) (hu : M.bellmanQ C.trueOffsets u ≤ u)
+    {π : S → A} (hπ : IsGreedy π u) :
+    ‖C.policyValue π - greedyValues q‖ ≤ ‖u - q‖ ∧
+    ‖C.policyQ π - q‖ ≤ M.discount * ‖C.policyValue π - greedyValues q‖ := by
+  obtain ⟨hl, hh⟩ := (C.supersolution_policy_sandwich hq hu hπ).1
+  constructor
+  · apply le_trans _ (greedyValues_nonexpansive u q)
+    apply (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr
+    intro s
+    refine le_trans ?_ (norm_le_pi_norm (greedyValues u - greedyValues q) s)
+    simp only [Pi.sub_apply, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr (hl s)),
+      abs_of_nonneg (sub_nonneg.mpr ((hl s).trans (hh s)))]
+    exact sub_le_sub (hh s) le_rfl
+  · have h := M.bellmanRows_lipschitz C.trueOffsets (show 0 ≤ (1 : ℝ) by norm_num)
+      C.true_mass (C.policyValue π) (greedyValues q)
+    change ‖C.policyQ π - M.bellmanQ C.trueOffsets q‖ ≤ _ at h
+    rwa [hq.eq, mul_one] at h
+
+/-- Definition 3.1 for the true evaluation of a proxy-greedy selector. In contrast
+with the learned proxy table itself, its Q-error has an extra discount factor. -/
+theorem proxy_policy_guarantee {β : ℝ} (hβ : 0 ≤ β) (hnear : C.MismatchBound β)
+    (hsmall : M.discount * (1 + β) < 1) {q qhat : QTable S A}
+    (hq : IsFixedPt (M.bellmanQ C.trueOffsets) q)
+    (hhat : IsFixedPt (M.bellmanQ C.proxyOffsets) qhat)
+    {π : S → A} (hπ : IsGreedy π qhat) :
+    (greedyValues q ≤ C.policyValue π ∧ C.policyValue π ≤ greedyValues qhat) ∧
+    (q ≤ C.policyQ π ∧ C.policyQ π ≤ qhat) ∧
+    ‖C.policyValue π - greedyValues q‖ ≤ ‖qhat - q‖ ∧
+    ‖C.policyQ π - q‖ ≤ M.discount * (M.discount * β * ‖q‖ / (1 - M.discount * (1 + β))) := by
+  have hs : M.bellmanQ C.trueOffsets qhat ≤ qhat := by
+    intro i
+    have h := (C.bellmanQ_gap hβ hnear qhat i).1
+    rw [hhat.eq] at h
+    exact sub_nonneg.mp h
+  obtain ⟨hv, ht⟩ := C.supersolution_policy_sandwich hq hs hπ
+  obtain ⟨h₁, h₂⟩ := C.supersolution_policy_loss hq hs hπ
+  exact ⟨hv, ht, h₁, h₂.trans (mul_le_mul_of_nonneg_left
+    (h₁.trans (C.proxy_bias hβ hnear hsmall hq hhat)) M.discount_nonneg)⟩
+
 end Uncertainty
 
 end Lemmata.RLModelMismatch

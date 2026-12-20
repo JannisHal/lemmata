@@ -10,6 +10,13 @@ entry shows its own last change and links to the exact commit.
 
 Newest first. Add an item in the same pull request as the change it describes.
 
+## 2026-12-20
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  bounds the true value and Q-factors of a proxy-greedy policy using the Bellman supersolution
+  inequality. It proves Remark 3.4's zero-discrepancy criterion and corrects Remark 3.5 with a
+  two-state example of arbitrarily large absolute policy loss as costs scale.
+
 ## 2026-12-19
 
 - **New entry:** [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)

@@ -244,4 +244,27 @@ lemma Uncertainty.beta_nonneg (C : Uncertainty M) : 0 ≤ C.beta := by
   exact ((C.trueOffsets i).mismatch_nonneg (C.proxyOffsets i)).trans
     (Finset.le_sup' (fun j => (C.trueOffsets j).mismatch (C.proxyOffsets j)) (Finset.mem_univ i))
 
+/-- Remark 3.4: with nested compact sets, zero discrepancy means no relaxation at any row. -/
+theorem Uncertainty.beta_zero_iff (C : Uncertainty M) :
+    C.beta = 0 ↔ ∀ i, (C.trueOffsets i).carrier = (C.proxyOffsets i).carrier := by
+  constructor
+  · intro h i
+    apply Set.Subset.antisymm (C.true_subset_proxy i)
+    intro y hy
+    obtain ⟨x, hx, hxy⟩ := C.mismatchBound_beta i y hy
+    rw [h] at hxy
+    have he : y = x := by
+      funext j
+      have hj : |(y - x) j| ≤ rowL1 (y - x) :=
+        Finset.single_le_sum (fun k _ => abs_nonneg ((y - x) k)) (Finset.mem_univ j)
+      exact sub_eq_zero.mp (abs_nonpos_iff.mp (hj.trans hxy))
+    exact he.symm ▸ hx
+  · intro h
+    apply le_antisymm _ C.beta_nonneg
+    apply Finset.sup'_le
+    intro i _
+    apply ((C.trueOffsets i).mismatchBound_iff (C.proxyOffsets i) 0).mp
+    intro y hy
+    exact ⟨y, (h i).symm ▸ hy, by simp [rowL1]⟩
+
 end Lemmata.RLModelMismatch

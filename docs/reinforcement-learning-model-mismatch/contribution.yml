@@ -6,15 +6,18 @@ cross_lists: [stat.ML]
 arxiv: "1706.04711"
 note: >-
   Formalizes Lemma 3.2 and the fixed-point analysis in Theorem 3.3 of @roy2017reinforcement,
-  with a stationary-policy comparison and the mean of the sampled Q-update.
+  with the deterministic conclusions of Remarks 3.4–3.5, a stationary-policy comparison and
+  the mean of the sampled Q-update.
 abstract: >-
   In a finite discounted model the simulator row is unknown, but its confidence offsets
   can be evaluated through a support function. Dropping the simplex constraint can make
   proxy rows signed. A directed absolute-mass discrepancy $\beta$ gives the Bellman
   contraction modulus $\vartheta(1+\beta)$ and a relative bound on the error between the
   proxy and true robust Q-tables. The proxy fixed point dominates the true table even
-  when the proxy map is not monotone. A policy greedy for the proxy loses at most the
-  sup-norm Q error divided by $1-\vartheta$ in stationary robust Bellman value. The
+  when the proxy map is not monotone. A policy greedy for the proxy fixed point loses at
+  most the sup-norm table error in true stationary value and at most $\vartheta$ times
+  that error in its true first-action table. A two-state family shows how nominal learning
+  can select a costly action even when the proxy is exact. The
   expected sampled update equals the relaxed Bellman step; the almost-sure convergence
   of the sampled process is not asserted here.
 contributors:
@@ -57,6 +60,10 @@ exports:
     kind: theorem
     page: index.md
     label: thm-reinforcement-learning-model-mismatch-bias
+  - name: Lemmata.RLModelMismatch.Uncertainty.beta_zero_iff
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-exact
   - name: Lemmata.RLModelMismatch.Uncertainty.true_q_le_proxy
     kind: theorem
     page: index.md
@@ -69,6 +76,26 @@ exports:
     kind: theorem
     page: index.md
     label: thm-reinforcement-learning-model-mismatch-policy-loss
+  - name: Lemmata.RLModelMismatch.Uncertainty.supersolution_policy_sandwich
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-sandwich
+  - name: Lemmata.RLModelMismatch.Uncertainty.supersolution_policy_loss
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-supersolution-loss
+  - name: Lemmata.RLModelMismatch.Uncertainty.proxy_policy_guarantee
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-actual-policy
+  - name: Lemmata.RLModelMismatch.NominalExample.nominal_policy_loss
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-nominal
+  - name: Lemmata.RLModelMismatch.NominalExample.safe_row_counterexample
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-safe-row
   - name: Lemmata.RLModelMismatch.Simulator.sampleUpdate_mean
     kind: theorem
     page: index.md

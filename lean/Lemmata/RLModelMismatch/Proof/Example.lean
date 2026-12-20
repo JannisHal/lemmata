@@ -68,7 +68,7 @@ private lemma mismatch_one : confidence.MismatchBound 1 := by
     subst y
     norm_num [rowL1]
 
-private lemma support_zero (v : StateValues (Fin 2)) : zeroRows.support v = 0 := by
+lemma support_zero (v : StateValues (Fin 2)) : zeroRows.support v = 0 := by
   apply le_antisymm
   · apply zeroRows.support_le v
     intro p hp
