@@ -3,7 +3,6 @@ module
 public import Lemmata.RLModelMismatch.Proof.Independent
 public import Lemmata.RLModelMismatch.Proof.SampledSarsa
 public import Lemmata.RLModelMismatch.Proof.Example
-public import Mathlib.Analysis.PSeries
 
 @[expose] public section
 
@@ -183,12 +182,8 @@ theorem independent_loss {δ : ℝ} (hd : 0 < δ) (hd₁ : δ ≤ 1) : (
       (fun n (ω : ℕ × (Fin 2 × Bool) → Fin 2 × Bool × Bool) i => ω (n,i))
     ∀ᵐ ω ∂μ, ∀ᶠ n in atTop, ∀ π, IsGreedy π (q n ω) →
       ‖C.policyQ π - C.robustQ‖ = δ/48 ∧ ‖C.policyQ π - C.robustQ‖ > 0) := by
-  have ha : RobbinsMonro (fun n => 1 / (n + 1 : ℝ)) := by
-    refine ⟨fun _ => by positivity, Real.tendsto_sum_range_one_div_nat_succ_atTop, ?_⟩
-    have hs := (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_pow.mpr (by decide : 1 < 2))
-    simpa [div_pow] using hs
   have hX := (product_sampling _ ((model δ).sarsaLaw_prob hd.le hd₁)).2
-  filter_upwards [sampled_policy_gap hd hd₁ hX ha 0] with ω hw
+  filter_upwards [sampled_policy_gap hd hd₁ hX RobbinsMonro.harmonic 0] with ω hw
   filter_upwards [hw.2] with n hn
   intro π hπ
   have he := (hn π hπ).2.2

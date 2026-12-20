@@ -1,6 +1,7 @@
 module
 
 public import Lemmata.RLModelMismatch.Proof.FiniteSampling
+public import Mathlib.Analysis.PSeries
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.Independence.InfinitePi
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
@@ -12,6 +13,12 @@ open MeasureTheory ProbabilityTheory Filter
 noncomputable section
 
 variable {I J : Type*} [Fintype J] [MeasurableSpace J] [MeasurableSingletonClass J]
+
+/-- A concrete step sequence for the independent sampling examples. -/
+lemma RobbinsMonro.harmonic : RobbinsMonro (fun n => 1 / (n + 1 : ℝ)) := by
+  refine ⟨fun _ => by positivity, Real.tendsto_sum_range_one_div_nat_succ_atTop, ?_⟩
+  have hs := (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_pow.mpr (by decide : 1 < 2))
+  simpa [div_pow] using hs
 
 def rowPMF (p : J → ℝ) (hp : IsProbabilityRow p) : PMF J :=
   PMF.ofFintype (fun j => ENNReal.ofReal (p j)) (by

@@ -13,8 +13,8 @@ Huan Xu, and Sebastian Pokutta [@roy2017reinforcement]: Lemma 3.2, Theorem 3.3 f
 simulator samples, and the deterministic content of Remarks 3.4–3.5. It also proves the
 trajectory minimax result credited there to Arnab Nilim and Laurent El Ghaoui (Theorem 2.2)
 under rectangular uncertainty. For a fixed policy it treats weighted projection
-(Lemma 4.2, Theorem 4.3 and Corollary 4.4) and extends it to a one-transition TD update.
-It gives counterexamples and corrected sampled results for Corollary 3.6 and Theorem 3.9. In
+(Lemma 4.2, Theorem 4.3 and Corollary 4.4) and extends it to two one-transition updates:
+projected TD in value space and ordinary TD(0) in parameter space. It gives counterexamples and corrected sampled results for Corollary 3.6 and Theorem 3.9. In
 Section 4.2 it checks a corrected directional form of Lemma 4.5 and examines the formulas
 used in Theorem 4.6 and Corollary 4.7. Result numbers refer to arXiv v2.
 :::
@@ -80,6 +80,11 @@ used in Theorem 4.6 and Corollary 4.7. Result numbers refer to arXiv v2.
   sampled algorithms. Even with the correct [stationary law at each time](#ex-reinforcement-learning-model-mismatch-pair-law),
   a trajectory [can miss a state forever](#ex-reinforcement-learning-model-mismatch-stationary-failure).
   This is a sampling obstruction, not a counterexample to the deterministic corollary.
+- **Opening of Section 4.2.** On-policy sampling does not by itself give convergence
+  to $v_\pi$ with linear features. The [constant-feature example](#ex-reinforcement-learning-model-mismatch-on-policy)
+  rules out that limit on every path. The [linear TD theorem](#thm-reinforcement-learning-model-mismatch-linear-limit)
+  gives a projected fixed point; recovering the true value requires more, for example
+  exact uncertainty and representability.
 - **Section 4.2 and Lemma 4.5.** The tangent Gram matrix is $\Phi^\top\Xi\Phi$. With
   projection onto the tangent *space through zero*, the losses in (119) and (120)
   [can differ](#ex-reinforcement-learning-model-mismatch-losses). For (120) project the
@@ -1416,6 +1421,228 @@ The unvisited coordinate remains zero. After the first observation the next pair
 so the conditional law above fails. The example does not address sampling from an ergodic
 chain with additional visitation or mixing hypotheses.
 
+## Ordinary linear TD(0) with redundant features
+
+Let $H$ be a finite-dimensional real inner product space, $\phi_i\in H$ and
+$(\Phi\theta)_i=\langle\phi_i,\theta\rangle$. Put $K=\operatorname{range}\Phi$,
+$U=(\ker\Phi)^\perp$ and $F=\Pi\widehat T$. Use the same one-transition conditional law,
+TD error $D$ and Robbins–Monro steps as above. The next update uses the **feature itself**,
+not the weighted evaluation vector $g_i$.
+
+```{prf:lemma} Ordinary parameter update
+:label: lem-reinforcement-learning-model-mismatch-linear-step
+:nonumber:
+
+Starting from $\theta_0$, the iterates satisfy $\theta_n-\theta_0\in U$ and
+$$
+ \theta_{n+1}=\theta_n+a_nD(\Phi\theta_n,(I_n,J_n))\phi_{I_n}.
+$$
+```
+
+Each $\phi_i$ is orthogonal to the kernel of $\Phi$. Thus only the component of the
+parameter in $U$ can change. Neither a projection nor a Gram inverse occurs in the update.
+
+```{prf:lemma} Mean parameter increment
+:label: lem-reinforcement-learning-model-mismatch-linear-mean
+:nonumber:
+
+The mean of $D(\Phi\theta,(i,j))\phi_i$ under the pair law is
+$$
+ f(\theta)=\Phi^\top\Xi\big(F(\Phi\theta)-\Phi\theta\big),
+ \qquad \Xi=\operatorname{diag}(\xi).
+$$
+```
+
+Here $\Phi^\top\Xi$ is the adjoint of the feature map for the weighted inner product.
+It takes $g_i$ to $\phi_i$, so applying it to the projected value increment gives the
+ordinary parameter increment, sample by sample.
+
+### Which parameter does TD select?
+
+We now need only **restricted contraction**: $\|Fx-Fy\|_\xi\le k\|x-y\|_\xi$ for
+$x,y\in K$ with $0\le k<1$. No condition is imposed on the behavior of $F$ outside $K$.
+
+```{prf:lemma} Restricted fixed point
+:label: lem-reinforcement-learning-model-mismatch-restricted-fixed
+:nonumber:
+
+Under restricted contraction, $F$ has a unique fixed point $u\in K$.
+```
+
+Indeed, $F\circ\Pi$ contracts on the whole space and has the same fixed points as $F$.
+
+```{prf:theorem} Almost-sure parameter and value convergence
+:label: thm-reinforcement-learning-model-mismatch-linear-limit
+:nonumber:
+
+Under restricted contraction, the conditional pair law and the step assumptions above,
+from every deterministic $\theta_0$ there is a parameter $\theta_*$ representing $u$ such
+that almost surely $\theta_n\to\theta_*$ and $\Phi\theta_n\to u$. Every $w$ with
+$\Phi w=u$ satisfies
+$$
+ \|\theta_0-w\|^2=\|\theta_0-\theta_*\|^2+\|\theta_*-w\|^2.
+$$
+```
+
+Thus the limit is the unique representative closest to the initialization. Starting at
+zero selects the minimum-norm representative. To see the geometry, write any solution as
+$w$ and add to it the orthogonal projection of $\theta_0-w$ onto $\ker\Phi$. This gives
+$\theta_*$, the only representative in $\theta_0+U$. The following estimates show why
+the stochastic iteration reaches it.
+
+```{prf:lemma} Negative mean drift on the observable directions
+:label: lem-reinforcement-learning-model-mismatch-linear-drift
+:nonumber:
+
+Under restricted contraction, for any representative $v$ of $u$ there are $m>0$ and
+$L\in\mathbb R$ such that, whenever $\theta-v\in U$,
+$$
+ \langle\theta-v,f(\theta)\rangle\le -m\|\theta-v\|^2,
+ \qquad \|f(\theta)\|\le L\|\theta-v\|.
+$$
+```
+
+The first inner product is at most $-(1-k)\|\Phi(\theta-v)\|_\xi^2$ by the mean
+identity and Cauchy–Schwarz. On $U$ the scaled feature map is injective, so its inverse
+on its image is bounded. This is where the proof avoids assuming full column rank.
+
+```{prf:lemma} A contractive auxiliary step
+:label: lem-reinforcement-learning-model-mismatch-drift-step
+:nonumber:
+
+For $m>0$ and real $L$ one can choose $\eta>0$ and $0\le q<1$ so that
+$\langle h,y\rangle\le-m\|h\|^2$ and $\|y\|\le L\|h\|$ imply
+$\|h+\eta y\|\le q\|h\|$.
+```
+
+Expand the squared norm and take $\eta=m/(1+m^2+L^2)$ and $q=\sqrt{1-\eta m}$.
+The auxiliary step is used only in the proof.
+
+```{prf:theorem} Sampled drift on an invariant affine space
+:label: thm-reinforcement-learning-model-mismatch-affine
+:nonumber:
+
+In finite-dimensional $H$, let $x_0\in v+U$ be deterministic, $U$ a linear subspace,
+and $x_{n+1}=x_n+a_nY(x_n,Z_n)$. Let the observations have a fixed conditional law on
+a finite set given the past, revealed by the next step. Suppose $Y(x,z)\in U$ and its
+mean $f(x)$ satisfies the two drift inequalities above on $v+U$. If
+$\|Y(x,z)-f(x)\|\le C(1+\|x-v\|)$ for all $x,z$, then with Robbins–Monro steps
+$x_n\to v$ almost surely.
+```
+
+For the proof, project the displacement onto $U$ before forming the auxiliary target.
+This extends the contraction toward zero to the whole space without changing the actual
+recursion on $v+U$. In finite coordinates apply the
+[change-of-norm theorem](#thm-reinforcement-learning-model-mismatch-equivalent) with
+steps $a_n/\eta$. For linear TD the centered growth bound follows from the value-space
+bound by applying the bounded linear maps $\Phi$ and $\Phi^\top\Xi$.
+
+### What restricted contraction does not control
+
+```{prf:corollary} Ordinary TD under the column condition
+:label: cor-reinforcement-learning-model-mismatch-linear-error
+:nonumber:
+
+With the conditional sampling and steps above, the column condition and row bounds with
+$k=c+\vartheta\|b\|_\xi<1$ yield an almost-sure parameter limit $\theta_*$ representing
+$u$. For the same $\Delta$ and $r$ as in the projected estimate,
+$$
+ \|\Phi\theta_*-v_\pi\|_\xi\le
+ \frac{k\Delta+\sqrt{\Delta^2+(1-k^2)r^2}}{1-k^2}.
+$$
+```
+
+The column condition controls comparisons with $v_\pi$ even outside $K$. With only a
+restricted contraction, a different estimate is available.
+
+```{prf:theorem} Residual bound under restricted contraction
+:label: thm-reinforcement-learning-model-mismatch-residual
+:nonumber:
+
+For any comparator $v$, set $z=\Pi v$ and $s=\|Fz-z\|_\xi$. Then
+$$
+ \|u-v\|_\xi^2\le\|v-z\|_\xi^2+\left(\frac{s}{1-k}\right)^2.
+$$
+```
+
+Compare $u=Fu$ to $Fz$, both in $K$, to get $\|u-z\|_\xi\le s/(1-k)$. The other
+component $v-z$ is orthogonal to $K$.
+
+### A two-state family attaining the residual bound
+
+For $0<p<1$ take $\xi=(p,1-p)$, discount $1/2$, costs $(1,2)$ for either action and no
+uncertainty. The exploration action draws the next state from $\xi$ at both states.
+The other action sends both states to zero. Use the same feature $(1,1)$ at each state,
+so the representable values are constants and the two coefficients are redundant.
+First evaluate the policy that always sends the process to zero.
+
+```{prf:example} Contraction only on the feature range
+:label: ex-reinforcement-learning-model-mismatch-restricted
+:nonumber:
+
+On $K$, $F$ is $1/2$-Lipschitz. If $p<1/4$, there is an $x$ with
+$\|Fx-F0\|_\xi>\|x\|_\xi$.
+```
+
+Both coordinates of $Fx$ equal $2-p+x_0/2$. Taking $x=(1,0)$ gives an input norm
+$\sqrt p$ but an output difference of norm $1/2$.
+
+```{prf:example} One value and multiple parameters
+:label: ex-reinforcement-learning-model-mismatch-redundant
+:nonumber:
+
+The true value is $(2,3)$. A prediction is a projected fixed point exactly when it is
+constant $4-2p$. Besides the equal split $(2-p,2-p)$ there is another representative.
+```
+
+```{prf:theorem} Independent samples select the equal split
+:label: thm-reinforcement-learning-model-mismatch-equal-split
+:nonumber:
+
+For **any** stationary deterministic policy in this family, draw independent pairs
+with the specified law, initialize at zero and use $a_n=1/(n+1)$. Almost surely
+$\theta_n\to(2-p,2-p)$ and both predicted values tend to $4-2p$.
+```
+
+Both actions act identically on constant continuation values. This explains why the
+predicted limit is independent of the policy even though the true value is not.
+
+```{prf:example} Exact approximation factor
+:label: ex-reinforcement-learning-model-mismatch-ratio
+:nonumber:
+
+For the policy sending both states to zero let $e=\|u-v_\pi\|_\xi$ and
+$r=\|v_\pi-\Pi v_\pi\|_\xi$. Then $e^2=1-p$, $r^2=p(1-p)>0$ and $e/r=1/\sqrt p$.
+```
+
+```{prf:corollary} No uniform approximation factor
+:label: cor-reinforcement-learning-model-mismatch-amplification
+:nonumber:
+
+For every $B\ge0$ some member with $p<1/4$ satisfies $e>Br$, despite the same
+restricted contraction factor $1/2$ and zero mismatch.
+```
+
+```{prf:example} Equality in the residual bound
+:label: ex-reinforcement-learning-model-mismatch-residual-equality
+:nonumber:
+
+For this policy $s=(1-p)/2$ and $e^2=r^2+(s/(1-1/2))^2$.
+```
+
+```{prf:example} On-policy sampling cannot repair nonrepresentability
+:label: ex-reinforcement-learning-model-mismatch-on-policy
+:nonumber:
+
+Switch to the exploration action at both states. Its transition kernel is the reference
+kernel itself, but $v_\pi=(3-p,4-p)$. No sequence of constant predictions can converge
+to this value, whatever the sampling scheme.
+```
+
+This last obstruction is independent of redundant parameters: a single scalar feature
+representing constants has the same limitation. It is not a failure of convergence to
+the projected solution.
+
 ## Nonlinear features: which loss is being differentiated?
 
 At a fixed parameter let $v$ be the current value, $y=\widehat T v$ the target and $r=y-v$
@@ -1622,6 +1849,15 @@ $t=0$ for every fast weight. Yet the derivative of $(t-(1/2+t/2))^2$ there is $-
   explicit conditional sampling. Its [limit error](#thm-reinforcement-learning-model-mismatch-sampled-projection)
   obeys the deterministic estimates. A [stationary counterexample](#ex-reinforcement-learning-model-mismatch-stationary-failure)
   distinguishes these assumptions from equality of the one-time marginals.
+- [Ordinary linear TD](#thm-reinforcement-learning-model-mismatch-linear-limit) uses no
+  Gram inverse and converges to the representative closest to the initialization, even
+  for redundant features. It needs contraction only on the feature range. Under that
+  weaker hypothesis the [residual bound](#thm-reinforcement-learning-model-mismatch-residual)
+  is [attained](#ex-reinforcement-learning-model-mismatch-residual-equality), while the
+  [ratio to best approximation](#ex-reinforcement-learning-model-mismatch-ratio) is
+  [unbounded](#cor-reinforcement-learning-model-mismatch-amplification). The
+  [column condition](#cor-reinforcement-learning-model-mismatch-linear-error) restores
+  the explicit model and approximation bound.
 - The [loss decomposition](#lem-reinforcement-learning-model-mismatch-split) quantifies the
   missing term in (119)–(120). The [moving-subspace derivative](#thm-reinforcement-learning-model-mismatch-moving)
   works without a feature basis or nonsingular Gram matrix when the required curves are
@@ -1636,8 +1872,9 @@ The trajectory game explicitly assumes rectangular true rows and deterministic s
 with public memory. The stationary Bellman evaluation equals the attained worst-case
 expected return. We distinguish its first-action table from the learned proxy table.
 Sampled training results use explicit conditional laws, a deterministic start and
-deterministic steps. Tabular simulation updates all rows synchronously. Projected TD
-instead uses a single state-successor pair and the exact weighted evaluation vectors.
+deterministic steps. Tabular simulation updates all rows synchronously. Both linear
+TD variants use one state-successor pair. The projected value update uses exact weighted
+evaluation vectors; the ordinary parameter update uses only the sampled feature and TD error.
 The [independent construction](#thm-reinforcement-learning-model-mismatch-product-law)
 is one realization, not an independence assumption. For SARSA, deployment means taking
 a greedy action without the training coin.
@@ -1653,9 +1890,10 @@ forward traces. The SARSA counterexamples distinguish a shifted table from a str
 worse greedy policy, and include a concrete run with independent draws. The results do
 not cover asynchronous visitation, arbitrary random stopping or general eligibility
 processes. Lemma 4.2, Theorem 4.3 and Corollary 4.4 cover deterministic projection for
-a fixed policy. The sampled extension proves convergence for the stated value-space
-TD update, not arbitrary feature-coordinate updates, LSTD, LSPE, Markov sampling or an
-outer policy-improvement loop. Section 4.2 covers a corrected directional Lemma 4.5, finite-law
+a fixed policy. The sampled extensions cover the stated value-space update and ordinary
+linear TD(0) with fresh conditional pairs, not sampled LSTD, LSPE, a general Markov-chain
+sampling theorem or an outer policy-improvement loop. Section 4.2 covers a corrected
+directional Lemma 4.5, finite-law
 mean identities and explicit checks of the printed formulas. It does not formalize the
 projected ODE, two-timescale convergence in Theorem 4.6 or Corollary 4.7, or convergence
 to local minima. Executable simulators, oracle costs and experiments are also outside

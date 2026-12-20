@@ -5,6 +5,7 @@ public import Lemmata.RLModelMismatch.Proof.Sampling
 public import Lemmata.RLModelMismatch.Proof.Example
 public import Lemmata.RLModelMismatch.Proof.Nominal
 public import Lemmata.RLModelMismatch.Proof.ProjectedExample
+public import Lemmata.RLModelMismatch.Proof.LinearExample
 public import Lemmata.RLModelMismatch.Proof.Sarsa
 public import Lemmata.RLModelMismatch.Proof.Trace
 public import Lemmata.RLModelMismatch.Proof.TraceExample

@@ -13,6 +13,13 @@ Newest first. Add an item in the same pull request as the change it describes.
 ## 2026-12-20
 
 - [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  proves almost-sure convergence of ordinary linear TD(0) with fresh pairs, even for
+  redundant features. The limit is the closest parameter to the initialization among
+  those representing the projected solution. A two-state family attains the residual
+  bound and shows why contraction on representable values alone cannot control the
+  approximation factor. Even on-policy sampling need not recover the true value.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
   replaces edge-by-edge domination by a bound on total incoming mass for weighted
   projection. Under domination the exact-model Bellman coefficient $\sqrt{\vartheta\alpha}$
   is sharp. Without a smallness test the bound in Corollary 4.4 can be negative.
