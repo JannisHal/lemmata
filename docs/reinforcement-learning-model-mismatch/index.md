@@ -11,7 +11,8 @@ numbering:
 This entry formalizes results of *Reinforcement Learning under Model Mismatch* by Aurko Roy,
 Huan Xu, and Sebastian Pokutta [@roy2017reinforcement]: Lemma 3.2 and the fixed-point part
 of Theorem 3.3, the deterministic content of Remarks 3.4–3.5, and the mean of the sampled
-Q-update. Result numbers refer to arXiv v2.
+Q-update. For a fixed policy it also treats weighted projection (Lemma 4.2, Theorem 4.3
+and Corollary 4.4). Result numbers refer to arXiv v2.
 :::
 
 :::{admonition} Errata
@@ -34,6 +35,13 @@ Q-update. Result numbers refer to arXiv v2.
   different continuation values. Their difference is not just the support of the offsets at
   the robust value: even [a row with no uncertainty](#ex-reinforcement-learning-model-mismatch-safe-row)
   can have nonzero Q-error. The conclusion about arbitrarily large absolute losses survives.
+- **Section 4.1.** The weighted sum of squares is the *square* of the norm. Require positive
+  stationary weights. In Lemma 4.2 use [absolute products](#lem-reinforcement-learning-model-mismatch-pairing):
+  signed products do not admit the printed termwise comparison. In Theorem 4.3 bound both
+  orders of the support difference before squaring, apply domination to absolute coordinates,
+  and use [Jensen and stationarity](#lem-reinforcement-learning-model-mismatch-stationarity).
+  The strict inequality concerns distinct value vectors, not distinct parameters producing
+  the same vector. Corollary 4.4 needs a positive denominator; we state the test explicitly.
 :::
 
 ## Finite transition rows and their support values
@@ -320,6 +328,165 @@ $\{0\}$. The discrepancy is bounded by $1$, so the proxy contracts. The true and
 Q-tables are $(4/3,0)$ and $(8/5,0)$, with sup-norm error $4/15$.
 ```
 
+## Weighted policy evaluation with linear features
+
+Fix a policy $\pi$. Let $P$ be an exploration kernel with strictly positive stationary
+probability vector $\xi$, and put $\xi_{\min}=\min_i\xi_i$. The true and proxy evaluation
+maps $T,\widehat T$ use action $\pi(i)$ in each state, with no minimization over actions.
+All discrepancies in this section use the weighted norm, not the tabular $\ell_1$ distance.
+
+```{prf:lemma} Weighted coordinates
+:label: lem-reinforcement-learning-model-mismatch-norm
+:nonumber:
+
+Scaling coordinate $i$ by $\sqrt{\xi_i}$ gives a Euclidean representation of the norm:
+$\|x\|_\xi^2=\sum_i\xi_i x_i^2$.
+```
+
+```{prf:lemma} Signed pairing in the weighted norm
+:label: lem-reinforcement-learning-model-mismatch-pairing
+:nonumber:
+
+$|u^\top v|\le (\|u\|_\xi/\xi_{\min})\|v\|_\xi$ for any two real vectors.
+```
+
+Bound $\xi_{\min}|u^\top v|$ by $\sum_j\xi_j|u_j||v_j|$ and apply Cauchy–Schwarz.
+
+```{prf:lemma} Weighted row witnesses
+:label: lem-reinforcement-learning-model-mismatch-weighted-discrepancy
+:nonumber:
+
+For nonempty compact sets $U,\widehat U$, the discrepancy
+$$
+ D_\xi(U,\widehat U)=\max_{y\in\widehat U}\min_{x\in U}\frac{\|y-x\|_\xi}{\xi_{\min}}
+$$
+is at most $b$ if and only if every $y\in\widehat U$ admits $x\in U$ with
+$\|y-x\|_\xi/\xi_{\min}\le b$.
+```
+
+```{prf:lemma} Weighted support gap
+:label: lem-reinforcement-learning-model-mismatch-weighted-gap
+:enumerator: 4.2
+
+If $U\subseteq\widehat U$ and $D_\xi(U,\widehat U)\le b$, then
+$0\le\sigma_{\widehat U}(v)-\sigma_U(v)\le b\|v\|_\xi$.
+```
+
+For each state $i$, denote the discrepancy of the selected action by $d_i$ and take any
+row bounds $b_i\ge d_i$. Write $B=\max_i d_i$ for the paper's worst row. Assumption 4.1
+is needed only for these actions: for some $\alpha\ge0$, every true probability row $p$
+for $(i,\pi(i))$ satisfies $\vartheta p_j\le\alpha P_{ij}$ for every $j$.
+
+```{prf:lemma} Averaging under the exploration kernel
+:label: lem-reinforcement-learning-model-mismatch-stationarity
+:nonumber:
+
+$\|P|x|\|_\xi\le\|x\|_\xi$, where $|x|$ denotes coordinatewise absolute values.
+```
+
+```{prf:lemma} Root-mean-square versus maximum discrepancy
+:label: lem-reinforcement-learning-model-mismatch-rms
+:nonumber:
+
+The exact row vector satisfies $\|d\|_\xi\le B$.
+```
+
+```{prf:theorem} Weighted Bellman estimate (Theorem 4.3, strengthened)
+:label: thm-reinforcement-learning-model-mismatch-weighted
+:nonumber:
+
+Under the selected-row domination and discrepancy bounds, for any $v,w$,
+$$
+ \|\widehat T v-\widehat T w\|_\xi\le k\|v-w\|_\xi,
+ \qquad k=\alpha+\vartheta\|b\|_\xi.
+$$
+```
+
+For a maximizing proxy row, split off a nearby true row. With $x=v-w$, the true part is
+bounded by $\alpha(P|x|)_i$ and the remaining part by $\vartheta b_i\|x\|_\xi$. Swap $v,w$
+to bound the reverse difference. The triangle inequality in weighted coordinates gives the
+sum of the two moduli. No sign condition on the proxy row is needed.
+
+```{prf:lemma} Weighted model error
+:label: lem-reinforcement-learning-model-mismatch-weighted-error
+:nonumber:
+
+The row bounds alone give $\|\widehat T v-Tv\|_\xi\le\vartheta\|b\|_\xi\|v\|_\xi$.
+```
+
+```{prf:lemma} The paper's smallness test
+:label: lem-reinforcement-learning-model-mismatch-paper-modulus
+:nonumber:
+
+If $\alpha^2+\vartheta^2 B^2<1/2$, then
+$\alpha+\vartheta B\le\sqrt{2(\alpha^2+\vartheta^2B^2)}<1$.
+```
+
+### Projection, convergence and error
+
+Let $K$ be any linear subspace of representable values, for example the range of a feature
+matrix. Write $\Pi$ for the weighted orthogonal projection onto $K$. In the scaled coordinates
+this is ordinary orthogonal projection onto the scaled subspace. No choice of a full-rank
+feature matrix or inverse Gram matrix is required.
+
+```{prf:lemma} Nonexpansive projection
+:label: lem-reinforcement-learning-model-mismatch-nonexpansive
+:nonumber:
+
+$\|\Pi v-\Pi w\|_\xi\le\|v-w\|_\xi$.
+```
+
+```{prf:theorem} Deterministic projected iteration
+:label: thm-reinforcement-learning-model-mismatch-projected-iteration
+:nonumber:
+
+Under the weighted Bellman hypotheses with $k<1$, $\Pi\widehat T$ has a unique fixed point
+$u\in K$. The iteration $x_{n+1}=\Pi\widehat T x_n$ converges to $u$ from every initial value.
+```
+
+```{prf:lemma} Orthogonal decomposition
+:label: lem-reinforcement-learning-model-mismatch-split
+:nonumber:
+
+For arbitrary $v,t$, including $v\notin K$,
+$$
+ \|v-\Pi t\|_\xi^2=\|\Pi(t-v)\|_\xi^2+\|v-\Pi v\|_\xi^2.
+$$
+```
+
+```{prf:theorem} Separating approximation and model error
+:label: thm-reinforcement-learning-model-mismatch-projected-error
+:nonumber:
+
+With the same hypotheses, put $v=v_\pi$, $e=\|u-v\|_\xi$,
+$r=\|v-\Pi v\|_\xi$ and $\Delta=\vartheta\|b\|_\xi\|v\|_\xi$. Then
+$$
+ e^2\le (ke+\Delta)^2+r^2,\qquad e\le\frac{\Delta+r}{1-k}.
+$$
+```
+
+Use $t=\widehat T u$, so $\Pi t=u$. Compare $t$ to $Tv=v$ via $\widehat T v$ and apply
+the weighted Bellman and model error estimates. Orthogonality gives the squared bound;
+the triangle inequality gives the second bound directly.
+
+```{prf:corollary} Worst-row specialization
+:label: cor-reinforcement-learning-model-mismatch-paper-error
+:enumerator: 4.4
+
+Under the paper's smallness test and selected-row domination,
+$$
+ e\le\frac{\vartheta B\|v\|_\xi+r}{1-\sqrt{2(\alpha^2+\vartheta^2 B^2)}}.
+$$
+```
+
+```{prf:corollary} Exact uncertainty with linear approximation
+:label: cor-reinforcement-learning-model-mismatch-exact-error
+:nonumber:
+
+If all selected discrepancies vanish, domination with $0\le\alpha<1$ suffices, and
+$e\le r/\sqrt{1-\alpha^2}$.
+```
+
 :::{admonition} Stronger than the paper
 :class: tip
 
@@ -333,6 +500,13 @@ Q-tables are $(4/3,0)$ and $(8/5,0)$, with sup-norm error $4/15$.
   relative Q-error coefficient improves by a factor $\vartheta$ over the proxy-table bound.
 - The [two-state family](#ex-reinforcement-learning-model-mismatch-nominal) quantifies the true
   policy loss from ignoring uncertainty even when the proxy introduces no mismatch.
+- The [weighted estimate](#thm-reinforcement-learning-model-mismatch-weighted) uses
+  $\alpha+\vartheta\|d\|_\xi$ instead of $\sqrt{2(\alpha^2+\vartheta^2 B^2)}$ and only needs
+  domination for the selected actions. The [RMS bound](#lem-reinforcement-learning-model-mismatch-rms)
+  and [comparison of moduli](#lem-reinforcement-learning-model-mismatch-paper-modulus) show why
+  the contraction test is weaker. The [squared error estimate](#thm-reinforcement-learning-model-mismatch-projected-error)
+  improves the [exact-case factor](#cor-reinforcement-learning-model-mismatch-exact-error)
+  from $1/(1-\alpha)$ to $1/\sqrt{1-\alpha^2}$.
 :::
 
 **Differences from the paper.** Nonempty compact row sets make attainment explicit. The
@@ -344,11 +518,11 @@ its first-action table from the learned proxy table.
 
 The entry checks the support calculation and discrepancy of Lemma 3.2, the deterministic
 analysis behind Theorem 3.3, the finite-sum mean of its sampled target, and the deterministic
-claims of Remarks 3.4–3.5 with the correction above. It does not
-formalize the trajectory-based minimax theorem cited in Section 2, the stochastic
-approximation convergence of Theorem 3.3, SARSA or TD, or the projected and nonlinear
-methods and experiments of Sections 4 and 5. Neither the support functions nor the simulator
-are implemented as executable oracles here.
+claims of Remarks 3.4–3.5 with the correction above. Lemma 4.2, Theorem 4.3 and Corollary 4.4
+cover deterministic projection for a fixed policy, not sampled LSTD, LSPE, TD or an outer
+policy-improvement loop. The trajectory-based minimax theorem cited in Section 2, stochastic
+approximation convergence of Theorem 3.3, SARSA, TD, nonlinear algorithms, oracle costs
+and experiments remain outside this coverage.
 
 ## Lean statements
 

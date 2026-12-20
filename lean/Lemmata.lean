@@ -3665,8 +3665,10 @@ public import Lemmata.RLModelMismatch.Proof.Bellman
 public import Lemmata.RLModelMismatch.Proof.Example
 public import Lemmata.RLModelMismatch.Proof.Nominal
 public import Lemmata.RLModelMismatch.Proof.Policy
+public import Lemmata.RLModelMismatch.Proof.Projected
 public import Lemmata.RLModelMismatch.Proof.Rows
 public import Lemmata.RLModelMismatch.Proof.Sampling
+public import Lemmata.RLModelMismatch.Proof.Weighted
 public import Lemmata.RM59.Compute
 public import Lemmata.RM59.Compute.BinaryValues
 public import Lemmata.RM59.Compute.CatalogUniform

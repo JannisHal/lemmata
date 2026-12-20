@@ -13,6 +13,11 @@ Newest first. Add an item in the same pull request as the change it describes.
 ## 2026-12-20
 
 - [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  adds Lemma 4.2, Theorem 4.3 and Corollary 4.4 for deterministic fixed-policy projection.
+  The improved contraction uses a weighted root-mean-square row discrepancy, and orthogonality
+  gives a sharper error bound when the uncertainty sets agree.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
   bounds the true value and Q-factors of a proxy-greedy policy using the Bellman supersolution
   inequality. It proves Remark 3.4's zero-discrepancy criterion and corrects Remark 3.5 with a
   two-state example of arbitrarily large absolute policy loss as costs scale.

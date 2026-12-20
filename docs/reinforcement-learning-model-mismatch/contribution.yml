@@ -6,8 +6,8 @@ cross_lists: [stat.ML]
 arxiv: "1706.04711"
 note: >-
   Formalizes Lemma 3.2 and the fixed-point analysis in Theorem 3.3 of @roy2017reinforcement,
-  with the deterministic conclusions of Remarks 3.4–3.5, a stationary-policy comparison and
-  the mean of the sampled Q-update.
+  the deterministic conclusions of Remarks 3.4–3.5, and the weighted projection results
+  of Lemma 4.2, Theorem 4.3 and Corollary 4.4.
 abstract: >-
   In a finite discounted model the simulator row is unknown, but its confidence offsets
   can be evaluated through a support function. Dropping the simplex constraint can make
@@ -17,9 +17,10 @@ abstract: >-
   when the proxy map is not monotone. A policy greedy for the proxy fixed point loses at
   most the sup-norm table error in true stationary value and at most $\vartheta$ times
   that error in its true first-action table. A two-state family shows how nominal learning
-  can select a costly action even when the proxy is exact. The
-  expected sampled update equals the relaxed Bellman step; the almost-sure convergence
-  of the sampled process is not asserted here.
+  can select a costly action even when the proxy is exact. In a weighted Euclidean norm,
+  a stationary exploration kernel and row domination give deterministic projected policy
+  evaluation with a root-mean-square mismatch bound. The mean sampled Q-update is derived;
+  almost-sure convergence of the sampled process is not asserted here.
 contributors:
   - {name: Sebastian Pokutta, orcid: "0000-0001-7365-3000"}
 ai_use: >-
@@ -108,3 +109,63 @@ exports:
     kind: theorem
     page: index.md
     label: ex-reinforcement-learning-model-mismatch-signed-proxy
+  - name: Lemmata.RLModelMismatch.Exploration.wNorm_sq
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-norm
+  - name: Lemmata.RLModelMismatch.Exploration.weighted_pairing
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-pairing
+  - name: Lemmata.RLModelMismatch.Exploration.discrepancy_le_iff
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-weighted-discrepancy
+  - name: Lemmata.RLModelMismatch.Exploration.weighted_support_gap
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-weighted-gap
+  - name: Lemmata.RLModelMismatch.Exploration.kernel_abs_nonexpansive
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-stationarity
+  - name: Lemmata.RLModelMismatch.Exploration.rms_le_max
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-rms
+  - name: Lemmata.RLModelMismatch.Exploration.weighted_bellman_lipschitz
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-weighted
+  - name: Lemmata.RLModelMismatch.Exploration.weighted_target_error
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-weighted-error
+  - name: Lemmata.RLModelMismatch.Exploration.paper_modulus
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-paper-modulus
+  - name: Lemmata.RLModelMismatch.Exploration.project_nonexpansive
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-nonexpansive
+  - name: Lemmata.RLModelMismatch.Exploration.projected_iteration
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-projected-iteration
+  - name: Lemmata.RLModelMismatch.Exploration.projection_loss_split
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-split
+  - name: Lemmata.RLModelMismatch.Exploration.projected_error
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-projected-error
+  - name: Lemmata.RLModelMismatch.Exploration.paper_projected_error
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-paper-error
+  - name: Lemmata.RLModelMismatch.Exploration.exact_projection_error
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-exact-error
