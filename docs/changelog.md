@@ -12,6 +12,12 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-20
 
+- [Reinforcement learning: the core](reinforcement-learning-core/index.md) proves
+  fast tracking and attraction to stationary points for projected two-timescale updates.
+  The [model mismatch formalization](reinforcement-learning-model-mismatch/index.md)
+  applies this to corrected nonlinear GTD2 and TDC. Both parameters converge when the
+  stationary set is finite, including in the example with an unstable limit.
+
 - [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
   shows that even corrected nonlinear GTD2 and TDC can reach an unstable interior
   equilibrium from zero with probability at least one quarter. Actual solution segments

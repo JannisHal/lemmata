@@ -4,7 +4,7 @@ public import Lemmata.RL.QLearning
 public import Lemmata.RL.AffineDrift
 public import Lemmata.RL.Recurrence
 public import Lemmata.RL.CoupledLimit
-public import Lemmata.RL.ProjectedField
+public import Lemmata.RL.Stationarity
 public import Lemmata.RL.Approximation
 public import Lemmata.RL.Residual
 

@@ -20,9 +20,12 @@ abstract: >-
   The stochastic approximation results allow centered noise with linear growth,
   contraction toward a specified point in a linearly equivalent norm, and drift on
   an invariant affine space. A logarithmic energy argument proves simultaneous slow
-  convergence and fast tracking on separate clocks. None of these results assumes
-  bounded iterates. Weighted projection
-  and residual estimates need no prescribed exploration kernel. We also differentiate
+  convergence and fast tracking on separate clocks, without assumed boundedness.
+  For a projected slow step on a compact convex set we prove almost-sure boundedness
+  of the unprojected fast weights, tracking of a moving fit and attraction to stationary
+  points. A finite stationary set gives point convergence; for convex objectives the
+  stationary points are exactly the minimizers. Weighted projection and residual
+  estimates need no prescribed exploration kernel. We also differentiate
   a projected residual on a moving feature space and identify the one-sided velocity
   of nearest-point projection onto a convex constraint set.
 contributors:
@@ -236,3 +239,43 @@ exports:
     kind: theorem
     page: index.md
     label: thm-reinforcement-learning-core-coupled
+  - name: Lemmata.RL.SampleRun.bounded
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-outer-drift
+  - name: Lemmata.RL.SampleRun.regional_descent
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-local-descent
+  - name: Lemmata.RL.ProjectedLoss.prox_stationary
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-prox-zero
+  - name: Lemmata.RL.ProjectedLoss.slope_bound
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-prox-slope
+  - name: Lemmata.RL.ProjectedLoss.envelope_step
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-envelope
+  - name: Lemmata.RL.ProjectedLoss.approach
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-approach
+  - name: Lemmata.RL.power_charge
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-charge
+  - name: Lemmata.RL.Tracking.limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-tracking
+  - name: Lemmata.RL.Tracking.point_limit
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-core-point-limit
+  - name: Lemmata.RL.ProjectedLoss.stationary_iff_min
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-convex-min

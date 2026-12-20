@@ -20,8 +20,9 @@ and corrected sampled results for Corollary 3.6 and Theorem 3.9. In Section 4.2 
 a corrected directional form of Lemma 4.5 and examines the formulas used in Theorem 4.6
 and Corollary 4.7, including failures of attraction to the projected equilibria. For
 affine targets it proves two-timescale convergence of corrected linear GTD2 and TDC.
-For nonlinear features even the corrected algorithms can reach an unstable equilibrium
-from zero. Result numbers refer to arXiv v2.
+For nonlinear features it proves attraction to the stationary set under explicit
+smoothness, sampling and step assumptions. Even then the corrected algorithms can
+reach an unstable equilibrium from zero. Result numbers refer to arXiv v2.
 :::
 
 :::{admonition} Errata
@@ -103,10 +104,12 @@ from zero. Result numbers refer to arXiv v2.
   update [can freeze](#ex-reinforcement-learning-model-mismatch-frozen) away from stationarity
   for the literal (119). In fact it stays [away from all projected equilibria](#ex-reinforcement-learning-model-mismatch-gtd-failure).
 - **Theorem 4.6 and Corollary 4.7, after correcting the formulas.** Stationarity is
-  not stability. With a smooth signed proxy and an interior exact solution the
+  not stability. With a smooth signed proxy and an interior zero of the moment loss the
   [corrected methods](#ex-reinforcement-learning-model-mismatch-trap-failure) can
   reach an [unstable equilibrium](#thm-reinforcement-learning-model-mismatch-trap-escape)
   with positive probability. The local-minimum conclusion in the short version also fails.
+  The [replacement](#thm-reinforcement-learning-model-mismatch-nonlinear-robust) proves
+  tracking and attraction to the full stationary set, not just its stable points.
 - **Projected field (127)–(128).** Use a right limit and the feasible cone, not a
   two-sided derivative or just the boundary tangent space. Even an interval gives
   [different one-sided limits](#ex-reinforcement-learning-model-mismatch-boundary) and
@@ -2281,6 +2284,219 @@ Here approaching a set means eventually being within every positive tolerance of
 member, which may depend on the time.
 ```
 
+## What the corrected nonlinear methods do converge to
+
+For the very same example we will prove almost-sure **point convergence** of both
+parameters. This is compatible with the failure above: the limiting equilibrium can
+be unstable. First we give a general replacement for Theorem 4.6 and the nonlinear
+part of Corollary 4.7. It does not assume that the fast weight tracks its fit, that
+the iterates are bounded, or that a limiting differential equation converges.
+
+### Conditions on individual samples
+
+Let $C$ be nonempty, compact and convex in a real inner product space, with nearest-point
+map $\Gamma$. A finite observation $j$ has a fixed conditional law $p$ given the past.
+At a parameter $x\in C$ the observation gives $(d,\phi,B,H)$: TD error, current feature,
+derivative of the discounted target and Hessian of the current value. Put
+$m_w=\langle\phi,w\rangle$ and use the simultaneous updates
+$$
+ \begin{aligned}
+ Y&=(d-m_w)\phi, & h&=(d-m_w)Hw,\\
+ G_2&=m_w(\phi-B)-h, & G_C&=d\phi-m_wB-h,\\
+ x^+&=\Gamma(x+a_nG), & w^+&=w+b_nY.
+ \end{aligned}
+$$
+The two choices of $G$ are GTD2 and TDC, respectively. A bar denotes averaging over $j$
+at fixed parameters. In particular a fast fit $w_x$ means $\bar Y(x,w_x)=0$.
+
+```{prf:lemma} The two slow directions differ by the fast sample
+:label: lem-reinforcement-learning-model-mismatch-nonlinear-sample
+:nonumber:
+
+For **every** $w$ and observation, $G_C=G_2+Y$. Thus the fitted mean directions agree
+but the sampled updates need not agree, even at the fit.
+```
+
+Here are the `Regular` hypotheses. For constants $L\ge0$, $m>0$ assume:
+
+- $|d|,\|\phi\|,\|B\|,\|H\|_{\mathrm{op}}\le L$ for each parameter and observation.
+- At the same observation and a second feasible parameter $y$, let $v=y-x$ and
+  $\Delta d=d(y)-d(x)$, $\Delta\phi=\phi(y)-\phi(x)$. Require
+  $|\Delta d|,\|\Delta\phi\|\le L\|v\|$ and
+  $$
+  |\Delta d-\langle B-\phi,v\rangle|\le L\|v\|^2,\qquad
+  |\langle\Delta\phi,w\rangle-\langle Hw,v\rangle|\le L\|v\|^2\|w\|
+  $$
+  for every $w$, using the coefficients at $x$ on the right of each subtraction.
+- The Gram quadratic form $Q_x(w)=\mathbb E_p m_w^2$ satisfies $Q_x(w)\ge m\|w\|^2$.
+
+These are uniform bounds on the **samples**, not an assumed formula for the gradient
+of the projected loss. In particular, a Lipschitz feature column alone does not give
+the two Taylor estimates. A switching support can violate them.
+
+### A loss calculation without differentiating an inverse
+
+Consider the scalar score $q_x(w)=2d m_w-m_w^2$ at one observation, and let
+$J(x)=Q_x(w_x)$.
+
+```{prf:lemma} Completing the square at a fast fit
+:label: lem-reinforcement-learning-model-mismatch-nonlinear-score
+:nonumber:
+
+For every $w$, $J(x)=\mathbb E_p q_x(w)+Q_x(w-w_x)$.
+```
+
+The cross term vanishes by the fast normal equation. Consequently one can evaluate
+the score at a **frozen** weight and bound the cost of not refitting.
+
+```{prf:lemma} A single-sample model at fixed weight
+:label: lem-reinforcement-learning-model-mismatch-nonlinear-taylor
+:nonumber:
+
+Under the coefficient and Taylor bounds, for $\|w\|\le R$,
+$$
+ |q_y(w)-q_x(w)+2\langle G_2(x,w,j),y-x\rangle|
+ \le L^2(6R+3R^2)\|y-x\|^2.
+$$
+```
+
+```{prf:theorem} Regularity of the moving fit
+:label: thm-reinforcement-learning-model-mismatch-nonlinear-fit
+:nonumber:
+
+Under `Regular`, given a fast fit at each feasible point,
+$\|w_y-w_x\|\le A\|y-x\|$ with $A=2L^2(1+L^2/m)/m$.
+```
+
+In fact the mean fast update satisfies
+$\langle w-w_x,\bar Y(x,w)\rangle=-Q_x(w-w_x)$, hence
+$\|w-w_x\|\le\|\bar Y(x,w)\|/m$. Use $w=0$ to bound $\|w_x\|$ by $R=L^2/m$,
+then $w=w_y$ to prove the Lipschitz estimate.
+
+```{prf:theorem} Quadratic model for the fitted loss
+:label: thm-reinforcement-learning-model-mismatch-nonlinear-model
+:nonumber:
+
+Let $f(x)=\bar G_2(x,w_x)=\bar G_C(x,w_x)$. Then
+$$
+ |J(y)-J(x)+2\langle f(x),y-x\rangle|
+ \le \big[L^2(6R+3R^2)+(LA)^2\big]\|y-x\|^2.
+$$
+```
+
+The second term pays for $Q_y(w_x-w_y)$. This identifies the negative half-gradient
+in feasible directions, including at the boundary, without needing a smooth projector.
+
+### Tracking, stationarity and point convergence
+
+Use deterministic starts $x_0\in C$, $w_0$ arbitrary, and two Robbins–Monro step
+sequences with $b_n>0$, $a_n/b_n\to0$ and the **additional** condition
+$\sum_n a_n^2/b_n<\infty$. This holds for the [separated power steps](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-charge)
+with $1/2<r<1$, also after positive constant rescaling. Write
+$$
+ Z=\{x\in C:\langle f(x),y-x\rangle\le0\text{ for all }y\in C\}.
+$$
+
+```{prf:theorem} Projected nonlinear GTD2 and TDC
+:label: thm-reinforcement-learning-model-mismatch-nonlinear-limit
+:nonumber:
+
+Under `Regular`, existence of the fast fit and the sampling, constraint and clock
+hypotheses above, for either update almost surely
+$$
+ w_n-w_{x_n}\to0,\qquad \sum_n b_n\|w_n-w_{x_n}\|^2<\infty,\qquad
+ \operatorname{dist}(x_n,Z)\to0.
+$$
+If $Z$ is finite, almost surely $(x_n,w_n)\to(z,w_z)$ for some $z\in Z$.
+```
+
+The [projected two-clock proof](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-tracking)
+first proves boundedness of the unprojected weight. This matters because the Hessian
+term in the slow update can grow quadratically in $w$. On every ball of radius $U$
+the slow directions are Lipschitz in $w$ with constant $L^2(3+2U)$. Thus the bias
+from using the actual weight rather than the fit is controlled on each bounded path.
+
+```{prf:corollary} When the stationary points are minimizers
+:label: cor-reinforcement-learning-model-mismatch-nonlinear-convex
+:nonumber:
+
+If $J$ is convex on $C$, $Z$ is exactly the set of global minimizers over $C$.
+```
+
+Consequently a unique minimizer in the convex case gives point convergence. A unique
+**zero** of a nonconvex loss does not suffice, as the example below confirms.
+
+### Robust policy evaluation
+
+For each state $i$, let $\phi_i$ and $H_i$ be the value gradient and Hessian, and
+$u_i$ the derivative of the proxy support along the value parametrization. The
+observations now are pairs $(i,j)$ with conditional law $\xi_i p_{i,\pi(i)}(j)$.
+
+```{prf:lemma} Corrected robust samples
+:label: lem-reinforcement-learning-model-mismatch-nonlinear-updates
+:nonumber:
+
+Use the discounted error (48), $B=\vartheta(\phi_j+u_i)$ and the current $\phi_i,H_i$.
+The resulting fast update and both slow updates are exactly the directions above.
+```
+
+```{prf:theorem} Projection gives the fast fit and the loss
+:label: thm-reinforcement-learning-model-mismatch-nonlinear-projection
+:nonumber:
+
+Choose a weight $w_x$ representing $\Pi_x(\widehat T_\pi v_x-v_x)$ in the feature
+space at $x$. Then $\bar Y(x,w_x)=0$ and
+$J(x)=\|\Pi_x(\widehat T_\pi v_x-v_x)\|_\xi^2$.
+```
+
+This fit exists by membership in the feature range. Its normal equation follows from
+weighted orthogonality and the evaluated-action conditional mean of the sampled error.
+The algorithm never computes the fit or a Gram inverse.
+
+```{prf:theorem} Robust nonlinear replacement for Theorem 4.6 and Corollary 4.7
+:label: thm-reinforcement-learning-model-mismatch-nonlinear-robust
+:nonumber:
+
+In finite-dimensional parameter space, impose `Regular` on the robust samples and
+the stated constraint, sampling and clock conditions. For either corrected method,
+almost surely the fast weight tracks the fit and the parameter approaches the zero
+set of the right projected velocity of $f$. If that set is finite, both parameters
+converge to a pair $(z,w_z)$ with zero projected velocity.
+```
+
+### Applying the theorem to the unstable example
+
+Return to $[-1,9]$ with the two uniform observations, substituting the deterministic
+successor into each sample. Use **the same** steps and zero start as before.
+
+```{prf:example} The example meets the positive hypotheses
+:label: ex-reinforcement-learning-model-mismatch-trap-regularity
+:nonumber:
+
+The sample bounds and Taylor inequalities hold with $L=100$, the Gram bound with
+$m=1/2$, and the fit is $w_x=F(x-4)/D(x-4)$. Its fitted field is $-J'(x)/2$.
+```
+
+There are only finitely many projected equilibria: aside from the endpoints and $4$,
+the derivative formula leaves only the unique zero of $F$ and at most one zero of the
+strictly increasing cubic $35+9t+6t^2+24t^3$.
+
+```{prf:example} Almost-sure point convergence on the counterexample
+:label: ex-reinforcement-learning-model-mismatch-trap-limit
+:nonumber:
+
+For each corrected method almost surely the slow parameter converges to an equilibrium
+$z$ of the projected equation and the fast weight converges to $w_z$.
+```
+
+```{prf:example} The limit on the two-draw event
+:label: ex-reinforcement-learning-model-mismatch-trap-pair
+:nonumber:
+
+Almost surely on the event that the first two draws are state zero, **both** methods
+converge to $(4,8)$. Even perfect tracking in the limit does not avoid the unstable point.
+```
+
 ## A two-timescale replacement for linear GTD2 and TDC
 
 The ordinary TD theorem required a contraction. We now drop that test, but require
@@ -2519,6 +2735,10 @@ the true value, which is positive in both states.
 - The [nonlinear example](#ex-reinforcement-learning-model-mismatch-trap-failure) still
   fails after correcting the equations. Its [solution segments](#thm-reinforcement-learning-model-mismatch-trap-escape)
   witness genuine instability, not just failure of local optimality.
+- The [nonlinear replacement](#thm-reinforcement-learning-model-mismatch-nonlinear-limit)
+  proves tracking and attraction to stationary points by a discrete argument. It gives
+  [point convergence on the counterexample](#ex-reinforcement-learning-model-mismatch-trap-limit)
+  and identifies [the unstable limit pair](#ex-reinforcement-learning-model-mismatch-trap-pair).
 - For affine targets the [joint limit](#thm-reinforcement-learning-model-mismatch-gtd-limit)
   identifies a unique global zero and proves tracking without projecting either parameter.
   The [expanding example](#ex-reinforcement-learning-model-mismatch-gtd-recovery) separates
@@ -2538,7 +2758,9 @@ Both linear TD variants use one state-successor pair. The projected value update
 evaluation vectors; the ordinary parameter update uses only the sampled feature and TD error.
 The [independent construction](#thm-reinforcement-learning-model-mismatch-product-law)
 is one realization, not an independence assumption. For SARSA, deployment means taking
-a greedy action without the training coin.
+a greedy action without the training coin. The projected nonlinear replacement uses
+uniform sample Taylor and Gram bounds and $\sum_n a_n^2/b_n<\infty$. The separate
+unprojected linear result needs neither this extra summability nor a compact constraint.
 
 ## Coverage
 
@@ -2560,8 +2782,10 @@ formulas. For Theorem 4.6 and Corollary 4.7 it covers right projected velocities
 stationarity and the indicated failures of the printed objectives or updates. The
 nonlinear example refutes stable-set and local-minimum attraction even after the
 formula repairs, and constructs escaping solutions, not a general ODE existence theorem.
-The positive two-timescale result is for corrected **linear** GTD2 and TDC, with affine
-sample errors and invertible moments. Executable simulators, oracle costs and experiments are also outside
+The projected nonlinear result gives almost-sure tracking, stationary-set attraction
+and, for finitely many stationary points, point convergence. It does not cover arbitrary
+nonsmooth supports. The unprojected linear theorem assumes affine sample errors and
+invertible moments. Executable simulators, oracle costs and experiments are outside
 this coverage.
 
 ## Lean statements

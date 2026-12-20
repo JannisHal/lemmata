@@ -16,7 +16,9 @@ argument which does not assume bounded iterates.
 
 Import `Lemmata.RL.Main` and use the namespace `Lemmata.RL`. Start with `MDP` for a
 finite model, `Backup` for a more general one-step evaluator, `Process` for an expected
-return, `FiniteOracle` for a sampled iteration, or `Weights` for approximation. The
+return, `FiniteOracle` for a sampled iteration, or `Weights` for approximation.
+For projected two-timescale updates see [`Tracking`](#thm-reinforcement-learning-core-tracking).
+The
 [model mismatch formalization](../reinforcement-learning-model-mismatch/index.md)
 uses these same interfaces for uncertain transitions. None of the results here requires
 confidence regions or a mismatch parameter.
@@ -633,13 +635,180 @@ $\sum_n a_n V_n<\infty$, forcing the limit to vanish. The
 [linear GTD2 and TDC application](../reinforcement-learning-model-mismatch/index.md#thm-reinforcement-learning-model-mismatch-gtd-limit)
 uses $e=w-w^*(\theta)$, so $R$ accounts for the change in the fitted weight.
 
+## Projected slow steps with an unprojected fast weight
+
+The previous argument needs negative drift towards a specified slow solution. What if
+there are several stationary points, possibly including local maxima? Consider
+$$
+ \theta^+=\Gamma(\theta+a_n G(\theta,w,j)),\qquad
+ w^+=w+b_n Y(\theta,w,j),
+$$
+with the **same** observation in both updates. Only $\theta$ is constrained. We prove
+that $w$ tracks a moving fit and $\theta$ approaches a stationary set. The proof uses
+the discrete updates, not an assumption about the behavior of a limiting flow.
+
+### Boundedness before localization
+
+```{prf:theorem} Drift outside a bounded level
+:label: thm-reinforcement-learning-core-outer-drift
+:nonumber:
+
+In a `SampleRun` with a Robbins–Monro clock $b$, suppose $V\ge0$ and
+$$
+ V(x^+)\le V(x)+b_n G(x,j)+B b_n^2(1+V(x)),\quad |G(x,j)|\le B(1+V(x)).
+$$
+If $\bar G(x)\le0$ whenever $V(x)\ge R$, almost surely $\sup_n V(x_n)<\infty$.
+The hypotheses need hold only in a region containing all runs.
+```
+
+Normalize by $1+V$ again. Above $R$, the logarithm minus a convergent perturbation
+cannot increase. From below $R$, even a single upward jump is bounded uniformly. This
+proves boundedness without a deterministic bound shared by all trajectories.
+
+```{prf:theorem} Descent within a region
+:label: thm-reinforcement-learning-core-local-descent
+:nonumber:
+
+Let $V,L\ge0$. In a region $S$, assume $G$ is uniformly bounded and
+$$
+ V(x^+)+a_n L(x)\le V(x)+a_n(G(x,j)-\bar G(x))+c_n(x).
+$$
+For a Robbins–Monro sequence $a$, almost surely on paths confined to $S$ with
+$\sum_n |c_n(x_n)|<\infty$, the energy converges and $\sum_n a_nL(x_n)<\infty$.
+```
+
+For the noise proof set $G$ to zero outside $S$, leaving the recursion untouched. This
+does not condition the samples on a future event. We can now use a countable family of
+regions $\|w\|^2\le N$ and choose $N$ separately on each bounded path.
+
+### Comparing with a nearby regularized solution
+
+A `ProjectedLoss` consists of a continuous nonnegative objective $J$ on a nonempty
+compact convex set $C$ in a real inner product space, a nearest-point map $\Gamma$,
+a field $f$ and $L\ge0$ satisfying
+$$
+ |J(y)-J(x)+2\langle f(x),y-x\rangle|\le L\|y-x\|^2 \quad (x,y\in C).
+$$
+Thus $f$ plays the role of the negative half-gradient. Put $\rho=L+2$ and let $z(x)$
+be a minimizer of $J(u)+\rho\|u-x\|^2$ over $C$, with minimum value $E(x)$. This
+auxiliary minimization occurs only in the proof. Write
+$S=\{x\in C:\langle f(x),y-x\rangle\le0\text{ for every }y\in C\}$.
+
+```{prf:lemma} Displacement detects stationarity
+:label: lem-reinforcement-learning-core-prox-zero
+:nonumber:
+
+For $x\in C$, $z(x)=x$ if and only if $x\in S$.
+```
+
+```{prf:lemma} Descent pairing
+:label: lem-reinforcement-learning-core-prox-slope
+:nonumber:
+
+For $x\in C$, $\langle x-z(x),f(x)\rangle\le-\|x-z(x)\|^2$.
+```
+
+```{prf:lemma} Envelope change after projection
+:label: lem-reinforcement-learning-core-envelope
+:nonumber:
+
+For every direction $g$ and real step $a$,
+$$
+ E(\Gamma(x+ag))\le E(x)+2\rho a\langle x-z(x),g\rangle+\rho a^2\|g\|^2.
+$$
+```
+
+Use the old minimizer as a competitor after the step. Projection cannot increase the
+distance to this feasible point. This keeps the leading term linear in the sample;
+there is no interchange of projection and expectation.
+
+```{prf:theorem} From summable displacements to attraction
+:label: thm-reinforcement-learning-core-approach
+:nonumber:
+
+Let $x_n\in C$, $a$ be a Robbins–Monro clock and $\|x_{n+1}-x_n\|\le B a_n$.
+If $\sum_n a_n\|x_n-z(x_n)\|^2<\infty$, then for each $\varepsilon>0$ every
+sufficiently late $x_n$ lies within $\varepsilon$ of some point of $S$.
+```
+
+Compactness implies that small displacement forces proximity to $S$: a limiting
+pair with vanishing displacement solves the same minimization with center equal to
+minimizer. Starting at any late time, the distance traveled before the next small
+displacement is bounded by the remaining weighted sum divided by a fixed threshold,
+times $B$. This excludes excursions between good subsequences.
+
+### The joint conclusion
+
+Write $w^*(\theta)$ for the fit and $e=w-w^*(\theta)$. The `Tracking` assumptions
+on $C$ are a bounded Lipschitz fit, $\|Y\|\le B(1+\|w\|)$ and, for $m>0$,
+$$
+ \langle e,\bar Y\rangle\le-m\|e\|^2.
+$$
+On every bounded weight ball there must be a uniform $K$ with
+$\|G\|\le K$ and $\|\bar G-f(\theta)\|\le K\|e\|$. In particular $G$ may grow
+quadratically with the unprojected weight.
+
+```{prf:lemma} Tracking cost for power steps
+:label: lem-reinforcement-learning-core-charge
+:nonumber:
+
+For $a_n=1/(n+1)$ and $b_n=1/(n+1)^r$ with $r<1$, $\sum_n a_n^2/b_n<\infty$.
+```
+
+```{prf:theorem} Almost-sure tracking and attraction to stationary points
+:label: thm-reinforcement-learning-core-tracking
+:nonumber:
+
+Under `Tracking`, take a deterministic start in $C\times H$, the finite conditional
+sampling law above and two Robbins–Monro clocks with $b_n>0$, $a_n/b_n\to0$ and
+$\sum_n a_n^2/b_n<\infty$. Almost surely
+$$
+ w_n-w^*(\theta_n)\longrightarrow0,\qquad
+ \sum_n b_n\|e_n\|^2<\infty,\qquad \operatorname{dist}(\theta_n,S)\longrightarrow0.
+$$
+```
+
+First use exterior drift for $\|w\|^2$. The fit is bounded, so the negative quadratic
+drift dominates the linear growth of the correction from $e$ to $w$. On each bounded
+region the change in the fit is $O(a_n)$. In the expansion of $\|e^+\|^2$, pay for its
+cross term with $m b_n\|e\|^2$ and a multiple of $a_n^2/b_n$. Local descent gives
+convergence of $\|e_n\|^2$ and finite accumulated tracking cost, hence zero limit.
+
+For $E(\theta_n)$ the conditional bias contributes at most
+$\rho a_n(\|\theta-z(\theta)\|^2+K^2\|e\|^2)$. The first term consumes only half
+the descent; the second is summable because eventually $a_n\le b_n$. The resulting
+summable displacements give attraction as above.
+
+```{prf:corollary} Finitely many stationary points
+:label: cor-reinforcement-learning-core-point-limit
+:nonumber:
+
+If in addition $S$ is finite, almost surely there is a $z\in S$ such that
+$(\theta_n,w_n)\to(z,w^*(z))$.
+```
+
+Vanishing jumps prevent switching between separated neighborhoods of a finite set.
+
+```{prf:theorem} The convex case
+:label: thm-reinforcement-learning-core-convex-min
+:nonumber:
+
+For convex $J$ on $C$, membership in $S$ is equivalent to minimizing $J$ over $C$.
+```
+
+The [nonlinear gradient TD application](../reinforcement-learning-model-mismatch/index.md#thm-reinforcement-learning-model-mismatch-nonlinear-limit)
+derives the fit, quadratic model and drift estimates from the sample coefficients.
+Its [unstable limit](../reinforcement-learning-model-mismatch/index.md#ex-reinforcement-learning-model-mismatch-trap-pair)
+shows why stationarity cannot generally be replaced by local optimality.
+
 ## Coverage
 
 These are mathematical models and almost-sure limit statements, not executable
 simulators or finite-time bounds. The table theorems use conditional observations;
 the weighted estimates do not assume those observations arise from a stationary path.
-The projected velocity and calculus statements alone imply neither convergence of a
-two-timescale iteration nor attraction to stable equilibria.
+The projected two-timescale theorem uses compact slow constraints and an extra
+summability condition. It does not assert existence of solutions to a projected
+differential equation or attraction to stable equilibria.
 
 ## Lean statements
 

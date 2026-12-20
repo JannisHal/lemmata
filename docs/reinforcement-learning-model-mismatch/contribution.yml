@@ -13,16 +13,16 @@ note: >-
   linear TD(0), including rank-deficient features. Extends tabular learning to single
   trajectories. Gives counterexamples and replacement sampled guarantees for Corollary 3.6
   and Theorem 3.9, a corrected directional Lemma 4.5,
-  a counterexample to stable-set attraction even with the repaired nonlinear updates,
-  and a two-timescale convergence theorem for corrected linear GTD2 and TDC.
+  and replacements for Theorem 4.6 and Corollary 4.7: two-timescale convergence
+  of corrected linear GTD2 and TDC, and attraction to stationary points for the
+  projected nonlinear methods, with a counterexample to stable-set attraction.
 abstract: >-
   For rectangular uncertainty in finite discounted models a stationary saddle attains
-  the minimax expected cost even with full state history. Coupled matrices can give a
-  different value. For signed proxy rows a directed discrepancy $\beta$ gives the contraction
-  modulus $\vartheta(1+\beta)$ and a relative Q-error bound. The proxy fixed point
-  dominates the true table even when the proxy map is not monotone. Its greedy policies
-  lose at most the sup-norm table error in true value and at most $\vartheta$ times that
-  error in their true first-action tables. Under conditional simulator laws and
+  the minimax expected cost even with full state history. For signed proxy rows a
+  directed discrepancy $\beta$ gives the contraction modulus $\vartheta(1+\beta)$.
+  The proxy fixed point dominates the true table even without proxy monotonicity.
+  Its greedy policies lose at most the sup-norm table error in true value.
+  Under conditional simulator laws and
   Robbins–Monro steps, Q-learning converges almost surely, synchronously or one row
   at a time with local clocks and infinite visits. Switching among late greedy actions
   on fresh trajectories preserves the value bound. Fixed exploration on a communicating
@@ -37,9 +37,11 @@ abstract: >-
   redundant features. Contraction on representable values gives no uniform approximation
   factor. Corrected linear GTD2 and TDC converge on two timescales for affine targets
   with invertible moments, even on an expanding example where ordinary TD fails on
-  every path. For nonlinear features the moment loss projects the residual, not just
-  the target. Even with the repaired formulas, both methods can reach an unstable
-  interior equilibrium from zero with probability at least $1/4$.
+  every path. For projected nonlinear GTD2 and TDC, uniform sample Taylor and Gram
+  bounds and an additional step condition give fast tracking and almost-sure attraction
+  to stationary points of the projected residual loss. When these are finite, both
+  parameters converge. Even then both methods can reach an unstable interior
+  equilibrium from zero with probability at least $1/4$.
 contributors:
   - {name: Sebastian Pokutta, orcid: "0000-0001-7365-3000"}
   - Aurko Roy
@@ -605,6 +607,58 @@ exports:
     kind: theorem
     page: index.md
     label: ex-reinforcement-learning-model-mismatch-trap-failure
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.Observation.tdc_step
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-nonlinear-sample
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.Fitted.square
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-nonlinear-score
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.Observation.score_model
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-nonlinear-taylor
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.Regular.fit_lip
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-nonlinear-fit
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.Regular.model
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-nonlinear-model
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.Regular.limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-nonlinear-limit
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.Regular.convex_case
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-nonlinear-convex
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.samples
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-nonlinear-updates
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.projection_fit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-nonlinear-projection
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.robust_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-nonlinear-robust
+  - name: Lemmata.RLModelMismatch.Trap.smooth_data
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-trap-regularity
+  - name: Lemmata.RLModelMismatch.Trap.point_limit
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-trap-limit
+  - name: Lemmata.RLModelMismatch.Trap.trapped_limit
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-trap-pair
   - name: Lemmata.RLModelMismatch.LinearGTD.Observation.tdc_step
     kind: theorem
     page: index.md
