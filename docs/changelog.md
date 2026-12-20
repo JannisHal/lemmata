@@ -13,6 +13,13 @@ Newest first. Add an item in the same pull request as the change it describes.
 ## 2026-12-20
 
 - [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  proves almost-sure convergence of synchronous sampled Q-learning in Theorem 3.3 and an
+  eventual guarantee for every greedy selector. The same proof gives corrected sampled
+  SARSA and finite forward TD results. With independent draws and harmonic steps, a
+  two-state example shows that fixed exploration can select a strictly suboptimal policy
+  at zero mismatch. At discount $1/4$ the worst-case policy error is linear in exploration.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
   separates the nonlinear losses in (119)–(120), proves a corrected directional form of
   Lemma 4.5 and checks the corresponding mean GTD2 and TDC directions. Examples show
   nondifferentiability and fixed updates at nonstationary points of the printed objectives.

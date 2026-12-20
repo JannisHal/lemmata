@@ -9,13 +9,12 @@ numbering:
 
 :::{note}
 This entry formalizes results of *Reinforcement Learning under Model Mismatch* by Aurko Roy,
-Huan Xu, and Sebastian Pokutta [@roy2017reinforcement]: Lemma 3.2 and the fixed-point part
-of Theorem 3.3, the deterministic content of Remarks 3.4–3.5, and the mean of the sampled
-Q-update. For a fixed policy it also treats weighted projection (Lemma 4.2, Theorem 4.3
-and Corollary 4.4). It gives counterexamples and replacement mean-map results for
-Corollary 3.6 and Theorem 3.9. In Section 4.2 it checks a corrected directional form of
-Lemma 4.5 and examines the formulas used in Theorem 4.6 and Corollary 4.7. Result numbers
-refer to arXiv v2.
+Huan Xu, and Sebastian Pokutta [@roy2017reinforcement]: Lemma 3.2, Theorem 3.3 for synchronous
+simulator samples, and the deterministic content of Remarks 3.4–3.5. For a fixed policy it
+also treats weighted projection (Lemma 4.2, Theorem 4.3 and Corollary 4.4). It gives
+counterexamples and corrected sampled results for Corollary 3.6 and Theorem 3.9. In
+Section 4.2 it checks a corrected directional form of Lemma 4.5 and examines the formulas
+used in Theorem 4.6 and Corollary 4.7. Result numbers refer to arXiv v2.
 :::
 
 :::{admonition} Errata
@@ -40,9 +39,12 @@ refer to arXiv v2.
   can have nonzero Q-error. The conclusion about arbitrarily large absolute losses survives.
 - **Corollary 3.6.** Fixed exploration changes the mean operator even when $\beta=0$.
   The [one-state example](#ex-reinforcement-learning-model-mismatch-sarsa-shift) gives its exact
-  bias; a [paired update](#ex-reinforcement-learning-model-mismatch-paired) cannot converge to
-  the stated optimum on any path. This concerns convergence of Q-factors, not whether the
-  cheapest action is still greedy.
+  bias. A [paired update](#ex-reinforcement-learning-model-mismatch-paired) cannot converge to
+  the stated optimum on any path. The [almost-sure shift](#ex-reinforcement-learning-model-mismatch-sampled-shift)
+  does not require that particular coupling. The one-state example preserves the cheapest
+  action, but a [two-state instance with independent draws](#cor-reinforcement-learning-model-mismatch-independent-loss)
+  eventually selects a strictly suboptimal policy almost surely. Thus both the exact table
+  claim and the zero-mismatch policy guarantee fail.
 - **Theorem 3.9.** Scaling every eligibility weight changes the printed test without changing
   the direction of a mean update. The [divergent example](#thm-reinforcement-learning-model-mismatch-trace-divergence)
   passes that test with positive weights. The geometric sum starting at lag zero is
@@ -321,7 +323,7 @@ For the safe action at zero the support of the proxy offsets at $v^\star$ is zer
 $|Q^{\rm nom}(0,\mathrm{safe})-Q^\star(0,\mathrm{safe})|=m/4>0$.
 ```
 
-## What the simulator update computes in mean
+## Synchronous sampled Q-learning
 
 Hold the table $Q$ fixed before sampling. The target for next state $j$ is
 $Y_i(j)=c_i+\vartheta(\sigma_{\widehat U_i}(V_Q)+V_Q(j))$.
@@ -342,8 +344,146 @@ The centered target is $\vartheta(V_Q(j)-p_i^\top V_Q)$, so its absolute value i
 $2\vartheta\|Q\|_\infty$ at every possible next state.
 ```
 
-These are finite-sum identities and bounds for a supplied table and nominal row law, not a
-convergence result for a random sequence of tables.
+### Sampling and policy guarantees
+
+On a probability space with filtration $\mathcal F_n$, let $X_{n,i}$ be the next state
+drawn for coordinate $i$ at step $n$. The assumption `RowSampling` requires $X_{n,i}$ to
+be observed by $\mathcal F_{n+1}$ and, for every $j$,
+$$
+ \mathbb E[\mathbf 1_{\{X_{n,i}=j\}}\mid\mathcal F_n]=p_i(j)\quad\text{almost surely}.
+$$
+The coordinates can be dependent. We start from a deterministic table and use deterministic
+Robbins–Monro steps $a_n\ge0$, $\sum_n a_n=\infty$, $\sum_n a_n^2<\infty$. The last condition
+ensures $a_n\le1$ eventually; no upper bound is imposed on the initial steps.
+
+```{prf:theorem} Realizing the sampling law
+:label: thm-reinforcement-learning-model-mismatch-product-law
+:nonumber:
+
+For any given finite observation laws $p_i$, take the product probability measure over
+all time-coordinate pairs $(n,i)$ and let $\mathcal F_n$ reveal precisely the draws before
+$n$. The coordinate observations are independent and satisfy `RowSampling`.
+```
+
+This is one construction of a valid process. The convergence results below need only
+the conditional marginals, not this particular construction.
+
+```{prf:lemma} The synchronous sample recursion
+:label: lem-reinforcement-learning-model-mismatch-sampled-step
+:nonumber:
+
+The run starts at $Q_0$ and updates every coordinate by
+$$
+ Q_{n+1}(i)=(1-a_n)Q_n(i)+a_nY_i(X_{n,i}),
+$$
+where all targets use the **same** pre-sample table $Q_n$.
+```
+
+```{prf:lemma} Eventual inclusion of the greedy sets
+:label: lem-reinforcement-learning-model-mismatch-greedy-limit
+:nonumber:
+
+If tables converge to $u$, then beyond some index every policy greedy for the current
+table is greedy for $u$.
+```
+
+Each strict comparison at the limit eventually holds along the sequence. There are only
+finitely many such comparisons, so one index works for all selectors.
+
+```{prf:theorem} Almost-sure convergence and eventual policy performance
+:label: thm-reinforcement-learning-model-mismatch-sampled-limit
+:enumerator: 3.3
+
+With the sampling and step assumptions above, let $b\ge0$ bound all discrepancies and
+$k=\vartheta(1+b)<1$. Put $E=\vartheta b\|Q^\star\|_\infty/(1-k)$. Then
+$\|\widehat Q-Q^\star\|_\infty\le E$ and $Q_n\to\widehat Q$ almost surely. On that same
+event, after a finite random time **every** greedy policy $\pi$ for $Q_n$ is greedy for
+$\widehat Q$ and satisfies
+$$
+ \|v_\pi-v^\star\|_\infty\le E,\qquad
+ \|Q^\pi-Q^\star\|_\infty\le\vartheta E.
+$$
+```
+
+Take $b=\beta$ for the paper's coefficient on the learned table. If the limiting greedy
+policy is unique the selectors eventually stabilize. At a tie, the guarantees do not
+require convergence of a sequence of action choices.
+
+```{prf:corollary} Exact sampled learning without mismatch
+:label: cor-reinforcement-learning-model-mismatch-sampled-exact
+:nonumber:
+
+With discrepancy bound zero, $Q_n\to Q^\star$ almost surely. From some finite random time
+onward **every** greedy selector has exactly optimal true stationary value.
+```
+
+### Why the stochastic iteration converges
+
+The proof works for a finite collection of coordinates and a finite observation alphabet.
+Let $Y_i(q,j)$ denote any sampled target with row mean $F(q)_i$ and use the same synchronous
+recursion. Assume the centered target has linear growth:
+$|Y_i(q,j)-F(q)_i|\le L(1+\|q\|_\infty)$. For a reference table $v$ put
+$$
+ e_n=q_n-v,\qquad B_n=\max\{1+\|v\|_\infty,\|e_0\|_\infty,\ldots,\|e_n\|_\infty\}.
+$$
+This scale is used in the proof, not in the update.
+
+```{prf:lemma} Adaptation and integrability of the run
+:label: lem-reinforcement-learning-model-mismatch-history
+:nonumber:
+
+For each finite $n$, any real statistic of $(q_n,B_n)$ is $\mathcal F_n$-measurable and
+integrable. It factors through the finite set of length-$n$ observation histories.
+```
+
+```{prf:lemma} Convergence of a centered series
+:label: lem-reinforcement-learning-model-mismatch-series
+:nonumber:
+
+Suppose $z_n$ is real, $\mathcal F_{n+1}$-measurable and conditionally centered given
+$\mathcal F_n$. If $|z_n|\le c_n$ with $\sum_n c_n^2<\infty$, then $\sum_n z_n$ converges
+almost surely.
+```
+
+The cross term with the previous partial sum has expectation zero. The partial sums
+therefore have second moments bounded by $\sum_n c_n^2$, hence bounded first moments,
+and the martingale convergence theorem applies. Use this coordinatewise with
+$$
+ z_{n,i}=\frac{a_n}{B_n}\big(Y_i(q_n,X_{n,i})-F(q_n)_i\big),\qquad c_n=2La_n.
+$$
+Conditional centering follows by summing over the finite possible observations, pulling
+the pre-step coefficients out of the conditional expectation. Let $m_n=\sum_{j<n}z_j$.
+
+```{prf:theorem} Pathwise convergence with normalized noise
+:label: thm-reinforcement-learning-model-mismatch-normalized
+:nonumber:
+
+In a real normed space, suppose $m_n$ converges, $B_n>0$,
+$B_{n+1}=\max(B_n,\|e_{n+1}\|)$ and
+$$
+ e_{n+1}=(1-a_n)e_n+a_n w_n+B_n(m_{n+1}-m_n),\qquad \|w_n\|\le k\|e_n\|,
+$$
+where $0\le k<1$. If $0\le a_n\le1$ and $\sum_n a_n=\infty$, then $e_n\to0$.
+```
+
+Write $r_n=B_n/B_{n+1}$ and add the tail $\lim m-m_n$ to $e_n/B_n$. In the resulting
+recursion the noise increments cancel. The coefficient on the previous norm is at most
+$r_n(1-(1-k)a_n)$, and the remaining terms are bounded by one minus that coefficient
+times a quantity tending to zero. Thus $e_n/B_n\to0$. A strict increase of $B_n$ would
+make the normalized norm one, so $B_n$ must eventually be constant.
+
+```{prf:theorem} Almost-sure convergence of a finite sampled contraction
+:label: thm-reinforcement-learning-model-mismatch-oracle
+:nonumber:
+
+Under the conditional row laws, Robbins–Monro steps and centered growth bound, suppose
+$\|F(q)-v\|_\infty\le k\|q-v\|_\infty$ for all $q$, with $0\le k<1$. Then
+$q_n\to v$ almost surely from any deterministic initial table.
+```
+
+Only contraction toward $v$ is needed. Apply the pathwise result after the finite prefix
+where steps might exceed one. For Q-learning take $F=\widehat B$ and $v=\widehat Q$;
+the centered bound above supplies the growth condition.
 
 ```{prf:example} A signed proxy with nonzero fixed-point bias
 :label: ex-reinforcement-learning-model-mismatch-signed-proxy
@@ -433,6 +573,104 @@ $\vartheta^2(b+2\delta)\|Q^\star\|_\infty/(1-k_\delta)$.
 
 This policy is greedy at deployment; it is not the randomized exploration policy.
 
+### Sampled SARSA
+
+Use the conditional row law on triples $(j,c,a)$ with probability
+$p_i(j)\Pr(c)/|\mathcal A|$, where $\Pr(c=1)=\delta$. Use action $a$ if $c=1$ and the
+greedy value otherwise. Different coordinates may still be coupled. Only the sampled
+continuation uses this coin, not the offset support.
+
+```{prf:lemma} Centered exploratory target
+:label: lem-reinforcement-learning-model-mismatch-sarsa-centered
+:nonumber:
+
+The sampled target differs from $F_\delta Q$ in its coordinate by at most
+$2\vartheta\|Q\|_\infty$ for every triple.
+```
+
+```{prf:theorem} Almost-sure replacement for Corollary 3.6
+:label: thm-reinforcement-learning-model-mismatch-sampled-sarsa
+:nonumber:
+
+Under this sampling law and Robbins–Monro steps, if $k_\delta<1$ the tables converge
+almost surely to the fixed point of $F_\delta$. Its error from $Q^\star$ is at most
+$E_\delta=\vartheta(b+2\delta)\|Q^\star\|_\infty/(1-k_\delta)$. Eventually every greedy
+selector is greedy at that limit and has true Q-error at most $\vartheta E_\delta$.
+```
+
+```{prf:example} The shift is the almost-sure limit, not just a mean calculation
+:label: ex-reinforcement-learning-model-mismatch-sampled-shift
+:nonumber:
+
+In the one-state example with positive discount and exploration, suppose
+$\vartheta(1+2\delta)<1$. From every initial table, with the conditional triple laws
+and Robbins–Monro steps, the sampled tables converge almost surely to $(s,s+1)$ and
+not to $(0,1)$, where $s=\vartheta\delta/(2(1-\vartheta))$.
+```
+
+Thus the discrepancy with the printed exactness claim persists even for independent
+coordinate draws. No particular pairing of the samples is required.
+
+### Fixed exploration can change the greedy policy
+
+For each $0<\delta\le1$, consider the following two-state model with **no uncertainty**,
+discount $1/4$ and costs in $[0,1]$. At state zero, exit for free to state one or pay
+$\delta/16$ to stay. State one is absorbing, with action costs zero and one. The optimal
+policy exits and then uses the free action. During training, the possibility of choosing
+the costly action at state one makes exiting less attractive.
+
+```{prf:example} A strict reversal at zero mismatch
+:label: ex-reinforcement-learning-model-mismatch-exploration-gap
+:nonumber:
+
+Here $\beta=0$ and $Q^\star$ is the cost table, with $\|Q^\star\|_\infty=1$. In the order
+(exit, stay) at zero and (free, costly) at one, the exploratory map fixes
+$$
+ \begin{pmatrix}
+ \delta/6 & \delta(3+\delta)/(6(6+\delta)) \\
+ \delta/6 & 1+\delta/6
+ \end{pmatrix}.
+$$
+Its unique greedy policy stays at zero and uses the free action at one. Its value loss at
+zero is $\delta/12$ and its true Q-error is $\delta/48$.
+```
+
+The second entry in the first row is strictly smaller than the first. Once exploration
+is turned off, staying costs $(\delta/16)/(1-1/4)=\delta/12$. Prescribing the first action
+before following the policy discounts that loss one more time.
+
+```{prf:theorem} Almost-sure selection of the wrong action
+:label: thm-reinforcement-learning-model-mismatch-sampled-gap
+:nonumber:
+
+For the conditional triple laws and Robbins–Monro steps, the sampled SARSA tables converge
+almost surely to the displayed table from every start. Eventually every greedy choice is
+the indicated suboptimal policy and incurs the stated losses.
+```
+
+```{prf:corollary} Independent draws and harmonic steps
+:label: cor-reinforcement-learning-model-mismatch-independent-loss
+:nonumber:
+
+With the product probability law, $Q_0=0$ and $a_n=1/(n+1)$, almost surely every sufficiently
+late greedy selector has $\|Q^\pi-Q^\star\|_\infty=\delta/48>0$.
+```
+
+```{prf:theorem} A matching linear upper order
+:label: thm-reinforcement-learning-model-mismatch-exploration-upper
+:nonumber:
+
+For **any** model with zero discrepancy and discount $1/4$, under the conditional triple
+laws and Robbins–Monro steps, almost surely every sufficiently late greedy policy satisfies
+$$
+ \|Q^\pi-Q^\star\|_\infty\le (\delta/2)\|Q^\star\|_\infty.
+$$
+```
+
+Thus the dependence on fixed exploration is linear in the worst case, up to constants.
+The example varies the stay cost with $\delta$; it does not assert a positive loss for
+all small exploration rates on a single fixed instance.
+
 ## Temporal differences and trace normalization
 
 ```{prf:example} Passing the printed TD test with positive drift
@@ -492,6 +730,42 @@ $0\le a_n\le1$ with $\sum_n a_n=\infty$.
 
 The one-step fixed point cancels the entire tail. This is why the contraction condition
 uses the normalized tail mass but the bias estimate does not.
+
+### Sampled forward traces
+
+For each starting state $i$ take a finite observation whose first successor has the
+nominal law for $(i,\pi(i))$. At each later lag $t$ the observation provides a pair
+$(S_t,J_t)$ with joint law $P_t(i,s)p_{(s,\pi(s))}(j)$. The observation as a whole has a
+fixed conditional row law given the pre-step history. We need no independence across lags.
+Let $Y(s,j)$ be the one-step target $c_{(s,\pi(s))}+\vartheta(\sigma_{\widehat U_{(s,\pi(s))}}(x)+x_j)$.
+
+```{prf:lemma} The finite forward target in mean
+:label: lem-reinforcement-learning-model-mismatch-batch
+:nonumber:
+
+For first successor $J$ and a single frozen table $x$, the mean of
+$$
+ Y(i,J)+\sum_t w_t\big(Y(S_t,J_t)-x_{S_t}\big)
+$$
+is $H(x)_i$.
+```
+
+```{prf:theorem} Almost-sure finite forward TD convergence
+:label: thm-reinforcement-learning-model-mismatch-sampled-forward
+:nonumber:
+
+Under these conditional laws, with $k+(1+k)\tau<1$ and Robbins–Monro effective steps,
+synchronous relaxation toward the sampled target converges almost surely to the one-step
+proxy fixed point $u$. Its bias is at most $\vartheta b\|v_\pi\|_\infty/(1-k)$.
+```
+
+```{prf:corollary} Robust TD with no tail
+:label: cor-reinforcement-learning-model-mismatch-td-zero
+:nonumber:
+
+For $x_{n+1}(i)=(1-a_n)x_n(i)+a_nY(i,X_{n,i})$ with the conditional nominal successor
+laws and Robbins–Monro steps, $k<1$ suffices for the same almost-sure convergence and bias.
+```
 
 ## Weighted policy evaluation with linear features
 
@@ -805,16 +1079,32 @@ $t=0$ for every fast weight. Yet the derivative of $(t-(1/2+t/2))^2$ there is $-
   $1/(1-\vartheta)$ loss for Bellman supersolutions. For the
   [actual proxy-greedy policy](#cor-reinforcement-learning-model-mismatch-actual-policy), the
   relative Q-error coefficient improves by a factor $\vartheta$ over the proxy-table bound.
+- The [sampled theorem](#thm-reinforcement-learning-model-mismatch-sampled-limit) gives the
+  sharper policy bound for **all** sufficiently late greedy choices, even at ties. With
+  [no mismatch](#cor-reinforcement-learning-model-mismatch-sampled-exact), their values are
+  eventually exactly optimal. The [general convergence result](#thm-reinforcement-learning-model-mismatch-oracle)
+  needs only contraction toward the limit, no a priori iterate bound and no independence
+  across coordinates.
 - The [two-state family](#ex-reinforcement-learning-model-mismatch-nominal) quantifies the true
   policy loss from ignoring uncertainty even when the proxy introduces no mismatch.
 - The [exact exploration shift](#ex-reinforcement-learning-model-mismatch-sarsa-shift) and
   [pathwise obstruction](#ex-reinforcement-learning-model-mismatch-paired) distinguish fixed
   exploration from mismatch. The [replacement mean bound](#thm-reinforcement-learning-model-mismatch-sarsa-bias)
   controls both errors, including the [greedy policy](#cor-reinforcement-learning-model-mismatch-sarsa-policy).
+  The [sampled result](#thm-reinforcement-learning-model-mismatch-sampled-sarsa) and
+  [almost-sure shift](#ex-reinforcement-learning-model-mismatch-sampled-shift) extend this
+  comparison beyond fixed points.
+- The [two-state SARSA example](#ex-reinforcement-learning-model-mismatch-exploration-gap)
+  and [concrete sampled run](#cor-reinforcement-learning-model-mismatch-independent-loss)
+  show that the greedy policy itself can be wrong, not only the learned table. At discount
+  $1/4$ and zero mismatch the relative Q-loss can reach $\delta/48$; the
+  [uniform upper bound](#thm-reinforcement-learning-model-mismatch-exploration-upper) is
+  $\delta/2$. This gives the worst-case order in $\delta$ with bounded costs.
 - The [TD counterexample](#thm-reinforcement-learning-model-mismatch-trace-divergence) uses
   positive trace weights. The [finite forward guarantee](#thm-reinforcement-learning-model-mismatch-forward-limit)
   gives a scale-invariant sufficient test and a bias bound independent of the normalized
-  tail mass. These are replacements, not proofs of the original stochastic claims.
+  tail mass. The [sampled guarantee](#thm-reinforcement-learning-model-mismatch-sampled-forward)
+  allows dependence across lags. These are replacements, not proofs of the original claims.
 - The [weighted estimate](#thm-reinforcement-learning-model-mismatch-weighted) uses
   $\alpha+\vartheta\|d\|_\xi$ instead of $\sqrt{2(\alpha^2+\vartheta^2 B^2)}$ and only needs
   domination for the selected actions. The [RMS bound](#lem-reinforcement-learning-model-mismatch-rms)
@@ -833,21 +1123,22 @@ $t=0$ for every fast weight. Yet the derivative of $(t-(1/2+t/2))^2$ there is $-
 **Differences from the paper.** Nonempty compact row sets make attainment explicit. The
 finite-dimensional discrepancy can equivalently be supplied through comparison witnesses.
 Stationary policy value means the fixed point of the true policy's Bellman map. We distinguish
-its first-action table from the learned proxy table.
+its first-action table from the learned proxy table. Sampled results use synchronous
+updates, explicit conditional row laws, a deterministic start and deterministic steps.
 
 ## Coverage
 
-The entry checks the support calculation and discrepancy of Lemma 3.2, the deterministic
-analysis behind Theorem 3.3, the finite-sum mean of its sampled target, and the deterministic
-claims of Remarks 3.4–3.5 with the correction above. For Corollary 3.6 and Theorem 3.9 it
-checks counterexamples and deterministic mean-map replacements, not general almost-sure
-convergence for SARSA or random eligibility traces. Lemma 4.2, Theorem 4.3 and Corollary 4.4
-cover deterministic projection for a fixed policy, not sampled LSTD, LSPE, TD or an outer
+The entry checks Lemma 3.2, synchronous sampled Theorem 3.3 and the deterministic claims
+of Remarks 3.4–3.5 with the corrections above. For Corollary 3.6 and Theorem 3.9 it checks
+counterexamples and replacement almost-sure results for fixed exploration and finite
+forward traces. It does not cover asynchronous visitation, arbitrary random stopping or
+general eligibility processes. Lemma 4.2, Theorem 4.3 and Corollary 4.4 cover deterministic
+projection for a fixed policy, not sampled LSTD, LSPE, projected TD or an outer
 policy-improvement loop. Section 4.2 covers a corrected directional Lemma 4.5, finite-law
 mean identities and explicit checks of the printed formulas. It does not formalize the
 projected ODE, two-timescale convergence in Theorem 4.6 or Corollary 4.7, or convergence
-to local minima. The trajectory-based minimax theorem cited in Section 2, stochastic
-approximation convergence of Theorem 3.3, oracle costs and experiments also remain open.
+to local minima. The trajectory-based minimax theorem cited in Section 2, executable
+simulators, oracle costs and experiments are also outside this coverage.
 
 ## Lean statements
 

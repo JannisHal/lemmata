@@ -9,6 +9,8 @@ public import Lemmata.RLModelMismatch.Proof.Sarsa
 public import Lemmata.RLModelMismatch.Proof.Trace
 public import Lemmata.RLModelMismatch.Proof.TraceExample
 public import Lemmata.RLModelMismatch.Proof.Directions
+public import Lemmata.RLModelMismatch.Proof.ExplorationLoss
+public import Lemmata.RLModelMismatch.Proof.SampledTrace
 
 @[expose] public section
 
