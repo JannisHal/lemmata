@@ -18,6 +18,7 @@ Newest first. Add an item in the same pull request as the change it describes.
   can fail. On a communicating model, fixed exploration guarantees all visits. With
   zero mismatch and the same training trajectory, Q-learning can recover the optimum
   while SARSA eventually selects a strictly worse policy almost surely.
+  The formalization now credits both Sebastian Pokutta and Aurko Roy.
 
 - [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
   proves almost-sure convergence of ordinary linear TD(0) with fresh pairs, even for

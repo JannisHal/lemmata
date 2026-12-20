@@ -39,6 +39,7 @@ abstract: >-
   mean GTD2 and TDC directions are checked, with examples separating the printed formulas.
 contributors:
   - {name: Sebastian Pokutta, orcid: "0000-0001-7365-3000"}
+  - Aurko Roy
 ai_use: >-
   OpenAI Codex assisted with the mathematical comparison, Lean proofs, and exposition.
 related:
