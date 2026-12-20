@@ -13,7 +13,9 @@ Huan Xu, and Sebastian Pokutta [@roy2017reinforcement]: Lemma 3.2 and the fixed-
 of Theorem 3.3, the deterministic content of Remarks 3.4–3.5, and the mean of the sampled
 Q-update. For a fixed policy it also treats weighted projection (Lemma 4.2, Theorem 4.3
 and Corollary 4.4). It gives counterexamples and replacement mean-map results for
-Corollary 3.6 and Theorem 3.9. Result numbers refer to arXiv v2.
+Corollary 3.6 and Theorem 3.9. In Section 4.2 it checks a corrected directional form of
+Lemma 4.5 and examines the formulas used in Theorem 4.6 and Corollary 4.7. Result numbers
+refer to arXiv v2.
 :::
 
 :::{admonition} Errata
@@ -54,6 +56,20 @@ Corollary 3.6 and Theorem 3.9. Result numbers refer to arXiv v2.
   and use [Jensen and stationarity](#lem-reinforcement-learning-model-mismatch-stationarity).
   The strict inequality concerns distinct value vectors, not distinct parameters producing
   the same vector. Corollary 4.4 needs a positive denominator; we state the test explicitly.
+- **Section 4.2 and Lemma 4.5.** The tangent Gram matrix is $\Phi^\top\Xi\Phi$. With
+  projection onto the tangent *space through zero*, the losses in (119) and (120)
+  [can differ](#ex-reinforcement-learning-model-mismatch-losses). For (120) project the
+  residual, or project the target onto the affine plane through the current value. The
+  offset support in the linear TD error must carry the same discount as the sampled value.
+- **Theorem 4.6.** A Lipschitz feature Jacobian does not make the maximizing row constant.
+  The proof drops its variation; a [linear feature example](#ex-reinforcement-learning-model-mismatch-kink)
+  already gives a nondifferentiable loss. Even with no uncertainty the nonlinear GTD2
+  update [can freeze](#ex-reinforcement-learning-model-mismatch-frozen) away from stationarity
+  for the literal (119).
+- **Corollary 4.7.** In (115) discount the next feature; in (126) multiply it by the
+  fitted weight pairing. Both omissions matter in a [one-state example](#ex-reinforcement-learning-model-mismatch-updates).
+  The [corrected mean directions](#thm-reinforcement-learning-model-mismatch-directions)
+  retain both factors.
 :::
 
 ## Finite transition rows and their support values
@@ -636,6 +652,148 @@ If all selected discrepancies vanish, domination with $0\le\alpha<1$ suffices, a
 $e\le r/\sqrt{1-\alpha^2}$.
 ```
 
+## Nonlinear features: which loss is being differentiated?
+
+At a fixed parameter let $v$ be the current value, $y=\widehat T v$ the target and $r=y-v$
+the residual. Let $K$ be the range of the feature Jacobian $\Phi$ and $\Pi$ the weighted
+projection onto $K$. By the [orthogonal decomposition](#lem-reinforcement-learning-model-mismatch-split),
+$$
+ \underbrace{\|v-\Pi y\|_\xi^2}_{\text{(119)}}=
+ \underbrace{\|\Pi r\|_\xi^2}_{J}+\|v-\Pi v\|_\xi^2.
+$$
+The last term vanishes for a linear architecture but need not vanish for a nonlinear one.
+In square-root-weighted coordinates write $B=\Xi^{1/2}\Phi$ and $R=\Xi^{1/2}r$.
+Here $B^*$ denotes the adjoint, and $P$ projects onto the range of $B$.
+
+```{prf:theorem} The moment formula represents the projected residual
+:label: thm-reinforcement-learning-model-mismatch-moment
+:nonumber:
+
+In finite-dimensional real inner product spaces, if $W=B^*B$ is invertible, put
+$w=W^{-1}B^*R$. Then $Ww=B^*R$, $PR=Bw$, and
+$J=\|PR\|^2=\langle B^*R,w\rangle$. This is (120).
+```
+
+```{prf:example} The two displayed losses disagree
+:label: ex-reinforcement-learning-model-mismatch-losses
+:nonumber:
+
+Take two states, uniform transition rows and weights, costs $(0,1/2)$, discount $1/2$ and
+no uncertainty. For $v(t)=(1+t^2,1+t)$ the Gram scalar $(4t^2+1)/2$ is always positive.
+At $t=0$ the loss in (119) is $1/2$ and the moment expression in (120) is zero.
+```
+
+```{prf:example} A stationary update but not a stationary point of (119)
+:label: ex-reinforcement-learning-model-mismatch-frozen
+:nonumber:
+
+For this example the derivative of (119) at zero is $-2$. Starting at $(t,w)=(0,0)$,
+the fast and nonlinear GTD2 updates (124)–(125) leave the pair unchanged for every state,
+next state and pair of step lengths.
+```
+
+The check uses the scalar formulas before the parameter projection. Any projection fixing
+zero preserves the example. It is not a counterexample to minimizing the corrected $J$.
+
+### Differentiating the support
+
+```{prf:lemma} All maximizing rows agree on the derivative when it exists
+:label: lem-reinforcement-learning-model-mismatch-active
+:nonumber:
+
+Along any differentiable value curve $v(s)$, if $\sigma_U(v(s))$ is differentiable at $t$,
+then its derivative there equals $p^\top v'(t)$ for **every** maximizer $p\in U$ at $t$.
+```
+
+The difference between the support and any fixed maximizing pairing has a minimum at $t$.
+Continuity of the support alone is not enough for this argument.
+
+```{prf:lemma} A switching maximizing row
+:label: lem-reinforcement-learning-model-mismatch-kink-support
+:nonumber:
+
+With uniform nominal row and offsets $(u,-u)$, $|u|\le 1/2$, the maximum pairing of the
+translated rows with $(t,0)$ is $\max(t,0)$.
+```
+
+```{prf:example} A kink with linear features
+:label: ex-reinforcement-learning-model-mismatch-kink
+:nonumber:
+
+Use these rows at both states, uniform weights and first cost 1. The feature column
+$(1,0)$ is constant with Gram scalar $1/2$. For positive discount the resulting loss
+$J(t)=(t-1-\vartheta\max(t,0))^2/2$ is not differentiable at zero.
+```
+
+The left and right derivatives are $-1$ and $\vartheta-1$. There is no model mismatch here.
+
+### A corrected derivative and the two mean updates
+
+```{prf:theorem} Moving subspaces without a feature basis
+:label: thm-reinforcement-learning-model-mismatch-moving
+:nonumber:
+
+Let $P_s$ project onto a varying subspace $K_s$ in a finite-dimensional real inner product
+space. Suppose $R(s)$, $P_s R(s)$ and a curve $g(s)\in K_s$ are differentiable at $t$,
+with $g(t)=P_t R(t)$. Then, evaluating the right side at $t$,
+$$
+ \frac{d}{ds}\|P_sR(s)\|^2\bigg|_{s=t}
+ = 2\big(\langle R',g\rangle+\langle R-g,g'\rangle\big).
+$$
+```
+
+Differentiate $\langle R(s)-P_sR(s),g(s)\rangle=0$ to eliminate the derivative of the fit.
+
+```{prf:theorem} Directional form of the corrected Lemma 4.5
+:label: thm-reinforcement-learning-model-mismatch-feature
+:nonumber:
+
+Along a parameter line, assume $R(s)$ and $B(s)$ are differentiable at $t$ and
+$B(s)^*B(s)$ is invertible in a neighborhood of $t$. The derivative formula above holds
+for $K_s=\operatorname{range} B(s)$ and $g(s)=B(s)w$, keeping
+$w=(B(t)^*B(t))^{-1}B(t)^*R(t)$ **fixed** while differentiating.
+```
+
+Differentiability of the projected residual now follows from the moment formula and
+local inversion. The term $g'$ differentiates the features; for a Jacobian these are the
+second derivatives of the value function.
+
+Return to unscaled coordinates. Write $f=\Pi r=\Phi w$, let $h$ denote the directional
+change of $\Phi w$ holding $w$ fixed, and let $u\in K$ be the directional change of $v$.
+For state $i$ and next state $j$ write $d_{ij}$ for a TD error and $b_{ij}$ for a sampled
+target derivative. For instance, with offset set $U_i$ and a differentiable support along
+the line, use
+$$
+ d_{ij}=c_i+\vartheta(v_j+\sigma_{U_i}(v))-v_i,
+ \qquad b_{ij}=\vartheta(u_j+\partial\sigma_{U_i}(v)).
+$$
+
+```{prf:theorem} Mean GTD2 and TDC directions at the fitted weight
+:label: thm-reinforcement-learning-model-mismatch-directions
+:nonumber:
+
+Suppose the respective row means are $r_i$ and $z_i$. Average first over each supplied
+next-state law, then over $i$ with weights $\xi_i$. Both
+$$
+ (u_i-b_{ij}) f_i-(d_{ij}-f_i)h_i,\qquad
+ d_{ij}u_i-b_{ij}f_i-(d_{ij}-f_i)h_i
+$$
+have mean $-\langle z-u,f\rangle_\xi-\langle r-f,h\rangle_\xi$. When $z$ is the target
+derivative, this is $-J'/2$ by the preceding formula.
+```
+
+Their mean difference vanishes because $r-f$ is orthogonal to $u$. This is an identity
+at the fitted weight, not a claim that the fast recursion has already reached it.
+
+```{prf:example} Missing factors can stop both printed parameter updates
+:label: ex-reinforcement-learning-model-mismatch-updates
+:nonumber:
+
+In a one-state self-loop with cost and discount $1/2$, no uncertainty and $v(t)=t$, the
+linear GTD2 direction in (115) and the nonlinear TDC direction in (126) both vanish at
+$t=0$ for every fast weight. Yet the derivative of $(t-(1/2+t/2))^2$ there is $-1/2$.
+```
+
 :::{admonition} Stronger than the paper
 :class: tip
 
@@ -664,6 +822,12 @@ $e\le r/\sqrt{1-\alpha^2}$.
   the contraction test is weaker. The [squared error estimate](#thm-reinforcement-learning-model-mismatch-projected-error)
   improves the [exact-case factor](#cor-reinforcement-learning-model-mismatch-exact-error)
   from $1/(1-\alpha)$ to $1/\sqrt{1-\alpha^2}$.
+- The [loss decomposition](#lem-reinforcement-learning-model-mismatch-split) quantifies the
+  missing term in (119)–(120). The [moving-subspace derivative](#thm-reinforcement-learning-model-mismatch-moving)
+  works without a feature basis or nonsingular Gram matrix when the required curves are
+  differentiable. The [active-row identity](#lem-reinforcement-learning-model-mismatch-active)
+  allows ties, and the [mean directions](#thm-reinforcement-learning-model-mismatch-directions)
+  allow state-dependent laws and dependent estimates of the error and target derivative.
 :::
 
 **Differences from the paper.** Nonempty compact row sets make attainment explicit. The
@@ -679,9 +843,11 @@ claims of Remarks 3.4–3.5 with the correction above. For Corollary 3.6 and The
 checks counterexamples and deterministic mean-map replacements, not general almost-sure
 convergence for SARSA or random eligibility traces. Lemma 4.2, Theorem 4.3 and Corollary 4.4
 cover deterministic projection for a fixed policy, not sampled LSTD, LSPE, TD or an outer
-policy-improvement loop. The trajectory-based minimax theorem cited in Section 2, stochastic
-approximation convergence of Theorem 3.3, nonlinear algorithms, oracle costs
-and experiments remain outside this coverage.
+policy-improvement loop. Section 4.2 covers a corrected directional Lemma 4.5, finite-law
+mean identities and explicit checks of the printed formulas. It does not formalize the
+projected ODE, two-timescale convergence in Theorem 4.6 or Corollary 4.7, or convergence
+to local minima. The trajectory-based minimax theorem cited in Section 2, stochastic
+approximation convergence of Theorem 3.3, oracle costs and experiments also remain open.
 
 ## Lean statements
 

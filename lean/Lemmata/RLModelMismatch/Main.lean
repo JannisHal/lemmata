@@ -8,6 +8,7 @@ public import Lemmata.RLModelMismatch.Proof.Projected
 public import Lemmata.RLModelMismatch.Proof.Sarsa
 public import Lemmata.RLModelMismatch.Proof.Trace
 public import Lemmata.RLModelMismatch.Proof.TraceExample
+public import Lemmata.RLModelMismatch.Proof.Directions
 
 @[expose] public section
 

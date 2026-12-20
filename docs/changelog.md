@@ -13,6 +13,11 @@ Newest first. Add an item in the same pull request as the change it describes.
 ## 2026-12-20
 
 - [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  separates the nonlinear losses in (119)–(120), proves a corrected directional form of
+  Lemma 4.5 and checks the corresponding mean GTD2 and TDC directions. Examples show
+  nondifferentiability and fixed updates at nonstationary points of the printed objectives.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
   identifies the exploration term missing from Corollary 3.6 and gives a divergent trace
   example for Theorem 3.9. The replacement guarantees concern the SARSA mean operator and
   finite normalized forward mean updates, not general sampled trace convergence.

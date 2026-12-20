@@ -8,7 +8,8 @@ note: >-
   Formalizes Lemma 3.2 and the fixed-point analysis in Theorem 3.3 of @roy2017reinforcement,
   the deterministic conclusions of Remarks 3.4–3.5, and the weighted projection results
   of Lemma 4.2, Theorem 4.3 and Corollary 4.4. Gives counterexamples and replacement
-  mean-map guarantees for Corollary 3.6 and Theorem 3.9.
+  mean-map guarantees for Corollary 3.6 and Theorem 3.9, a corrected directional
+  Lemma 4.5, and checks on the losses and updates of Section 4.2.
 abstract: >-
   In a finite discounted model the simulator row is unknown, but its confidence offsets
   can be evaluated through a support function. Dropping the simplex constraint can make
@@ -24,7 +25,9 @@ abstract: >-
   almost-sure convergence of the sampled process is not asserted here. For SARSA the mean
   error bound includes the exploration rate. A separate trace example diverges despite the
   printed smallness test; normalized finite forward mean updates admit a scale-invariant
-  sufficient condition.
+  sufficient condition. For nonlinear features, projecting the Bellman residual instead
+  of only the target gives the moment loss. Its derivative and the corrected mean GTD2
+  and TDC directions are checked, with examples separating the printed formulas.
 contributors:
   - {name: Sebastian Pokutta, orcid: "0000-0001-7365-3000"}
 ai_use: >-
@@ -213,3 +216,43 @@ exports:
     kind: theorem
     page: index.md
     label: cor-reinforcement-learning-model-mismatch-exact-error
+  - name: Lemmata.RLModelMismatch.moment_projection
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-moment
+  - name: Lemmata.RLModelMismatch.NonlinearExample.losses
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-losses
+  - name: Lemmata.RLModelMismatch.NonlinearExample.frozen
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-frozen
+  - name: Lemmata.RLModelMismatch.RowSet.active_derivative
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-active
+  - name: Lemmata.RLModelMismatch.NonlinearExample.kink_support
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-kink-support
+  - name: Lemmata.RLModelMismatch.NonlinearExample.kink
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-kink
+  - name: Lemmata.RLModelMismatch.residual_loss_derivative
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-moving
+  - name: Lemmata.RLModelMismatch.feature_loss_derivative
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-feature
+  - name: Lemmata.RLModelMismatch.Exploration.corrected_directions
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-directions
+  - name: Lemmata.RLModelMismatch.NonlinearExample.printed_updates
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-updates
