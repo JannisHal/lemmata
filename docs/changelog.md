@@ -13,6 +13,11 @@ Newest first. Add an item in the same pull request as the change it describes.
 ## 2026-12-20
 
 - [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  shows that even corrected nonlinear GTD2 and TDC can reach an unstable interior
+  equilibrium from zero with probability at least one quarter. Actual solution segments
+  witness instability of the projected flow, separately from failure to minimize.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
   proves almost-sure convergence of corrected linear GTD2 and TDC for affine targets,
   via a [two-clock energy estimate](reinforcement-learning-core/index.md#thm-reinforcement-learning-core-coupled).
   On an expanding example both converge to a parameter that ordinary TD from zero

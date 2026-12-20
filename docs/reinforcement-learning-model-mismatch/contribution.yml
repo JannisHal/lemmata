@@ -13,8 +13,8 @@ note: >-
   linear TD(0), including rank-deficient features. Extends tabular learning to single
   trajectories. Gives counterexamples and replacement sampled guarantees for Corollary 3.6
   and Theorem 3.9, a corrected directional Lemma 4.5,
-  projected-equilibrium counterexamples for Section 4.2, and a two-timescale
-  convergence theorem for corrected linear GTD2 and TDC.
+  a counterexample to stable-set attraction even with the repaired nonlinear updates,
+  and a two-timescale convergence theorem for corrected linear GTD2 and TDC.
 abstract: >-
   For rectangular uncertainty in finite discounted models a stationary saddle attains
   the minimax expected cost even with full state history. Coupled matrices can give a
@@ -38,7 +38,8 @@ abstract: >-
   factor. Corrected linear GTD2 and TDC converge on two timescales for affine targets
   with invertible moments, even on an expanding example where ordinary TD fails on
   every path. For nonlinear features the moment loss projects the residual, not just
-  the target. Printed updates can stay away from every projected equilibrium.
+  the target. Even with the repaired formulas, both methods can reach an unstable
+  interior equilibrium from zero with probability at least $1/4$.
 contributors:
   - {name: Sebastian Pokutta, orcid: "0000-0001-7365-3000"}
   - Aurko Roy
@@ -548,6 +549,62 @@ exports:
     kind: theorem
     page: index.md
     label: ex-reinforcement-learning-model-mismatch-tdc-failure
+  - name: Lemmata.RLModelMismatch.Trap.data
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-trap-data
+  - name: Lemmata.RLModelMismatch.Trap.support_formula
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-trap-support
+  - name: Lemmata.RLModelMismatch.Trap.regular
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-trap-regular
+  - name: Lemmata.RLModelMismatch.Trap.td_formula
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-trap-td
+  - name: Lemmata.RLModelMismatch.Trap.loss_formula
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-trap-loss
+  - name: Lemmata.RLModelMismatch.Trap.interior_solution
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-trap-zero
+  - name: Lemmata.RLModelMismatch.Trap.slope
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-trap-slope
+  - name: Lemmata.RLModelMismatch.Trap.nonminimum
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-trap-nonminimum
+  - name: Lemmata.RLModelMismatch.ProjectedFlow.escape_segment
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-escape-segment
+  - name: Lemmata.RLModelMismatch.Trap.escape
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-trap-escape
+  - name: Lemmata.RLModelMismatch.Trap.stable_gap
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-trap-gap
+  - name: Lemmata.RLModelMismatch.Trap.fitted_drift
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-trap-drift
+  - name: Lemmata.RLModelMismatch.Trap.trapped
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-trap-hit
+  - name: Lemmata.RLModelMismatch.Trap.failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-trap-failure
   - name: Lemmata.RLModelMismatch.LinearGTD.Observation.tdc_step
     kind: theorem
     page: index.md

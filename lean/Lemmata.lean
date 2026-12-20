@@ -3713,6 +3713,7 @@ public import Lemmata.RLModelMismatch.Proof.GTDLimit
 public import Lemmata.RLModelMismatch.Proof.GTDRegular
 public import Lemmata.RLModelMismatch.Proof.Game
 public import Lemmata.RLModelMismatch.Proof.Independent
+public import Lemmata.RLModelMismatch.Proof.Instability
 public import Lemmata.RLModelMismatch.Proof.LinearExample
 public import Lemmata.RLModelMismatch.Proof.LinearTD
 public import Lemmata.RLModelMismatch.Proof.Martingale
@@ -3737,10 +3738,13 @@ public import Lemmata.RLModelMismatch.Proof.SampledSarsa
 public import Lemmata.RLModelMismatch.Proof.SampledTrace
 public import Lemmata.RLModelMismatch.Proof.Sampling
 public import Lemmata.RLModelMismatch.Proof.Sarsa
+public import Lemmata.RLModelMismatch.Proof.ScalarEscape
 public import Lemmata.RLModelMismatch.Proof.SparseClock
 public import Lemmata.RLModelMismatch.Proof.TDCFailure
 public import Lemmata.RLModelMismatch.Proof.Trace
 public import Lemmata.RLModelMismatch.Proof.TraceExample
+public import Lemmata.RLModelMismatch.Proof.Trap
+public import Lemmata.RLModelMismatch.Proof.TrapRun
 public import Lemmata.RLModelMismatch.Proof.Visit
 public import Lemmata.RLModelMismatch.Proof.VisitQ
 public import Lemmata.RLModelMismatch.Proof.Weighted

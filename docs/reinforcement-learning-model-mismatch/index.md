@@ -20,7 +20,8 @@ and corrected sampled results for Corollary 3.6 and Theorem 3.9. In Section 4.2 
 a corrected directional form of Lemma 4.5 and examines the formulas used in Theorem 4.6
 and Corollary 4.7, including failures of attraction to the projected equilibria. For
 affine targets it proves two-timescale convergence of corrected linear GTD2 and TDC.
-Result numbers refer to arXiv v2.
+For nonlinear features even the corrected algorithms can reach an unstable equilibrium
+from zero. Result numbers refer to arXiv v2.
 :::
 
 :::{admonition} Errata
@@ -101,6 +102,11 @@ Result numbers refer to arXiv v2.
   already gives a nondifferentiable loss. Even with no uncertainty the nonlinear GTD2
   update [can freeze](#ex-reinforcement-learning-model-mismatch-frozen) away from stationarity
   for the literal (119). In fact it stays [away from all projected equilibria](#ex-reinforcement-learning-model-mismatch-gtd-failure).
+- **Theorem 4.6 and Corollary 4.7, after correcting the formulas.** Stationarity is
+  not stability. With a smooth signed proxy and an interior exact solution the
+  [corrected methods](#ex-reinforcement-learning-model-mismatch-trap-failure) can
+  reach an [unstable equilibrium](#thm-reinforcement-learning-model-mismatch-trap-escape)
+  with positive probability. The local-minimum conclusion in the short version also fails.
 - **Projected field (127)–(128).** Use a right limit and the feasible cone, not a
   two-sided derivative or just the boundary tangent space. Even an interval gives
   [different one-sided limits](#ex-reinforcement-learning-model-mismatch-boundary) and
@@ -2111,6 +2117,170 @@ successor. They stay exactly $3/7$ from the equilibrium. The loss is $9/128$ ins
 At state zero (108) gives $1/2+1/2-1=0$. In contrast, (48) discounts the support and
 gives $1/2+1/8-1=-3/8$. The example is not a counterexample to (116) with (48).
 
+## Even the corrected algorithms can reach an unstable equilibrium
+
+Is fixing the objective, the discount and the missing pairing enough? **No.** In this
+example there is no kink in the support, the moment loss has a unique zero strictly
+inside the constraint interval, and the fitted mean directions really are its negative
+half-gradient. Nevertheless, with probability at least $1/4$ both algorithms reach a
+different interior equilibrium from zero and never leave. We prove instability using
+actual solutions of the projected equation, separately from failure to minimize.
+
+### Smooth data, signed proxy
+
+Take states $0,1$, costs $9,0$, discount $1/2$ and the evaluated action with both
+nominal rows $(0,1)$. Use independent uniform state draws and the actual nominal
+successor $1$. For each row the common proxy offsets are
+$\widehat U=\{(z,-z):0\le z\le2\}$. Put $t=\theta-4$ and let
+$$
+ v_\theta=(3+t,2-t^2),\qquad \phi_\theta=(1,-2t),\qquad H=(0,-2).
+$$
+The slow parameter is clipped to $[-1,9]$. The illustration uses a signed proxy; it is
+not a claim about exact probability rows alone.
+
+```{prf:example} The two transition laws
+:label: ex-reinforcement-learning-model-mismatch-trap-data
+:nonumber:
+
+The evaluated successor is deterministic. The other action realizes the uniform reference
+kernel. The true offsets are precisely those proxy offsets that preserve nonnegativity
+and mass one after translation by the appropriate nominal row.
+```
+
+```{prf:lemma} A single active offset on the whole line
+:label: lem-reinforcement-learning-model-mismatch-trap-support
+:nonumber:
+
+The support is $2(1+t+t^2)$, attained at $z=2$ since $1+t+t^2$ is strictly positive.
+```
+
+```{prf:lemma} Regularity and nonsingularity
+:label: lem-reinforcement-learning-model-mismatch-trap-regular
+:nonumber:
+
+The proxy segment is convex, the support along the parameter is twice continuously
+differentiable with derivative $2(1+2t)$, and $\phi_\theta,H$ are the first and second
+value derivatives. The feature column has Euclidean Lipschitz constant $2$ and the Gram
+scalar is $D(t)/2\ge1/2$, where $D(t)=1+4t^2$.
+```
+
+```{prf:lemma} The discounted TD errors
+:label: lem-reinforcement-learning-model-mismatch-trap-td
+:nonumber:
+
+The one-transition errors are $d=(8+t^2/2,t+3t^2/2)$. This is also the vector
+$\widehat T_\pi v_\theta-v_\theta$.
+```
+
+Write $F(t)=8-3t^2/2-3t^3$.
+
+```{prf:lemma} The corrected objective, by orthogonal projection
+:label: lem-reinforcement-learning-model-mismatch-trap-loss
+:nonumber:
+
+The moment $b=\mathbb E[d_i\phi_i]$ is $F(t)/2$. For weighted projection onto the
+feature column, $J(\theta)=\|\Pi_\theta d\|_\xi^2=b^2/(D(t)/2)=F(t)^2/(2D(t))$.
+```
+
+```{prf:theorem} The exact solution is inside the interval
+:label: thm-reinforcement-learning-model-mismatch-trap-zero
+:nonumber:
+
+There is a $v\in(5,6)$ such that $J(\theta)=0$ if and only if $\theta=v$, even on the whole line.
+```
+
+### A stationary point that repels solutions
+
+```{prf:lemma} Derivative of the repaired loss
+:label: lem-reinforcement-learning-model-mismatch-trap-slope
+:nonumber:
+
+$J'(\theta)=-t F(t)(35+9t+6t^2+24t^3)/D(t)^2$. In particular the derivative is
+negative immediately to the right of $4$.
+```
+
+```{prf:example} A non-minimizing equilibrium
+:label: ex-reinforcement-learning-model-mismatch-trap-nonminimum
+:nonumber:
+
+$J(4)=32$. The point $4$ is a projected equilibrium, but not a constrained local minimum.
+```
+
+Here a solution segment is a differentiable curve in the interval whose derivative at
+every time equals the **right** projected velocity of $-J'/2$. Lyapunov stability requires
+that for every $\varepsilon>0$ there is $\delta>0$ such that every segment starting within
+$\delta$ ends within $\varepsilon$, regardless of duration.
+
+```{prf:lemma} Constructing an escaping solution
+:label: lem-reinforcement-learning-model-mismatch-escape-segment
+:nonumber:
+
+For an interval $[l,u]$, if $l<a<b<u$, $J'$ is continuous and $J'<0$ on $[a,b]$,
+there is a solution segment from $a$ to $b$ in finite positive time.
+```
+
+Integrate the reciprocal of the positive velocity $-J'/2$ from $a$. The resulting
+clock is strictly increasing; its inverse solves the equation. For differentiation at
+both endpoints extend the velocity by its endpoint values outside $[a,b]$.
+
+```{prf:theorem} Instability witnessed by solution segments
+:label: thm-reinforcement-learning-model-mismatch-trap-escape
+:nonumber:
+
+For every $\delta>0$ there is a solution segment starting within $\delta$ of $4$
+and ending exactly $1/2$ away from it.
+```
+
+```{prf:theorem} Separation from the stable set
+:label: thm-reinforcement-learning-model-mismatch-trap-gap
+:nonumber:
+
+Every stable equilibrium on $[-1,9]$ is strictly farther than $1/2$ from $4$.
+```
+
+Indeed, the derivative excludes every other equilibrium in that neighborhood. The
+escaping solutions exclude stability at $4$ itself.
+
+### The stochastic updates hit the repeller
+
+For observation $i$, use $m=\phi_i w$, $B=(\phi_1+2(1+2t))/2$, $h=(d_i-m)H_iw$.
+Update $w$ by $b_nY$ and clip $\theta+a_nG$, using the common old pair, where
+$$
+ Y=(d_i-m)\phi_i,\qquad G_2=(\phi_i-B)m-h,\qquad G_C=d_i\phi_i-Bm-h.
+$$
+
+```{prf:lemma} The fitted drifts are correct
+:label: lem-reinforcement-learning-model-mismatch-trap-drift
+:nonumber:
+
+At $w=F(t)/D(t)$, $\mathbb E Y=0$ and $\mathbb E G_2=\mathbb E G_C=-J'(\theta)/2$.
+```
+
+Use $a_n=1/[4(n+1)]$, $b_n=1/[2(n+1)^r]$ with $1/2<r<1$, from $(\theta_0,w_0)=(0,0)$.
+
+```{prf:lemma} An invariant parameter after two draws
+:label: lem-reinforcement-learning-model-mismatch-trap-hit
+:nonumber:
+
+If the first two draws are state zero then for both methods $\theta_n=4$ for every
+$n\ge2$, whatever the remaining observations. For TDC the fast parameter also stays at $8$.
+```
+
+At the first draw $d_0=16$. Both fast weights become $8$. TDC moves directly to $4$;
+GTD2's first slow step is zero and its second adds $32/8=4$. Thereafter the GTD2 slow
+direction vanishes for either observation, even while its fast weight changes.
+
+```{prf:example} Failure after all three formula repairs
+:label: ex-reinforcement-learning-model-mismatch-trap-failure
+:nonumber:
+
+The two step sequences satisfy the Robbins–Monro and vanishing-ratio conditions. Under
+the uniform product law the two-draw event has probability $1/4$. On that same event,
+neither corrected method approaches the stable equilibria or the constrained local minima.
+Here approaching a set means eventually being within every positive tolerance of some
+member, which may depend on the time.
+```
+
 ## A two-timescale replacement for linear GTD2 and TDC
 
 The ordinary TD theorem required a contraction. We now drop that test, but require
@@ -2346,6 +2516,9 @@ the true value, which is positive in both states.
 - The [one-sided velocity theorem](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-velocity)
   works on convex sets without assuming smooth boundary. The [stationarity test](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-stationary)
   suffices to separate the printed iterations from **all** equilibria in the examples.
+- The [nonlinear example](#ex-reinforcement-learning-model-mismatch-trap-failure) still
+  fails after correcting the equations. Its [solution segments](#thm-reinforcement-learning-model-mismatch-trap-escape)
+  witness genuine instability, not just failure of local optimality.
 - For affine targets the [joint limit](#thm-reinforcement-learning-model-mismatch-gtd-limit)
   identifies a unique global zero and proves tracking without projecting either parameter.
   The [expanding example](#ex-reinforcement-learning-model-mismatch-gtd-recovery) separates
@@ -2385,10 +2558,10 @@ sampling theorem or an outer policy-improvement loop. Section 4.2 covers a corre
 directional Lemma 4.5, finite-law mean identities and explicit checks of the printed
 formulas. For Theorem 4.6 and Corollary 4.7 it covers right projected velocities,
 stationarity and the indicated failures of the printed objectives or updates. The
-positive two-timescale result is for corrected **linear** GTD2 and TDC, with affine
-sample errors and invertible moments. It does not establish existence of projected
-ODE solutions, general nonlinear convergence, stability of equilibria or convergence
-to local minima. Executable simulators, oracle costs and experiments are also outside
+nonlinear example refutes stable-set and local-minimum attraction even after the
+formula repairs, and constructs escaping solutions, not a general ODE existence theorem.
+The positive two-timescale result is for corrected **linear** GTD2 and TDC, with affine
+sample errors and invertible moments. Executable simulators, oracle costs and experiments are also outside
 this coverage.
 
 ## Lean statements
