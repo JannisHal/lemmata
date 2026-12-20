@@ -12,6 +12,15 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-20
 
+- [Implicit Riemannian optimism](riemannian-implicit-optimism/index.md) gives a counterexample
+  to the whole-space reading of Theorem 5 even when every proximal problem has a solution.
+  A local plain gradient implementation stays within $3R$ and costs, up to logarithms,
+  $N+\zeta_R\sqrt N$ gradient calls for convex-concave games and $N+\zeta_R\sqrt{L/\mu}$
+  in the strong case, with a full-gap stopping test. Theorem 7 now holds for every positive
+  step size with coefficient $5\mu/12$ instead of $\mu/4$. The entry also repairs the strong
+  round count, exhibits the Corollary 24 failure and restores three projected-gradient
+  statement displays.
+
 - **New entry:** [Rotation-invariant 2-simplicial attention and Match3 expressivity](simplicial-attention-match3/index.md)
   formalizes Section 5 and Theorem 1 (Appendix A) of arXiv:2507.02754 (Sarrus' rule, $SO(3)$
   invariance of determinant attention, non-invariance of coordinate-wise trilinear attention, and

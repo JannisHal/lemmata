@@ -4,13 +4,19 @@ public import Lemmata.RiemannianOptimism.Statement
 public import Lemmata.RiemannianOptimism.Proof.RiodaExact
 public import Lemmata.RiemannianOptimism.Proof.Stopping
 public import Lemmata.RiemannianOptimism.Proof.ProjectedProx
+public import Lemmata.RiemannianOptimism.Proof.DomainExamples
+public import Lemmata.RiemannianOptimism.Proof.Plain.Outside
+public import Lemmata.RiemannianOptimism.Proof.Plain.Escape
+public import Lemmata.RiemannianOptimism.Proof.Plain.Monitor
 
 @[expose] public section
 
 /-!
 # Riemannian implicit optimism: the results
 
-Each theorem proves the proposition of the same name in `Statement.lean`.
+The original statements in `Statement.lean` retain their interfaces. The stronger
+one-step and regret inequalities, domain examples and plain-gradient results are
+stated directly in the imported modules.
 -/
 
 namespace Lemmata.RiemannianOptimism

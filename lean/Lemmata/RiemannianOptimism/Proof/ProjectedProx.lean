@@ -25,12 +25,12 @@ theorem projected_prox_relative {κmin κmax : ℝ} (hU : CosineUpper M κmin) (
     {γ L D : ℝ} (hγ : 0 < γ) (hL : 0 ≤ L) (hD : 0 ≤ D)
     (hc : GConvexOn X h gh) (hlip : GLipschitzGradOn X gh L) {x q : M}
     (hB : ∀ a ∈ X, dist a x ≤ D) (hq : IsProximalPoint X h γ x q)
-    {N : ℕ} {u z : ℕ → M} (hrun : IsProjectedProxRun X gh κmin L D γ x N u z) :
+    {N : ℕ} {u z : ℕ → M} (hrun : IsProjectedProxRun X gh κmin L D γ x N u z) : (
     let s := projectedProxStep κmin L D γ
     let R := s * (‖gh x‖ + L * D + D / γ)
     let C n := projectedProxCoefficient κmin s γ u z n
     ∀ n < N, 0 ≤ C n ∧ C n ≤ (1 - prgdFraction κmin R s γ⁻¹) ^ n * (zeta κmin R / (2 * s)) ∧
-      proxValue h γ x (u (n + 1)) - proxValue h γ x q ≤ C n * dist x q ^ 2 := by
+      proxValue h γ x (u (n + 1)) - proxValue h γ x q ≤ C n * dist x q ^ 2) := by
   intro s R C n hn
   let L' := L + zeta κmin D / γ
   have hL' : 0 < L' := add_pos_of_nonneg_of_pos hL (div_pos (zeta_pos _ hD) hγ)
@@ -171,13 +171,13 @@ theorem riod_projected_stopping {κmin κmax : ℝ} (hU : CosineUpper M κmin) (
     (hκ : κmax ≤ 0) (hkmin : κmin ≤ 0) {X : Set M} (hX : GConvexSet X) {h : M → ℝ} {gh : ∀ a, T a}
     {γ L D : ℝ} (hγ : 0 < γ) (hL : 0 ≤ L) (hD : 0 ≤ D)
     (hc : GConvexOn X h gh) (hlip : GLipschitzGradOn X gh L) {x q : M}
-    (hB : ∀ a ∈ X, dist a x ≤ D) (hq : IsProximalPoint X h γ x q) (t : ℕ) :
+    (hB : ∀ a ∈ X, dist a x ≤ D) (hq : IsProximalPoint X h γ x q) (t : ℕ) : (
     let ε₀ := riodPrecision γ L κmin D (‖gh x‖ + L * D) t
     (∃ n, ProjectedProxLogBudget κmin L D γ ‖gh x‖ ε₀ n) ∧
       ∀ {n : ℕ} {u z : ℕ → M}, IsProjectedProxRun X gh κmin L D γ x (n + 1) u z →
         ProjectedProxLogBudget κmin L D γ ‖gh x‖ ε₀ n →
         IsCertifiedProjectedProxRun X gh κmin L D γ
-          (riodPrecision γ L κmin D ‖gh (u (n + 1))‖ t) x n u z := by
+          (riodPrecision γ L κmin D ‖gh (u (n + 1))‖ t) x n u z) := by
   intro ε₀
   refine ⟨projected_prox_budget_exists hγ hL hD (norm_nonneg _), ?_⟩
   intro n u z hrun hbudget
@@ -241,7 +241,7 @@ theorem rioda_projected_stopping {κmin κmax : ℝ} (hUM : CosineUpper M κmin)
     {x qx : M} {y qy : N} (hx : x ∈ X) (hy : y ∈ Y)
     (hBX : ∀ v ∈ X, dist v x ≤ D) (hBY : ∀ w ∈ Y, dist w y ≤ D)
     (hqx : IsProximalPoint X (fun v => f v y) (1 / (4 * L)) x qx)
-    (hqy : IsProximalPoint Y (fun w => -f x w) (1 / (4 * L)) y qy) :
+    (hqy : IsProximalPoint Y (fun w => -f x w) (1 / (4 * L)) y qy) : (
     let γ := 1 / (4 * L)
     let H := max ‖gx x y‖ ‖gy x y‖
     let ε₀ := riodaPrecision L κmin (H + L * D) E Δ
@@ -252,7 +252,7 @@ theorem rioda_projected_stopping {κmin κmax : ℝ} (hUM : CosineUpper M κmin)
         ProjectedProxLogBudget κmin L D γ H ε₀ n →
         let ε := riodaPrecision L κmin (max ‖gx (u (n + 1)) y‖ ‖gy x (v (n + 1))‖) E Δ
         IsCertifiedProjectedProxRun X (fun a => gx a y) κmin L D γ ε x n u z ∧
-          IsCertifiedProjectedProxRun Y (fun b => -gy x b) κmin L D γ ε y n v w := by
+          IsCertifiedProjectedProxRun Y (fun b => -gy x b) κmin L D γ ε y n v w) := by
   intro γ H ε₀
   have hγ : 0 < γ := by dsimp [γ]; positivity
   have hH : 0 ≤ H := (norm_nonneg _).trans (le_max_left _ _)

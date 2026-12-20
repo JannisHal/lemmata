@@ -244,23 +244,58 @@ theorem sq_dist_exact_le {e : ℝ} {x q p b : M} (hbp : dist b p ^ 2 ≤ e * dis
     pow_le_pow_left₀ (dist_nonneg (x := x) (y := p)) h1 2,
     pow_le_pow_left₀ (dist_nonneg (x := q) (y := p)) h2 2]
 
+/-! ### Retaining the loss modulus -/
+
+/-- Compare with `b` itself in the loss inequality. The full modulus of the
+proximal objective, including the loss modulus, controls the squared error. -/
+theorem loss_error {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : CosineLower M κmax)
+    (hκ : κmax ≤ 0) {X : Set M} (hX : GConvexSet X) {ℓ : M → ℝ} {g : ∀ x, T x} {μ η ε : ℝ}
+    (hη : 0 < η) (hℓ : StronglyGConvexOn X ℓ g μ) {x p b : M}
+    (hp : IsProximalPoint X ℓ η x p) (hb : b ∈ X)
+    (hvb : ℓ b + dist b x ^ 2 / (2 * η) ≤ ℓ p + dist p x ^ 2 / (2 * η) + ε * dist x p ^ 2) :
+    (1 + μ * η) * dist b p ^ 2 ≤ 2 * η * ε * dist x p ^ 2 := by
+  have h := loss_step_le hU hL hκ hX hη hℓ hp hvb hb
+  rw [sub_self,dist_comm x b,dist_comm p b] at h
+  linarith only [nonneg_of_mul_nonneg_right h (by positivity)]
+
+omit [∀ x, NormedAddCommGroup (T x)] [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] in
+/-- Exchange the entire comparator penalty at once. The multiplier on the
+proximal error is exactly the one budgeted by the original assembly. -/
+theorem loss_exchange {m Δ β e : ℝ} (hm : 0 ≤ m) (hΔ : 0 < Δ)
+    (hβ : β ≤ (1 + Δ) / (1 + 2 * Δ)) (b p u : M) (he : (1 + m) * dist b p ^ 2 ≤ e) :
+    -(1 + m) * dist p u ^ 2 ≤ (Δ - 1 - m * β) * dist b u ^ 2 + (Δ⁻¹ + 1) * e := by
+  let w := (1 + Δ) / (1 + 2 * Δ)
+  have hw : 1 - Δ ≤ w := by
+    unfold w; rw [le_div_iff₀ (by positivity)]; nlinarith only [sq_nonneg Δ]
+  have ht : w * dist b u ^ 2 ≤ dist p u ^ 2 + (Δ⁻¹ + 1) * dist b p ^ 2 := by
+    refine (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ dist_nonneg (dist_triangle b p u) 2)
+      (by unfold w; positivity : 0 ≤ w)).trans ?_
+    unfold w; field_simp
+    nlinarith only [sq_nonneg (Δ * dist p u - (1 + Δ) * dist b p)]
+  have hc : 1 - Δ + m * β ≤ (1 + m) * w := by
+    have hb : β ≤ w := hβ
+    linarith only [hw,mul_le_mul_of_nonneg_left hb hm]
+  linarith only [mul_le_mul_of_nonneg_right hc (sq_nonneg (dist b u)),
+    mul_le_mul_of_nonneg_left ht (by positivity : 0 ≤ 1 + m),
+    mul_le_mul_of_nonneg_left he (by positivity : 0 ≤ Δ⁻¹ + 1)]
+
 /-! ### The step -/
 
 /-- The arithmetic of the step: the bounds for the loss, the hint, the two error terms and the
 distances give the inequality of the step. The real numbers stand for the values of the loss,
 for inner products and for squared distances. -/
-theorem riod_assembly {c e r Q m K Δ E la lu lb ig ih iq I1 I2 Xu Pu Bx Xp Qb Qx Aq Bp Bu : ℝ}
-    (hc0 : 0 < c) (he0 : 0 ≤ e) (hr0 : 0 ≤ r) (hre : r * (1 - 4 * e) = e) (her : e ≤ r)
-    (hQ0 : 0 ≤ Q) (hm0 : 0 ≤ m) (hm1 : m ≤ 1) (hK : 0 ≤ K) (hΔ : 0 < Δ) (hΔ1 : Δ ≤ 1)
-    (hXp : 0 ≤ Xp) (hQb : 0 ≤ Qb) (hQx : 0 ≤ Qx)
+theorem riod_assembly {c e r Q m K Δ β E la lu lb ig ih iq I1 I2 Xu Pu Bx Xp Qb Qx Aq Bu : ℝ}
+    (hc0 : 0 < c) (hr0 : 0 ≤ r) (hre : r * (1 - 4 * e) = e) (her : e ≤ r)
+    (hQ0 : 0 ≤ Q) (hK : 0 ≤ K) (hΔ : 0 < Δ) (hΔ1 : Δ ≤ 1)
+    (hQb : 0 ≤ Qb) (hQx : 0 ≤ Qx)
     (A : lb - lu ≤ c * (Xu - (1 + m) * Pu - Bx + e * Xp))
     (B : -iq ≤ c * (Bx - Qb - Qx)) (Cd : iq = I1 + ih + I2)
     (D1 : I1 ≤ c * (K * Aq + Qb / 8))
     (E2 : I2 ≤ E * Δ / 2 + c * ((Δ / 12 + Q * Δ⁻¹) * Aq + Δ / 8 * Qb))
-    (F1 : Bp ≤ e * Xp) (F2 : Aq ≤ e * Qx) (F5 : la + ig ≤ lb)
-    (F9 : -Pu ≤ (Δ - 1) * Bu + Δ⁻¹ * Bp) (F10 : -Pu ≤ -(1 / 2) * Bu + Bp)
+    (F2 : Aq ≤ e * Qx) (F5 : la + ig ≤ lb)
+    (F9 : -(1 + m) * Pu ≤ (Δ - 1 - m * β) * Bu + (Δ⁻¹ + 1) * (e * Xp))
     (F11 : (1 - 4 * e) * Xp ≤ 2 * Qx + 4 * Qb) :
-    la - lu ≤ -ig + ih + c * (Xu + (Δ - 1 - m / 2) * Bu) +
+    la - lu ≤ -ig + ih + c * (Xu + (Δ - 1 - m * β) * Bu) +
       c * ((r * (9 + K + Δ⁻¹ * (4 + Q)) - 3 / 4) * Qb +
         (r * (9 + K + Δ⁻¹ * (4 + Q)) - 1) * Qx) + E * Δ / 2 := by
   have hΔi : 0 < Δ⁻¹ := inv_pos.mpr hΔ
@@ -268,17 +303,7 @@ theorem riod_assembly {c e r Q m K Δ E la lu lb ig ih iq I1 I2 Xu Pu Bx Xp Qb Q
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left F2 hK) hc0.le
   have S2 : c * ((Δ / 12 + Q * Δ⁻¹) * Aq) ≤ c * ((Δ / 12 + Q * Δ⁻¹) * (e * Qx)) :=
     mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left F2 (by positivity)) hc0.le
-  have S3 : c * (-(1 + m) * Pu) ≤ c * ((Δ - 1 - m / 2) * Bu + (Δ⁻¹ + m) * Bp) := by
-    refine mul_le_mul_of_nonneg_left ?_ hc0.le
-    have := mul_le_mul_of_nonneg_left F10 hm0
-    linarith
-  have S4 : c * ((Δ⁻¹ + m) * Bp) ≤ c * ((Δ⁻¹ + 1) * (e * Xp)) := by
-    refine mul_le_mul_of_nonneg_left ?_ hc0.le
-    have h1 : (Δ⁻¹ + m) * Bp ≤ (Δ⁻¹ + m) * (e * Xp) :=
-      mul_le_mul_of_nonneg_left F1 (by positivity)
-    have h2 : (Δ⁻¹ + m) * (e * Xp) ≤ (Δ⁻¹ + 1) * (e * Xp) :=
-      mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-    exact h1.trans h2
+  have S3 := mul_le_mul_of_nonneg_left F9 hc0.le
   have S5 : c * ((2 + Δ⁻¹) * (e * Xp)) ≤ c * ((2 + Δ⁻¹) * (r * (2 * Qx + 4 * Qb))) := by
     refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ (by positivity)) hc0.le
     have h1 := mul_le_mul_of_nonneg_left F11 hr0
@@ -299,31 +324,31 @@ theorem riod_assembly {c e r Q m K Δ E la lu lb ig ih iq I1 I2 Xu Pu Bx Xp Qb Q
 
 /-- **One step of RIOD with inexact updates.** For a step from `x` with the exact proximal
 points `q`, `p`, the played point `a` and the new point `b`, and for every `u ∈ X`,
-`ℓ(a) - ℓ(u) ≤ ⟪g(a) - gh(a), -logMap a b⟫ + (d(x, u)² + (Δ - 1 - μη/2) d(b, u)²) / (2η)
+`ℓ(a) - ℓ(u) ≤ ⟪g(a) - gh(a), -logMap a b⟫ + (d(x, u)² + (Δ - 1 - μηβ) d(b, u)²) / (2η)
   + ((C - 3/4) d(q, b)² + (C - 1) d(q, x)²) / (2η) + E Δ / 2`,
 with the constant `C` of the error terms. -/
-theorem riod_step_aux {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : CosineLower M κmax)
+theorem riod_step_weighted {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : CosineLower M κmax)
     (hH : HessianBound M κmin κmax) (hκmin : κmin ≤ 0) (hκ : κmax ≤ 0) {X : Set M}
     (hX : GConvexSet X) {ℓ h : M → ℝ} {g gh : ∀ x, T x} {μ L η ε Δ E : ℝ} (hη : 0 < η)
-    (hμ : 0 ≤ μ) (hμη : μ * η ≤ 1) (hℓ : StronglyGConvexOn X ℓ g μ) (hh : GConvexOn X h gh)
+    (hμ : 0 ≤ μ) {β : ℝ} (hβ : β ≤ (1 + Δ) / (1 + 2 * Δ))
+    (hℓ : StronglyGConvexOn X ℓ g μ) (hh : GConvexOn X h gh)
     (hlip : GLipschitzGradOn X gh L) {x q p a b u : M}
     (hstep : IsRIODStep X ℓ h η ε x q p a b) (hε : 0 ≤ ε) (hε4 : 2 * η * ε < 1 / 4)
     (hΔ : 0 < Δ) (hΔ1 : Δ ≤ 1) (hE : 0 < E) (hu : u ∈ X) :
     ℓ a - ℓ u ≤ ⟪g a - gh a, -logMap a b⟫ +
-      1 / (2 * η) * (dist x u ^ 2 + (Δ - 1 - μ * η / 2) * dist b u ^ 2) +
+      1 / (2 * η) * (dist x u ^ 2 + (Δ - 1 - μ * η * β) * dist b u ^ 2) +
       1 / (2 * η) * ((riodConstant η L κmin (2 * η * ε) Δ E ‖gh a‖ - 3 / 4) * dist q b ^ 2 +
         (riodConstant η L κmin (2 * η * ε) Δ E ‖gh a‖ - 1) * dist q x ^ 2) + E * Δ / 2 := by
   obtain ⟨hq, hp, ha, hb, hva, hvb⟩ := hstep
   have hs : GSmoothOn X h gh L := hlip.gSmoothOn (gConvexOn_iff.mp hh) hX
   have hhc : GeodesicallyConvexOn X h := hh.geodesicallyConvexOn hX
-  have hℓc : GeodesicallyConvexOn X ℓ :=
-    (hℓ.stronglyGeodesicallyConvexOn hX).geodesicallyConvexOn hμ
   -- the parts of the inequality
   have A := loss_step_le hU hL hκ hX hη hℓ hp hvb hu
   have B := hint_step_le hU hL hκ hX hη hs hq hb
   have D1 := err_one_le (b := b) hη hlip hq.1 ha
   have E2 := err_two_le hL hH hκmin hκ gh hE hΔ hη q a b
-  have F1 := sq_dist_le_of_isProximalPoint hU hL hκ hX hℓc hη hp hb hvb
+  have F1 := loss_error hU hL hκ hX hη hℓ hp hb hvb
+  have F9 := loss_exchange (mul_nonneg hμ hη.le) hΔ hβ b p u F1
   have F2 := sq_dist_le_of_isProximalPoint hU hL hκ hX hhc hη hq ha hva
   have F5 : ℓ a + ⟪g a, logMap a b⟫ ≤ ℓ b := by
     have h1 := hℓ a ha b hb
@@ -331,25 +356,40 @@ theorem riod_step_aux {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : Cosin
     linarith
   rw [dist_comm x q] at F2
   rw [dist_comm x b, inner_neg_right] at B
-  have F11 := sq_dist_exact_le (q := q) F1
+  have F11 := sq_dist_exact_le (q := q) ((le_mul_of_one_le_left (sq_nonneg (dist b p))
+    (le_add_of_nonneg_right (mul_nonneg hμ hη.le))).trans F1)
   -- the constants
-  have he0 : 0 ≤ 2 * η * ε := by positivity
   have h14 : 0 < 1 - 4 * (2 * η * ε) := by linarith
   have hr0 : 0 ≤ 2 * η * ε / (1 - 4 * (2 * η * ε)) := by positivity
   have hre : 2 * η * ε / (1 - 4 * (2 * η * ε)) * (1 - 4 * (2 * η * ε)) = 2 * η * ε :=
     div_mul_cancel₀ _ h14.ne'
   have her : 2 * η * ε ≤ 2 * η * ε / (1 - 4 * (2 * η * ε)) := by
     rw [le_div_iff₀ h14]
-    nlinarith
+    nlinarith only [sq_nonneg (2 * η * ε)]
   have hQ0 : 0 ≤ 2 * η * ‖gh a‖ ^ 2 * (E⁻¹ + 48 * -κmin * η) := by
     have : 0 ≤ -κmin := by linarith
     positivity
   have h := riod_assembly (c := 1 / (2 * η)) (m := μ * η) (K := 8 * η ^ 2 * L ^ 2)
-    (by positivity) he0 hr0 hre her hQ0 (mul_nonneg hμ hη.le) hμη (by positivity) hΔ hΔ1
-    (sq_nonneg (dist x p)) (sq_nonneg (dist q b)) (sq_nonneg (dist q x)) A B
-    (inner_hint_eq gh q a b) D1 E2 F1 F2 F5 (neg_sq_dist_le_mul hL hκ hΔ b p u)
-    (neg_sq_dist_le_half b p u) F11
+    (by positivity) hr0 hre her hQ0 (by positivity) hΔ hΔ1
+    (sq_nonneg (dist q b)) (sq_nonneg (dist q x)) A B
+    (inner_hint_eq gh q a b) D1 E2 F2 F5 F9 F11
   rw [inner_sub_left, inner_neg_right, inner_neg_right, riodConstant]
   linarith
+
+/-- Compatibility specialization with the original coefficient. -/
+theorem riod_step_aux {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : CosineLower M κmax)
+    (hH : HessianBound M κmin κmax) (hκmin : κmin ≤ 0) (hκ : κmax ≤ 0) {X : Set M}
+    (hX : GConvexSet X) {ℓ h : M → ℝ} {g gh : ∀ x, T x} {μ L η ε Δ E : ℝ} (hη : 0 < η)
+    (hμ : 0 ≤ μ) (_hμη : μ * η ≤ 1) (hℓ : StronglyGConvexOn X ℓ g μ) (hh : GConvexOn X h gh)
+    (hlip : GLipschitzGradOn X gh L) {x q p a b u : M}
+    (hstep : IsRIODStep X ℓ h η ε x q p a b) (hε : 0 ≤ ε) (hε4 : 2 * η * ε < 1 / 4)
+    (hΔ : 0 < Δ) (hΔ1 : Δ ≤ 1) (hE : 0 < E) (hu : u ∈ X) :
+    ℓ a - ℓ u ≤ ⟪g a - gh a, -logMap a b⟫ +
+      1 / (2 * η) * (dist x u ^ 2 + (Δ - 1 - μ * η / 2) * dist b u ^ 2) +
+      1 / (2 * η) * ((riodConstant η L κmin (2 * η * ε) Δ E ‖gh a‖ - 3 / 4) * dist q b ^ 2 +
+        (riodConstant η L κmin (2 * η * ε) Δ E ‖gh a‖ - 1) * dist q x ^ 2) + E * Δ / 2 := by
+  have hβ : (1:ℝ)/2 ≤ (1 + Δ) / (1 + 2 * Δ) := by rw [le_div_iff₀ (by positivity)]; linarith
+  simpa only [mul_one_div] using riod_step_weighted hU hL hH hκmin hκ hX hη hμ hβ hℓ hh hlip
+    hstep hε hε4 hΔ hΔ1 hE hu
 
 end Lemmata.RiemannianOptimism
