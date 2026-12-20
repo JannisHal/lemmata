@@ -1,0 +1,72 @@
+schema_version: 1
+id: simplicial-attention-match3
+lean_namespace: Lemmata.SimplicialAttentionMatch3
+subject: cs.LG
+cross_lists: [cs.AI]
+arxiv: 2507.02754
+note: >-
+  Formalizes Section 5 and Theorem 1 (Appendix A) of @roy2025fast, together with the rotation-gated
+  matrix-trace trilinear form and learnable attention sink equivalence.
+abstract: >-
+  We formalize the algebraic and expressivity results for rotation-invariant $2$-simplicial
+  attention. For the $3 \times 3$ determinant trilinear form of @roy2025fast, we prove Sarrus'
+  rule, $SO(3)$ rotation invariance (contrasting with a concrete counterexample for the
+  coordinate-wise trilinear form), the trigonometric sum-of-determinants identity
+  $\cos(\theta_1+\theta_2+\theta_3)=\det(M_1)+\det(-M_2)$, and a non-asymptotic version of
+  Theorem 1 showing that a single $7$-dimensional determinant attention head with a blank slot
+  computes $\mathsf{Match3}$ exactly for all $N, M \ge 1$. We further analyze the
+  $\cos/\sin$-gated matrix-trace trilinear form
+  $\mathrm{Tr}(Q K_1 (\cos g_k I + \sin g_k K_2))$, proving $O(m)$ conjugation invariance,
+  relative-position dependence under matrix RoPE, reduction to bilinear trace ($g_k = 0$) and
+  elementwise trilinear ($g_k = \pi/2$, diagonal) forms, exact $\mathsf{Match3}$ expressivity
+  using $2 \times 2$ rotations at $g_k = \pi/2$ and $4 \times 4$ block matrices for any
+  $\sin g_k \neq 0$, and the algebraic equivalence of learnable attention sinks with a zero-value
+  blank slot.
+contributors:
+  - Aurko Roy
+ai_use: >-
+  Lean 4 formalization, proofs, and MyST documentation drafted with GitHub Copilot CLI and verified
+  by the Lean kernel and Lemmata audit tools.
+pages:
+  - index.md
+exports:
+  - name: Lemmata.SimplicialAttentionMatch3.detTrilinear_sarrus
+    kind: theorem
+    page: index.md
+    label: thm-simplicial-attention-match3-sarrus
+  - name: Lemmata.SimplicialAttentionMatch3.detTrilinear_rotation_invariant
+    kind: theorem
+    page: index.md
+    label: thm-simplicial-attention-match3-det-rotinv
+  - name: Lemmata.SimplicialAttentionMatch3.simpleTrilinear_not_rotation_invariant
+    kind: theorem
+    page: index.md
+    label: thm-simplicial-attention-match3-simple-not-rotinv
+  - name: Lemmata.SimplicialAttentionMatch3.cos_add_add_eq_det_sum
+    kind: theorem
+    page: index.md
+    label: thm-simplicial-attention-match3-cos-det
+  - name: Lemmata.SimplicialAttentionMatch3.detAttention_computes_match3
+    kind: theorem
+    page: index.md
+    label: thm-simplicial-attention-match3-det-match3
+  - name: Lemmata.SimplicialAttentionMatch3.gatedTraceTrilinear_conjugation_invariant
+    kind: theorem
+    page: index.md
+    label: thm-simplicial-attention-match3-trace-conjinv
+  - name: Lemmata.SimplicialAttentionMatch3.gatedTraceTrilinear_relative_position
+    kind: theorem
+    page: index.md
+    label: thm-simplicial-attention-match3-trace-relpos
+  - name: Lemmata.SimplicialAttentionMatch3.gatedTraceTrilinear_reductions
+    kind: theorem
+    page: index.md
+    label: thm-simplicial-attention-match3-trace-reductions
+  - name: Lemmata.SimplicialAttentionMatch3.gatedTraceAttention_computes_match3
+    kind: theorem
+    page: index.md
+    label: thm-simplicial-attention-match3-trace-match3
+  - name: Lemmata.SimplicialAttentionMatch3.sink_softmax_eq_blank_slot
+    kind: theorem
+    page: index.md
+    label: thm-simplicial-attention-match3-sink
