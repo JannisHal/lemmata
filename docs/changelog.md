@@ -12,6 +12,13 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-20
 
+- **Extension and corrections:** [Accelerated methods for Riemannian min-max optimization ensuring bounded geometric penalties [formalization]](riemannian-min-max-acceleration/index.md)
+  now derives the inner solves and counts partial-gradient and projection queries for
+  alternating best responses, RAMMA and RAMMA-WC. A quadratic example disproves the outer
+  accuracy implication. Corrected tolerances and shifts yield saddle and uniform-sampling
+  guarantees, with one fewer power of the curvature penalty in both RAMMA rates under
+  the stated gradient bounds. Eight earlier Lean displays now show the full proposition.
+
 - **New entry:** [Rotation-invariant 2-simplicial attention and Match3 expressivity](simplicial-attention-match3/index.md)
   formalizes Section 5 and Theorem 1 (Appendix A) of arXiv:2507.02754 (Sarrus' rule, $SO(3)$
   invariance of determinant attention, non-invariance of coordinate-wise trilinear attention, and

@@ -11,14 +11,14 @@ numbering:
 This entry formalizes results of the paper *Accelerated Methods for Riemannian Min-Max
 Optimization Ensuring Bounded Geometric Penalties* by David Martínez-Rubio, Christophe Roux,
 Christopher Criscitiello and Sebastian Pokutta [@martinezrubio2025accelerated]. It covers
-saddle-point existence (Theorem 3, Corollary 4 and Lemma 19), alternating best response
-(Algorithm 1 and Theorem 9), the conditional accuracy of RAMMA (Algorithm 2 and
-Theorem 10), weakly convex proximal stationarity (Theorems 13 and 34, with supplied
-saddle certificates), the regularization reduction (part of Corollary 12 and Lemma 37), corrected extragradient
-(Algorithm 3 and Proposition 5), strongly convex Riemacon with absolute proximal accuracy (Algorithm 4, Lemmas 20 and 21, Theorem 7 and Corollary 8), projected
-Riemannian gradient descent (Proposition 6 and Lemma 25), gap and distance comparisons
-(Lemma 11), value functions and attainment (Lemma 36), and best-response sensitivity
-(Lemma 40). Numbers refer to arXiv v2.
+saddle-point existence (Theorem 3, Corollary 4 and Lemma 19), corrected extragradient
+(Algorithm 3 and Proposition 5), projected gradient descent (Proposition 6 and Lemma 25),
+Riemacon-SC (Algorithm 4, Theorem 7, Corollaries 8 and 22, Lemmas 20 and 21), and
+alternating best responses (Algorithm 1, Theorem 9 and Corollary 27). For RAMMA and
+RAMMA-WC (Algorithms 2 and 5, Definition 35), the entry gives corrected versions of
+Theorems 10 and 13, including oracle budgets, and treats regularization and weak
+stationarity (Corollary 12, Theorem 34 and Lemma 37). It also covers gap comparisons,
+value functions and sensitivity (Lemmas 11, 36 and 40). Numbers refer to arXiv v2.
 :::
 
 :::{admonition} Errata
@@ -43,6 +43,38 @@ Riemannian gradient descent (Proposition 6 and Lemma 25), gap and distance compa
   Algorithm 2 puts an extra minus sign before the maximum defining $\psi$. As in the
   pseudocode, the minimized function is $\psi(y)=\sup_x[-g(x,y)]=-\inf_x g(x,y)$ for
   the primal proximal payoff $g$ ([](#lem-riemannian-min-max-acceleration-nested-dual-prox)).
+- **Proof of Theorem 10, Lemmas 29–31 and the RAMMA parameter table.** A bound on the
+  sum of *squared* distances is used in Lemma 29 as a bound on the sum of distances.
+  The resulting outer tolerances can give twice the requested gap even with an exact
+  final response ([](#prop-riemannian-min-max-acceleration-outer-test)). In applying
+  Lemma 11(iv) in Lemmas 30 and 31, match the $x$-distance with the sensitivity of the
+  **maximizing** response, and the $y$-distance with that of the **minimizing** response,
+  using the moduli of the game being solved ([](#lem-riemannian-min-max-acceleration-distance-to-gap)).
+  In Lemma 30 the choice of $\varepsilon_3$ drops the square on the shifted modulus
+  that appears in the distance estimate. Even at zero coupling the proposed tolerances
+  miss the displayed sufficient bound ([](#prop-riemannian-min-max-acceleration-middle-test)).
+  The table's $\hat\varepsilon_1$ has denominator $4$ instead of $8$ and
+  $\hat\varepsilon_3$ uses a reciprocal power instead of a positive power. The last
+  distance budget does not in general meet Algorithm 4's test
+  ([](#prop-riemannian-min-max-acceleration-table-test)). We use
+  [](#lem-riemannian-min-max-acceleration-common-target) at both levels and charge all
+  solves in [](#thm-riemannian-min-max-acceleration-ramma-cost).
+- **Theorem 13 and Definition 35.** Changing only the primal shift does not ensure weak
+  coupling. The shifted product can be $2.2$ when $4L_{xy}^2=4$. Keep the new primal
+  shift and repair the dual one ([](#prop-riemannian-min-max-acceleration-weak-printed),
+  [](#lem-riemannian-min-max-acceleration-weak-shift)). The middle problem minimizes
+  $\max_x[-f(x,y)-d(x,c)^2/(2\gamma)]$, not the maximum with a positive penalty.
+  The cost calculation must retain $\gamma^{-1}=3\max\{L_x,L_{xy}\}$: comparing
+  $\rho$ with $L_{xy}$ does not permit replacing $L_x$ by $\rho$. The bound below
+  uses the actual shift ([](#thm-riemannian-min-max-acceleration-weak-rate)).
+- **Algorithm 5 and Theorem 34.** The proximal parameter must be positive, not zero.
+  Start the loop at $x_0$ and sample among the $n$ pre-update points, as in the
+  sum in the proof. Require $n\ge1$ even when the initial gap vanishes. In the
+  second line of the descent calculation, subtract the approximate objective
+  **including** its positive penalty; the printed signs differ on the two sides.
+  The proof below compares the approximate proximal objective directly to the value
+  at the center ([](#lem-riemannian-min-max-acceleration-weak-prox-residual-sum),
+  [](#thm-riemannian-min-max-acceleration-prox-sample)).
 - **Algorithm 3.** The uniform geodesic average, initialized at the probe with index $0$,
   must use weight $1/(t+1)$ for the probe with index $t\ge1$, not $1/t$. With the printed
   weight the first probe is discarded at $t=1$. The formal gap bound uses the uniform
@@ -89,6 +121,12 @@ Riemannian gradient descent (Proposition 6 and Lemma 25), gap and distance compa
   coefficient $\gamma+2/\mu$ in Algorithm 4, not $\gamma+4/\mu$. In the first change of base,
   $\xi-\zeta_{2D}$ gives $3(\xi-1)/4$, not $3(\xi-1)/2$, as the coefficient of the full
   difference of squared norms ([](#lem-riemannian-min-max-acceleration-sc-transport)).
+- **Proofs of Lemmas 29–31, radii.** Clipping the transported vector does not put
+  the new center in the feasible set. A penalty centered there can contribute
+  $2D/\gamma$, not just $D/\gamma$, to a gradient bound. Use the same $2D$ radius
+  for the smoothness estimate; it still gives a constant trial penalty after scaling
+  ([](#lem-riemannian-min-max-acceleration-shift-bound),
+  [](#lem-riemannian-min-max-acceleration-trial-penalty)).
 - **Lemma 25.** The radius $\|g(x)\|/L$ is the distance from $x$ to the trial point *before*
   projection, not to the projected point. For example, on $[0,1]$ with $f(x)=x+x^2/2$ and step
   size $1$, the trial from $0$ is $-1$ and the projection returns to $0$
@@ -122,6 +160,12 @@ lemmas below need no curvature comparisons. The optimization methods use the upp
 lower cosine inequalities. Projected gradient descent and Riemacon require a nonpositive
 upper curvature bound; corrected extragradient uses an explicit comparison radius instead.
 Absolute-accuracy Riemacon also uses the Hessian bound for the transported logarithm.
+
+For the end-to-end results, see [the oracle model and recursions](#ramma-oracle-model),
+[the weak method and its output law](#ramma-weak-output) and
+[the query bounds](#ramma-query-bounds). The recursions compute their own subproblem
+outputs. They are mathematical algorithms with supplied geometric operations and
+projection oracles, not executable manifold implementations.
 
 ## Saddle-point existence
 
@@ -1053,8 +1097,8 @@ $$
 
 The rate starts with $d(b,q)^2$ where $b$ is the initial projection. This is bounded by
 $d(x,q)^2$ even when $x=q$, so the budget only needs to bound the relative coefficient.
-The theorem counts a supplied initial projection and projected steps, not the asymptotic
-cost of the whole restarted method.
+This inner test counts the initial projection and projected steps. The complete restarted
+solver and its cost appear in [](#cor-riemannian-min-max-acceleration-relative-rate).
 
 ## Regularization of the saddle problem
 
@@ -1155,8 +1199,9 @@ The new shifts are positive and at most twice the printed ones.
 ## Accuracy certificates for RAMMA
 
 Algorithm 2 accelerates two envelope problems. The following results compose its
-subproblem certificates, with all solver outputs and exact witnesses supplied. They do
-not provide the paper's end-to-end choice of oracle budgets.
+subproblem certificates, with all solver outputs and exact witnesses supplied. This
+allows other solvers to be substituted. The [oracle analysis](#ramma-oracle-model)
+constructs one such solver and derives the certificates instead.
 
 ```{prf:definition} The primal proximal payoff
 :label: def-riemannian-min-max-acceleration-primal-prox-payoff
@@ -1297,7 +1342,7 @@ supplied runs and subproblem certificates, not an oracle complexity assertion.
 
 ## Weakly convex proximal stationarity
 
-For the weakly convex variant (Algorithm 5), work with $\rho$-weakly geodesically convex
+For the weakly convex proximal loop (Algorithm 5), work with $\rho$-weakly geodesically convex
 functions: the strong convexity inequality along geodesics holds with modulus $-\rho$.
 Take a positive proximal parameter $\gamma$ with $\nu=\gamma^{-1}-\rho\gt0$.
 The proximal residual at a point $x$ with exact witness $p$ is $d(x,p)/\gamma$.
@@ -1394,13 +1439,768 @@ primal proximal payoff and a feasible approximate saddle of that payoff at toler
 $\sigma$, with finite slice values for the gap conversion. Use its minimizing coordinate
 as the next iterate. The preceding budget, applied to $\phi$, gives the two-thirds
 residual guarantee. This is a finite count, so it also gives the success fraction for
-uniform sampling of the $n$ indices. It does not bound the gradient or projection calls
-needed to obtain the saddle certificates.
+uniform sampling of the $n$ indices. For the calls needed to obtain the certificates,
+see [](#thm-riemannian-min-max-acceleration-weak-cost).
 ```
+
+## Why the printed tolerances do not compose
+
+The next tests concern the sufficient conditions in the proof. In particular, they do
+not show that the printed algorithm must return a bad point. An inner solver might
+achieve a smaller error than the one requested.
+
+```{prf:proposition} The outer accuracy test fails even for a separable quadratic
+:label: prop-riemannian-min-max-acceleration-outer-test
+:nonumber:
+
+Take $X=Y=[0,r]$ with $0\lt r\le1/8$ and $f(x,y)=(x^2-y^2)/2$. The saddle is
+$(0,0)$, both oriented gradients are the identity in their own variable, the moduli
+and smoothness constants are one, and $L_{xy}=0$. Each slice is $r$-Lipschitz.
+The paper's maximum of the two sensitivity-adjusted Lipschitz bounds thus gives $C=r$.
+At $\varepsilon=r^2/4$, the candidate $(r,0)$ satisfies the printed envelope and
+response tests $\varepsilon_1=\varepsilon/(4r)$ and $\varepsilon_2=\varepsilon/(8r)$,
+but its duality gap is $2\varepsilon$.
+```
+
+```{prf:proof} of [](#prop-riemannian-min-max-acceleration-outer-test)
+:nonumber:
+
+The upper envelope is $x^2/2$, so the primal error is $r^2/2\le r/16=\varepsilon_1$.
+The response at zero is exact. The comparator $(0,0)$ already gives the full gap
+$r^2/2$. In general, $d_x^2+d_y^2\le E$ gives $d_x+d_y\le\sqrt{2E}$, not $E$.
+```
+
+```{prf:proposition} Substitution in the middle accuracy test
+:label: prop-riemannian-min-max-acceleration-middle-test
+:nonumber:
+
+Set $L_{xy}=0$, $b=\mu_x+\gamma^{-1}$ and $P=\varepsilon_1^2(\mu_x\gamma)^3/(C_k^2\xi)$.
+Here $C_k$ is the proof's gap coefficient for the primal proximal game. For positive
+parameters, the printed $\varepsilon_3=\mu_y P/64$ and
+$\varepsilon_4=bP/128$ give
+$$
+\left(\sqrt{2}C_k\sqrt{4\varepsilon_4/b+2\varepsilon_3/\mu_y}\right)^2
+=2\left(C_k\sqrt P/4\right)^2.
+$$
+Thus even the larger printed target $C_k\sqrt P/4$ is not certified by this estimate.
+```
+
+```{prf:proposition} Three numerical checks on the parameter table
+:label: prop-riemannian-min-max-acceleration-table-test
+:nonumber:
+
+Test each level separately with target, curvature factor and gap coefficient one,
+$\mu=1$ and proximal parameter $1/16$. Algorithm 4 requires $1/512$. The table's
+formulas for $\hat\varepsilon_1$ and $\hat\varepsilon_3$ give $1/256$ and $8$,
+respectively. Its $\varepsilon_5=(1/16)/32$ gives the gap upper bound
+$\sqrt{2\varepsilon_5}=1/16$, again larger than $1/512$.
+```
+
+(ramma-oracle-model)=
+## From projection and gradient queries to a saddle point
+
+A call returns its answer and a natural number. **One partial gradient costs one query;
+one metric projection costs one query.** Repeated calls use the previous answer and add
+the charges. This counts the stated schedule, without caching or early stopping.
+Arithmetic, clipping a tangent vector, distances, logarithm and exponential maps and
+transport are not charged. In particular a tangent-space clip is not a call to a
+feasible-set projection. No payoff value, saddle point, proximal minimizer or stopping
+oracle is queried.
+
+Here are the common assumptions for the recursions, in addition to the stated signs,
+accuracy and initial feasibility:
+
+- Each domain (`Domain`) is compact and geodesically convex, with a supplied metric
+  projection, diameter at most $D\ge0$, an exponential map and the core's cosine and
+  transported-log comparisons with curvature parameters $(\kappa,0)$. The two factors
+  may have different $\kappa$. Use a common $\xi\ge4\zeta_{2D}-3$ for both.
+- A slice has data $a=(\mu,L_a,G_a)$ with $L_a,G_a\gt0$. It is continuous on the domain
+  and satisfies the lower and upper first-order inequalities with coefficients $\mu/2$
+  and $L_a/2$ on the squared distance. Its ambient gradient norm is at most $G_a$.
+  The lower modulus may be negative before regularization.
+- A `Regular` game has these properties uniformly for $f(\cdot,y)$ with data $a$ and
+  $-f(x,\cdot)$ with data $b$. Each partial gradient is $c=L_{xy}\ge0$-Lipschitz in
+  the *other* variable. Write $\mu_x,\mu_y$ for the moduli, $L_x,L_y$ for the
+  smoothness bounds, $G_x,G_y$ for the norm bounds and $B=\max\{G_x,G_y\}$. Sion
+  and compactness supply the witnesses used in the proofs.
+
+### Counting a single acceleration
+
+```{prf:definition} The common clipped mirror loop
+:label: def-riemannian-min-max-acceleration-engine
+:nonumber:
+
+Make a proximal call at the starting point and initialize the carried vector to zero.
+At each step clip that vector at radius $D$, exponentiate the prescribed fraction at
+the previous answer and call the subroutine at the resulting center. Move the clipped
+vector to the center, apply the mirror rule with the logarithm of the new answer, then
+move the result to that answer. Retain the center, answer, carried vector and total cost.
+```
+
+For the two mirror rules used here the coupling fraction is in $[0,1]$. Thus each
+center is at most $D$ from a feasible answer and at most $2D$ from **every** feasible
+point. Write $\lceil z\rceil_+$ for the
+least nonnegative integer at least $z$ and set $\log 0=0$ in the budgets only. With
+proximal parameter $\gamma$, positive modulus $\mu$ and target $t\gt0$, set
+$$
+K=\max\{1/(\gamma\mu),9\xi\},\qquad d=(2\sqrt{\xi K})^{-1},\qquad
+T_\gamma(\mu,t)=\frac{td}{4K},\qquad
+N_\gamma(\mu,t)=1+\left\lceil\frac{\log_2(2D^2/(\gamma t))}{d}\right\rceil_+ .
+$$
+In particular, when $1/(\gamma\mu)\ge9\xi$ the tolerance is
+$t(\gamma\mu)^{3/2}/(8\sqrt\xi)$. This is the comparison used in
+[](#prop-riemannian-min-max-acceleration-table-test).
+
+```{prf:lemma} Uniform calls suffice for absolute accuracy
+:label: lem-riemannian-min-max-acceleration-engine-budget
+:nonumber:
+
+For a strongly geodesically convex objective, suppose every call at such a center
+costs $C$ and meets the absolute test with tolerance $T_\gamma(\mu,t)$. The absolute
+mirror loop returns a feasible $u$ with $f(u)\le f(p)+t$ for every feasible $p$
+and costs exactly $N_\gamma(\mu,t)C$. The leading one pays for the
+initial solve even when no further step is needed.
+```
+
+For a smooth slice use the following plan for its own proximal subproblems:
+$$
+\lambda=1/L_a,\qquad s=(L_a+\zeta_{2D}/\lambda)^{-1},\qquad
+R=s(G_a+2D/\lambda),\qquad Z=\zeta_R,\qquad
+J_a(z)=1+\left\lceil\frac{\log z}{s\lambda^{-1}/Z}\right\rceil_+ .
+$$
+Here $R$ controls each trial *before* projection. $Z$ is local to this slice.
+
+```{prf:definition} Projected inner descent
+:label: def-riemannian-min-max-acceleration-descent
+:nonumber:
+
+From $u$, repeat $u\gets\Pi_X\exp_u[-s(g(u)-\lambda^{-1}\log_u p)]$ at fixed center
+$p$. The penalty gradient requires no additional partial-gradient query.
+```
+
+```{prf:lemma} Descent is a projected run with its exact cost
+:label: lem-riemannian-min-max-acceleration-descent-run
+:nonumber:
+
+From any feasible start the $j$ updates satisfy the projected run relation for the
+regularized field and cost $2j$ queries.
+```
+
+```{prf:definition} The absolute response loop
+:label: def-riemannian-min-max-acceleration-response-loop
+:nonumber:
+
+Use the absolute mirror rule above with coupling fraction $\xi d/(1+\xi d)$ and
+$\gamma=\lambda$. At each center solve by projected descent from the original start.
+```
+
+```{prf:proposition} An absolute response from projected steps
+:label: prop-riemannian-min-max-acceleration-response-cost
+:nonumber:
+
+For $\mu\gt0$, use the same feasible start for every projected subproblem. The
+absolute loop attains objective error at most $t$ at cost
+$$
+Q_a(t)=2N_\lambda(\mu,t)J_a\left(\frac{ZD^2}{2s T_\lambda(\mu,t)}\right).
+$$
+The distance bound in the projected warm start is uniform over all these centers.
+```
+
+### Alternating responses without a best-response oracle
+
+```{prf:definition} A relative call with a projected start
+:label: def-riemannian-min-max-acceleration-relative-call
+:nonumber:
+
+For a block of length $m$ project the center itself before descent. Use
+$\Delta_m=1/(m+1)^2$ at all $m+1$ calls, including initialization. The continuation
+with $\Delta_{\max\{m,k\}}$ at index $k$ supplies the infinite run relation used in
+the restart theorem; the finite block does not execute calls after $m$.
+```
+
+```{prf:lemma} Relative restarts with a prescribed block length
+:label: lem-riemannian-min-max-acceleration-restart-cost
+:nonumber:
+
+For $\mu\gt0$, set $m=\lceil\sqrt{8320\xi^2/(\lambda\mu)}\rceil_+$. Use the relative
+mirror rule of [Riemacon](../riemannian-acceleration-prox/index.md) and start each
+new block from the previous output. After $j+1$ blocks from $u$, the objective error
+relative to a minimizer $p$ is at most $(\mu/8)4^{-j}d(u,p)^2$. The total charge
+is $j+1$ times the charge of a single block.
+```
+
+```{prf:lemma} Four relative blocks at a known price
+:label: lem-riemannian-min-max-acceleration-four-cost
+:nonumber:
+
+With this $m$, four successive blocks from $u$ return a feasible point with objective error at most
+$\mu d(u,p)^2/512$ for a minimizer $p$. Their combined cost is
+$$
+F_a=4(m+1)\left[1+2J_a\left(\frac{78\lambda Z}{2s\Delta_m}\right)\right].
+$$
+The extra one is the projection at the start of **each call**. The formula needs
+neither $p$ nor its distance to $u$, and applies when that distance is zero.
+```
+
+```{prf:definition} One computed alternating round
+:label: def-riemannian-min-max-acceleration-paid-round
+:nonumber:
+
+Run the four blocks on the first slice at $y$, starting from $x$. Run them on the
+negative second slice at the **new** first point, starting from $y$. Add both charges.
+```
+
+```{prf:theorem} RABR: gap, distance and exact number of queries
+:label: thm-riemannian-min-max-acceleration-rabr-cost
+:nonumber:
+
+Assume positive moduli and $4c^2\le\mu_x\mu_y$. Put $w=\sqrt{\mu_y/\mu_x}$. For
+$e\gt0$ use
+$$
+n=\left\lceil\log_2\frac{2D^2\max\{w^2,w^{-2}\}}{(e/(2B))^2}\right\rceil_+ .
+$$
+The output has gap at most $e$, squared product distance to a saddle at most
+$(e/(2B))^2$, and cost $A_{a,b}(e)=n(F_a+F_b)$. For a squared-distance target
+$u\gt0$ alone take $e=2B\sqrt u$.
+```
+
+### One accuracy rule for both envelopes
+
+```{prf:lemma} A common envelope and response target
+:label: lem-riemannian-min-max-acceleration-common-target
+:nonumber:
+
+For positive moduli and requested gap $e\gt0$, set
+$$
+t=t_{a,b}(e)=\frac{(e/(2B))^2}{(2(c/\mu_y)^2+1)\,2/\mu_x+4/\mu_y}.
+$$
+Then $t\gt0$ and $2B\sqrt{(2(c/\mu_y)^2+1)\,2t/\mu_x+4t/\mu_y}=e$.
+The square on the requested precision pays for the distance-to-gap conversion.
+```
+
+```{prf:definition} The envelope level
+:label: def-riemannian-min-max-acceleration-paid-level
+:nonumber:
+
+Pass just the first coordinate of each regularized game solve to the mirror loop,
+but charge the entire solve. Fix the returned first coordinate and run the absolute
+response loop on the negative second slice.
+```
+
+```{prf:lemma} A paid envelope solve and one final response
+:label: lem-riemannian-min-max-acceleration-level-cost
+:nonumber:
+
+For positive moduli, suppose a solver at every allowed center returns a pair for the
+primal proximal payoff at gap at most $\sigma=T_\gamma(\mu_x,t)$ and price $C$.
+Accelerate the upper envelope using the first outputs. Reconstruct the maximizing
+coordinate by one absolute response
+at the last first coordinate. This gives gap at most $e$ and costs exactly
+$$
+P_{a,b,\gamma}(e;C)=N_\gamma(\mu_x,t)C+Q_b(t).
+$$
+The response is paid once, not once per center.
+```
+
+```{prf:proof} of [](#lem-riemannian-min-max-acceleration-level-cost)
+:nonumber:
+
+The regularized game has a saddle by Sion. Its gap test implies the absolute proximal
+test at the current center. The loop gives primal error at most $t$. By sensitivity,
+the exact maximizing response moves at most $c/\mu_y$ times the primal distance.
+Use [](#lem-riemannian-min-max-acceleration-ramma-final-response), then compare the
+two output slices with the saddle using their ambient bounds. The common target
+makes the resulting gap at most $e$.
+```
+
+Write $a^+=(\mu_x+\gamma^{-1},L_x+\zeta_{2D}/\gamma,G_x+2D/\gamma)$ and define
+$b^+$ similarly with $\eta$ and the second geometry. The cross constant stays $c$.
+For the next two results assume $\gamma,\eta\gt0$, $\mu_x+\gamma^{-1},\mu_y\gt0$ and
+$$
+4c^2\le(\mu_x+\gamma^{-1})(\mu_y+\eta^{-1}).
+$$
+
+```{prf:definition} The middle call
+:label: def-riemannian-min-max-acceleration-paid-primal
+:nonumber:
+
+For a primal center, negate and transpose its regularized payoff. The preceding level
+now minimizes the negative lower envelope. At each dual center transpose and negate
+again, so RABR solves the original payoff plus the primal penalty **minus** the dual
+penalty in the original variable order. Return the reconstructed pair in that order.
+```
+
+```{prf:proposition} Full saddle accuracy for the primal subproblem
+:label: prop-riemannian-min-max-acceleration-primal-cost
+:nonumber:
+
+For any primal center within $2D$ of the whole domain and any $\sigma\gt0$, put
+$\tau=T_\eta(\mu_y,t_{b,a^+}(\sigma))$. The middle call returns a $\sigma$-saddle of
+the primal proximal payoff at cost
+$$
+M(\sigma)=P_{b,a^+,\eta}\bigl(\sigma; A_{a^+,b^+}(\tau)\bigr).
+$$
+This permits a weakly convex original first slice. The budget is independent of both
+centers, including centers outside the domains.
+```
+
+```{prf:definition} RAMMA with uniform inner budgets
+:label: def-riemannian-min-max-acceleration-paid-ramma
+:nonumber:
+
+Apply the envelope level to the original game with the middle call as its solver. Use
+the given feasible pair as the fixed starting pair for the nested game solves.
+```
+
+```{prf:theorem} RAMMA: full gap and exact cost
+:label: thm-riemannian-min-max-acceleration-ramma-cost
+:nonumber:
+
+Assume also $\mu_x\gt0$. For every $\varepsilon\gt0$, use
+$\sigma=T_\gamma(\mu_x,t_{a,b}(\varepsilon))$. The result is an $\varepsilon$-saddle of
+$f$, and its charge is exactly $P_{a,b,\gamma}(\varepsilon;M(\sigma))$. In the notation
+of the paper the structure is $(T_1+1)((T_3+1)T_5+T_4)+T_2$ if $T_1,T_3$ count mirror
+steps and $T_2,T_4,T_5$ count queries. Both initial proximal solves are included.
+```
+
+(ramma-weak-output)=
+## RAMMA-WC and the uniform output law
+
+Let $\mu_x=-\rho$, $\mu_y\gt0$, $\nu=\gamma^{-1}-\rho\gt0$ and $\gamma,\eta\gt0$.
+We still need $4c^2\le\nu(\mu_y+\eta^{-1})$. Only the outer loop changes.
+
+```{prf:proposition} The second shift matters in the weak case
+:label: prop-riemannian-min-max-acceleration-weak-printed
+:nonumber:
+
+Set $\rho=L_x=c=\xi=1$ and $\mu_y=1/100$. Definition 35 gives $\gamma^{-1}=3$
+but leaves $\eta^{-1}=1.09$ unchanged. Then $\nu(\mu_y+\eta^{-1})=2.2\lt4$.
+This tests the coupling criterion, not the behavior of a run.
+```
+
+```{prf:lemma} Shifts that decouple the weak problem
+:label: lem-riemannian-min-max-acceleration-weak-shift
+:nonumber:
+
+If $\rho\le L_x$, take $\gamma^{-1}=3\max\{L_x,c\}$ and
+$\eta^{-1}=9\xi\mu_y+\max\{2c,\mu_y\}$. Then $\nu\ge2\max\{L_x,c\}\gt0$ and the
+shifted dual modulus is at least $2c$, so the product test holds.
+```
+
+Write $\phi(x)=\max_{y\in Y} f(x,y)$. Use any $\Delta$ with
+$\phi(x_0)-\phi(u)\le\Delta$ for every $u\in X$. This includes the true initial gap.
+
+```{prf:lemma} An initial budget without an optimization oracle
+:label: lem-riemannian-min-max-acceleration-initial-gap
+:nonumber:
+
+For $\rho\ge0$, one may use $\Delta=G_x D+\rho D^2/2$. Apply the first-order lower
+bound at $x_0$ with a maximizing response there and compare at $u$ with that same
+response. No knowledge of the maximizing response is needed to set the budget.
+```
+
+```{prf:definition} RAMMA-WC path
+:label: def-riemannian-min-max-acceleration-weak-path
+:nonumber:
+
+For $\varepsilon\gt0$ take
+$$
+n=\max\left\{1,\left\lceil\frac{24\Delta}{\gamma\varepsilon^2}\right\rceil_+\right\},
+\qquad \sigma=\frac{(\gamma\varepsilon)^2}{24(\gamma+\nu^{-1})}.
+$$
+From $x_0$, take the first output of the middle call at center $x_k$ as $x_{k+1}$.
+The internal starting pair stays fixed. There is no final maximizing response.
+```
+
+```{prf:theorem} Cost and residuals along the computed path
+:label: thm-riemannian-min-max-acceleration-weak-cost
+:nonumber:
+
+The path costs exactly $nM(\sigma)$ queries. All $x_0,\ldots,x_n$ are feasible.
+For exact proximal points $p_k$ of $\phi$ at $x_k$ with parameter $\gamma$,
+$$
+3\,\#\{0\le k\lt n:\|{-}\gamma^{-1}\log_{x_k}p_k\|\gt\varepsilon\}\le n.
+$$
+The $p_k$ exist by the saddle argument and do not enter the recurrence.
+```
+
+### Why this residual is the norm of a gradient
+
+For an objective $h$ on $X$ set
+$\mathcal M(z)=\inf_{u\in X}\{h(u)+d(u,z)^2/(2\gamma)\}$. The minimization is
+constrained; the input $z$ is not. This distinction matters at a boundary point.
+
+```{prf:definition} A gradient in logarithmic coordinates
+:label: def-riemannian-min-max-acceleration-log-gradient
+:nonumber:
+
+A vector $v\in T_x$ represents the first derivative of $H$ if
+$$
+H(y)-H(x)-\langle v,\log_x y\rangle=o(d(x,y))\qquad(y\to x)
+$$
+for arbitrary ambient $y$. In the quotient formulation the value at $y=x$ is zero.
+```
+
+```{prf:lemma} Uniqueness from exponential rays
+:label: lem-riemannian-min-max-acceleration-log-unique
+:nonumber:
+
+In the presence of the exponential map, the vector is unique. If two such vectors
+differ by $w\ne0$, along $y=\exp_x(tw)$ for $t\downarrow0$ the difference of the
+normalized remainders would have constant absolute value $\|w\|$ and tend to zero.
+```
+
+```{prf:theorem} Gradient of the constrained weakly convex envelope
+:label: thm-riemannian-min-max-acceleration-envelope-gradient
+:nonumber:
+
+Let $h$ be lower semicontinuous and $\rho$-weakly geodesically convex on the compact
+domain, with $\gamma\gt0$ and $\nu\gt0$. At $x\in X$ with exact proximal point $p$,
+the vector $-\gamma^{-1}\log_x p$ is a gradient of $\mathcal M$ in this sense.
+```
+
+```{prf:proof} of [](#thm-riemannian-min-max-acceleration-envelope-gradient)
+:nonumber:
+
+Each $y$ with $d(x,y)\lt1$ has a proximal minimizer by lower semicontinuity and
+compactness. All four distances in [](#lem-riemannian-min-max-acceleration-weak-moreau)
+are at most $D+1$. Divide that estimate by $d(x,y)$: both bounds tend to zero.
+```
+
+```{prf:lemma} Equivalence to a Fréchet gradient
+:label: lem-riemannian-min-max-acceleration-pullback
+:nonumber:
+
+If $T_x$ is complete and the space has an exponential map, the logarithmic condition
+is equivalent to $v$ being the gradient of $w\mapsto H(\exp_x w)$ at zero in $T_x$.
+Indeed $d(x,\exp_x w)=\|w\|$, and $\exp_x$ and $\log_x$ are inverse. This uses no
+choice of coordinates on the rest of the manifold.
+```
+
+```{prf:theorem} Uniform sampling for an inexact proximal run
+:label: thm-riemannian-min-max-acceleration-prox-sample
+:nonumber:
+
+Under the envelope hypotheses, start in $X$ and take $n\ge1$ feasible steps whose
+proximal objectives are within $\sigma$ of every feasible comparator. Under the two
+inequalities in [](#thm-riemannian-min-max-acceleration-weak-prox-budget), a uniform
+index in $\{0,\ldots,n-1\}$ gives an envelope gradient of norm at most $\varepsilon$
+with probability at least $2/3$. This is a version of Theorem 34 for the stated
+nonpositive-curvature comparison assumptions.
+```
+
+```{prf:theorem} Uniform output of the computed weak method
+:label: thm-riemannian-min-max-acceleration-weak-sample
+:nonumber:
+
+For $h=\phi$ the same conclusion holds on the RAMMA-WC path at the exact price
+$nM(\sigma)$. Each maximizing slice is attained, so lower semicontinuity follows
+by fixing a maximizer at the point of comparison. The measure on indices counts a
+repeated point once per occurrence, not once per distinct value.
+```
+
+(ramma-query-bounds)=
+## Query bounds and curvature dependence
+
+The exact counts above use the trial penalty of each plan. We first keep the largest
+relevant trial penalty $Z$ explicit, then show when it can be replaced by $3$.
+The logarithms below are the ones in the schedules, **before** division by any
+contraction or growth factor:
+
+- For a response use the maximum of $1$, the binary logarithm in $N_\lambda$ and
+  the natural logarithm in $J_a$. For a relative block use the natural logarithm
+  in its $J_a$. For RABR use the binary logarithm in its round count.
+- $\Lambda$ is the maximum of $1$ and the two relative block logs for the game
+  passed to RABR. It is independent of the requested gap when the game and shifts
+  are fixed.
+- $H$ is the maximum of $1$ and all the other logs used in the indicated solve:
+  the envelope calls' binary logs, their final response logs and the RABR round log,
+  each at its own requested target. For the weak method this is just the maximum for
+  the middle call at $\sigma$. Its outer horizon is counted separately.
+
+### The smooth and alternating subroutines
+
+```{prf:corollary} Smooth absolute acceleration, with the trial penalty visible
+:label: cor-riemannian-min-max-acceleration-response-bound
+:nonumber:
+
+For $\mu\gt0$ the response cost for target $t$ satisfies
+$$
+Q_a(t)\le32 Z\xi\sqrt{\xi\max\{L_a/\mu,9\xi\}}\,H^2.
+$$
+Indeed $N_\lambda\le4\sqrt{\xi K}\,H$ and $J_a\le4 Z\xi H$; every step costs two
+queries. This is the dependence of Corollary 8 with an ambient trial bound.
+```
+
+```{prf:corollary} Relative acceleration as a standalone solver
+:label: cor-riemannian-min-max-acceleration-relative-rate
+:nonumber:
+
+For $\mu\gt0$ and target $t\gt0$, let $l=\tfrac12\log_2(\mu D^2/(8t))$. Take
+$1+\lceil l\rceil_+$ relative blocks. The last output has objective error at most $t$,
+with the exact block charge above, bounded in total by
+$$
+2700 Z\xi^2\sqrt{\max\{1,L_a/\mu\}}\,\max\{1,\text{block log}\}\max\{1,l\}.
+$$
+This is the restarted version of Corollary 27, not just a budget for one inner test.
+```
+
+```{prf:proposition} Alternating query bound
+:label: prop-riemannian-min-max-acceleration-alternating-bound
+:nonumber:
+
+For positive moduli choose $U\ge\max\{1,L_x/\mu_x,L_y/\mu_y\}$. The alternating
+schedule costs at most $14400 Z\xi^2\sqrt U\,\Lambda H$. With weak coupling the
+accuracy guarantee is [](#thm-riemannian-min-max-acceleration-rabr-cost).
+```
+
+### The product of the nested costs
+
+Let $K_x=\max\{1/(\gamma\mu_x),9\xi\}$ when $\mu_x\gt0$, and similarly $K_y$
+with $\eta,\mu_y$. For the inner game put
+$$
+U=\xi+\frac{L_x+\zeta_{2D}^{X}/\gamma}{\mu_x+\gamma^{-1}}
+     +\frac{L_y+\zeta_{2D}^{Y}/\eta}{\mu_y+\eta^{-1}}.
+$$
+
+```{prf:lemma} Middle call before choosing shifts
+:label: lem-riemannian-min-max-acceleration-primal-bound
+:nonumber:
+
+For $\mu_x+\gamma^{-1},\mu_y\gt0$, take $Z$ bounding the two shifted trial penalties.
+Then $M(\sigma)\le58000 Z\xi^2\sqrt{\xi K_y U}\,\Lambda H^2$. The final first-coordinate
+response uses one of those two shifted scales and fits in this bound.
+```
+
+```{prf:lemma} Full cost before choosing shifts
+:label: lem-riemannian-min-max-acceleration-total-bound
+:nonumber:
+
+For $\mu_x,\mu_y\gt0$ include also the unshifted dual trial penalty in $Z$. Then the
+total cost of the strong schedule is at most
+$240000 Z\xi^3\sqrt{K_x K_y U}\,\Lambda H^3$.
+The final dual response uses the original scale, but its condition number is bounded
+by $9 K_y U$. These two cost inequalities are arithmetic; the coupling condition is
+needed for correctness, not for estimating the counts.
+```
+
+```{prf:lemma} Precision dependence of the strong logarithms
+:label: lem-riemannian-min-max-acceleration-strong-log
+:nonumber:
+
+For fixed problem data and shifts, and $0\lt e\le1$,
+$H(\varepsilon e)\le H(\varepsilon)+8\log_2(1/e)$ for the strong method.
+Each envelope squares the requested reduction factor and the RABR round logarithm
+uses the square once more.
+```
+
+```{prf:lemma} Precision dependence of the weak logarithms
+:label: lem-riemannian-min-max-acceleration-weak-log-growth
+:nonumber:
+
+The same inequality holds for the weak method. Here the first square comes from
+$\sigma\propto\varepsilon^2$ rather than from the outer acceleration. Both estimates
+hold also at $D=0$ under the zero-log convention.
+```
+
+### Why the trial penalty costs no extra power of curvature
+
+```{prf:lemma} A uniform trial radius
+:label: lem-riemannian-min-max-acceleration-plan-radius
+:nonumber:
+
+If $G_a\le2D L_a$ then $R\le2D$ and $\zeta_R\le\xi$. This sufficient condition is
+not required for the exact counts.
+```
+
+```{prf:lemma} The step denominator controls the curvature of the trial
+:label: lem-riemannian-min-max-acceleration-trial-penalty
+:nonumber:
+
+Under the same condition $\zeta_R\le3$, independently of $\xi$.
+```
+
+```{prf:proof} of [](#lem-riemannian-min-max-acceleration-trial-penalty)
+:nonumber:
+
+Since $\lambda=1/L_a$, the step is $1/[L_a(1+\zeta_{2D})]$. Hence
+$$
+R\sqrt{-\kappa}\le\frac{4D\sqrt{-\kappa}}{1+\zeta_{2D}}\le2,
+\qquad \zeta_R\le1+R\sqrt{-\kappa}\le3.
+$$
+The middle inequality uses $2D\sqrt{-\kappa}\le\zeta_{2D}$. Merely substituting
+$R\le2D$ would lose this saving.
+```
+
+```{prf:lemma} The gradient condition survives regularization
+:label: lem-riemannian-min-max-acceleration-shift-bound
+:nonumber:
+
+If $G_a\le2D L_a$ then $G_a+2D/\gamma\le2D(L_a+\zeta_{2D}/\gamma)$. This is why
+the constant trial penalty extends to nested solves without assuming that each
+new constrained minimizer is a gradient zero.
+```
+
+```{prf:corollary} A single objective with a feasible gradient zero
+:label: cor-riemannian-min-max-acceleration-zero-rate
+:enumerator: 22
+
+For a positive modulus and $L_a$-Lipschitz transported gradient vanishing somewhere
+in the domain, set $G_a=DL_a$ with $D\gt0$. The absolute response at target $t\gt0$
+attains that accuracy using at most $96\xi\sqrt{\xi\max\{L_a/\mu,9\xi\}}\,H^2$
+queries. The solver does not need the location of the zero.
+```
+
+### Strong and weak rates
+
+Write $s(\mu)=9\xi\mu+\max\{2c,\mu\}$. Let $L$ bound $L_x,L_y,c$ and, for the
+strong result, also $\mu_x,\mu_y$. Thus one can use the paper's $\max\{L_x,L_y,c\}$
+when it bounds the moduli. Neither an ordering of the moduli nor equal within-slice
+smoothness is required. The next two results assume $G_i\le2DL_i$ in each variable.
+
+```{prf:theorem} Strong RAMMA rate with corrected shifts and tolerances
+:label: thm-riemannian-min-max-acceleration-strong-rate
+:nonumber:
+
+For positive moduli use $\gamma^{-1}=s(\mu_x)$ and $\eta^{-1}=s(\mu_y)$. The output
+is an $\varepsilon$-saddle. Its total query count is at most
+$$
+14\,400\,000\,\xi^3\sqrt{\xi\left(\frac{L_x}{\mu_x}+\frac{L_y}{\mu_y}
+   +\frac{\xi L c}{\mu_x\mu_y}+\xi^2\right)}\,\Lambda H^3.
+$$
+```
+
+```{prf:proof} of [](#thm-riemannian-min-max-acceleration-strong-rate)
+:nonumber:
+
+The shifted moduli each dominate $2c$, so [](#thm-riemannian-min-max-acceleration-ramma-cost)
+applies. The two shifted ratios are at most $L_i/s(\mu_i)+\xi$. Using
+$9\xi\mu\le s(\mu)\le10\xi\mu+2c$ gives
+$$
+K_x K_y U\le400\xi\left(L_x/\mu_x+L_y/\mu_y+\xi Lc/(\mu_x\mu_y)+\xi^2\right).
+$$
+Substitute in [](#lem-riemannian-min-max-acceleration-total-bound) with $Z=3$.
+```
+
+```{prf:theorem} RAMMA-WC rate with corrected dual shift
+:label: thm-riemannian-min-max-acceleration-weak-rate
+:nonumber:
+
+For $\mu_x=-\rho$, $\rho\le L_x$ and $\mu_y\gt0$, use the shifts of
+[](#lem-riemannian-min-max-acceleration-weak-shift). The two-thirds residual guarantee
+holds on a nonempty horizon at cost at most
+$$
+\left(1+\frac{72L\Delta}{\varepsilon^2}\right)
+1\,392\,000\,\xi^3\sqrt{\xi+L/\mu_y}\,\Lambda H^2.
+$$
+```
+
+```{prf:proof} of [](#thm-riemannian-min-max-acceleration-weak-rate)
+:nonumber:
+
+The prefactor bounds the number of primal calls. The shifted primal ratio is at most
+$2\xi$ because $\gamma^{-1}\ge3L_x$ and $\rho\le L_x$. The shifted dual ratio is at
+most $L_y/s(\mu_y)+\xi$, so $\xi K_y U\le64\xi^2(\xi+L/\mu_y)$. Apply
+[](#lem-riemannian-min-max-acceleration-primal-bound) with $Z=3$.
+```
+
+### Supplying the ambient gradient bounds
+
+The paper's setting assumes a common feasible gradient zero. This is stronger than
+constrained optimality. It is one way to supply the bounds, not a requirement for
+the exact schedules. In particular we do **not** infer it from the smoothness and
+strong concavity in the statement of Theorem 13 alone.
+
+```{prf:lemma} From transported and cross estimates to a norm bound
+:label: lem-riemannian-min-max-acceleration-gradient-bound
+:nonumber:
+
+If the partial gradient vanishes at a feasible pair, varies within its own slice
+with transported Lipschitz constant $L_i$ and across slices with constant $c$, its
+norm is at most $2D\max\{L_i,c\}$. Move one coordinate at a time; the two norm
+changes are at most $DL_i$ and $Dc$.
+```
+
+```{prf:lemma} Calibration from the two gradient fields
+:label: lem-riemannian-min-max-acceleration-calibrate
+:nonumber:
+
+Take $D\gt0$. Assume the first-order lower inequalities of the slices, Lipschitz
+transported gradients, the two cross bounds, and a common feasible zero. Replace
+$L_i$ in each plan by $\bar L_i=\max\{L_i,c\}$ and use $G_i=2D\bar L_i$. Then the
+game is regular with these data. The old norm fields are discarded. The upper model
+comes from the transported bound, and the upper model and gradient bound give
+continuity.
+```
+
+```{prf:corollary} Strong rate with the original smoothness constants
+:label: cor-riemannian-min-max-acceleration-calibrated-rate
+:nonumber:
+
+If the calibrated game is regular, the strong rate holds for its run with coefficient
+$28\,800\,000$ and the **original** $L_x,L_y$ under the radical. Use the logs of the
+calibrated plan. The extra ratios $c/\mu_x$ and $c/\mu_y$ are each bounded by
+$\xi Lc/(\mu_x\mu_y)$, so the estimate also covers dominant cross sensitivity.
+```
+
+```{prf:corollary} Weak rate and gradient of the sampled output
+:label: cor-riemannian-min-max-acceleration-calibrated-weak
+:nonumber:
+
+For the calibrated regular game with complete first tangent spaces, the weak rate
+holds with the **same** coefficient and the logs of the calibrated plan. For $k$
+uniform on $\{0,\ldots,n-1\}$, with probability at least $2/3$ the point $x_k$ is
+feasible and the Fréchet gradient at zero of $v\mapsto\mathcal M(\exp_{x_k} v)$ for
+$h=\phi$ has norm at most $\varepsilon$. Calibration leaves the prescribed primal
+shift unchanged since $\max\{\bar L_x,c\}=\max\{L_x,c\}$.
+```
+
+### Removing strong convexity on either side
+
+```{prf:proposition} Two-sided regularization with a counted solver
+:label: prop-riemannian-min-max-acceleration-regularized-run
+:nonumber:
+
+For $D\gt0$ and nonnegative moduli set $\delta=\varepsilon/(2D^2)$. Add
+$\delta d(x,x_0)^2/2$ and subtract $\delta d(y,y_0)^2/2$. Run strong RAMMA at target
+$\varepsilon/2$ with shifts $s(\mu_i+\delta)$. The original gap is at most
+$\varepsilon$, at exactly the strong schedule's cost on that game. The two comparator
+penalties together cost at most $\varepsilon/2$ in accuracy.
+```
+
+```{prf:corollary} One bound for the convex–concave and one-sided strong cases
+:label: cor-riemannian-min-max-acceleration-regularized-rate
+:nonumber:
+
+For a regular calibrated game with $L$ also bounding both original moduli, the
+preceding construction returns an $\varepsilon$-saddle at cost at most
+$$
+28\,800\,000\,\xi^3\sqrt{\xi\left(\frac{L_x}{\mu_x+\delta}+\frac{L_y}{\mu_y+\delta}
+  +\frac{\xi(L+\xi\delta)c}{(\mu_x+\delta)(\mu_y+\delta)}+\xi^2\right)}\,\Lambda H^3.
+$$
+Both logarithmic factors refer to the regularized game at target $\varepsilon/2$.
+```
+
+This form keeps the two original moduli visible. For fixed data the polynomial factor
+is at most of order $1/\sqrt{\varepsilon}$ when just one modulus vanishes; if both
+vanish, the coupling term can give $1/\varepsilon$ and disappears when $c=0$. Here
+$\delta$ changes with the target: the fixed-game logarithm lemmas do not assert uniform
+bounds on $\Lambda,H$ for this family.
 
 :::{admonition} Stronger than the paper
 :class: tip
 
+- **Theorems 10 and 13.** For the corrected schedules the leading curvature powers
+  outside the square roots are $7/2$ instead of $9/2$ in the strong rate and $3$
+  instead of $4$ in the weak rate. Here $\xi=4\max_i\zeta^i_{2D}-3$ is of order
+  $\max_i\zeta^i_D$; in the strong display we have moved $\sqrt\xi$ outside.
+  The improvement comes from [](#lem-riemannian-min-max-acceleration-trial-penalty)
+  and [](#lem-riemannian-min-max-acceleration-shift-bound). The rates allow unequal
+  $L_x,L_y$ and either ordering of the positive moduli. They apply under direct gradient
+  bounds or the calibrated hypotheses ([](#thm-riemannian-min-max-acceleration-strong-rate),
+  [](#thm-riemannian-min-max-acceleration-weak-rate),
+  [](#cor-riemannian-min-max-acceleration-calibrated-rate),
+  [](#cor-riemannian-min-max-acceleration-calibrated-weak)).
 - **Theorem 3 and Corollary 4.** The existence proof works in the abstract geodesic spaces
   without any differentiable structure or curvature comparisons. For the convex–concave
   corollary, a positive modulus is needed only for a support at the two anchors on the
@@ -1453,42 +2253,45 @@ needed to obtain the saddle certificates.
 :::
 
 :::{note}
-**Differences from the paper.** Best responses are point-and-optimality witnesses, not evaluations
-of an implemented solver. The gap lemmas use real suprema and infima with explicit
+**Differences from the paper.** Exact best responses occur as witnesses in proofs;
+the algorithms compute approximate responses. The gap lemmas use real suprema and infima with explicit
 nonemptiness and boundedness, or with witnesses of attainment. The Sion theorem uses
 saddle inequalities directly and states the minimax equality in the extended reals. First-order optimality and
 strong monotonicity used here (Proposition 38 and Lemma 39 of the paper) are results of the
-[core](../riemannian-optimization-core/index.md). Projected gradient descent is a finite run
-relation with explicit comparison and trial-radius hypotheses; the rate does not require an
-executable exponential map or projection. Absolute-accuracy Riemacon uses normalized masses,
-a logarithm equation for coupling, and approximate proximal solves as hypotheses. For smooth
-objectives the nested result counts projected steps of a supplied run. It does not implement
-metric projection or assert its evaluation cost. Corrected extragradient is also a
-run relation; the comparison radius and the scope of the averaged gap are explicit.
-Alternating best response takes slice solver accuracy as a hypothesis. The slice restart
-and projected-proximal results supply such certificates without implementing projections.
-For RAMMA, center frames and approximate saddle or slice certificates are separate inputs.
-The statements check the composition of these inputs, not the cost of producing them.
-The weakly convex result counts small proximal log residuals and states the envelope's
-first-order model directly, rather than formalizing a sampling procedure or a smooth
-manifold derivative.
+[core](../riemannian-optimization-core/index.md). Corrected extragradient remains a run
+relation with explicit comparison radii and comparator scope.
+
+The general run theorems permit other solvers with suitable certificates. The separate
+charged recursions produce those certificates on compact domains with the stated geometry.
+They use the capped absolute mirror rule, reciprocal slice smoothness for the final
+response solves, fixed feasible starts, and uniform accuracies and shifts derived here,
+not the printed parameter table. The counts are for partial-gradient and projection
+oracles, not the cost of implementing projection. In the weak case the measure is on
+pre-update indices; no source of random bits is implemented. The derivative is taken
+in exponential coordinates, not through an atlas of smooth manifolds.
 :::
 
 ## Coverage
 
 Covered: Theorem 3, Corollary 4 and Lemma 19 (saddle-point existence and minimax equality),
 Algorithm 3 and Proposition 5 (RCEG radii, squared-distance rate and comparator-gap bounds),
-Algorithm 4 as a run relation, Lemmas 20 and 21 and Theorem 7 (absolute-accuracy Riemacon-SC),
-the explicit two-level projected-step budget for Corollary 8, Proposition 6 and Lemma 25
-(projected gradient descent and its warm start), Lemma 11, and the value and best-response
-bounds of Lemmas 36 and 40, including the slice-wise attainment condition and a counterexample
-to the one-slice claim. Algorithm 1 and Theorem 9 have conditional run and distance bounds;
-Corollary 27 has a relative inner budget. The accuracy transfer in Corollary 12, the radius
-bound of Lemma 37, and the weak-coupling check for corrected shifts are covered. Algorithm 2
-and Theorem 10 have conditional gap guarantees with supplied runs, including the transfers
-in Lemmas 29–31. For Algorithm 5 and Theorems 13 and 34, the conditional residual guarantee,
-finite success count, and weakly convex envelope first-order model are checked. Not yet
-covered: the uniform inner budgets yielding the stated end-to-end oracle complexities.
+Proposition 6 and Lemma 25 (projected descent and warm starts), Algorithm 4, Lemmas 20
+and 21 and Theorem 7 (absolute-accuracy Riemacon-SC), Corollaries 8, 22 and 27 (smooth
+absolute and restarted relative solvers), Lemma 11, and the value and response bounds
+of Lemmas 36 and 40, including a counterexample to one-slice attainment implying
+all-slice attainment.
+
+Algorithm 1 and Theorem 9 have distance, gap and query bounds. For Algorithm 2, Theorem 10
+and Lemmas 29–31, both conditional transfers and a corrected end-to-end solver are
+covered. Corollary 12 has a two-sided regularization bound for nonnegative moduli,
+with the radius estimate of Lemma 37. For Algorithm 5, Definition 35 and Theorems 13
+and 34 the results include uniform sampling, a first-order expansion and a pullback
+gradient, and the corrected RAMMA-WC query bound. These weak results use nonpositive
+curvature comparisons, not the full curvature range printed in Theorem 34.
+
+The results do not validate the unmodified shifts and precision table, assert failure
+of the resulting iterates, or prove a lower bound. They do not derive the geometric
+comparison axioms from sectional curvature, implement the oracles or measure runtime.
 
 ## The formal statements at a glance
 

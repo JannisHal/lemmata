@@ -61,21 +61,21 @@ theorem regularization_common_radius {ν ε : ℝ} (hν : 0 < ν) {z u p : GProd
   linarith only [hh, he]
 
 /-- The printed shifts of Algorithm 2 do not guarantee the weak-coupling bound. -/
-theorem ramma_printed_shift_counterexample :
+theorem ramma_printed_shift_counterexample : (
     let μ : ℝ := 1 / 100
     let Lxy : ℝ := 1
     let ξ : ℝ := 1
     let shift := 9 * ξ * μ + max Lxy μ
-    (μ + shift) * (μ + shift) < 4 * Lxy ^ 2 := by norm_num
+    (μ + shift) * (μ + shift) < 4 * Lxy ^ 2) := by norm_num
 
 /-- Using `2Lxy` rather than `Lxy` in both maxima gives the required decoupling. Each
 corrected shift is at most twice the printed one. -/
 theorem ramma_corrected_shift {ξ μx μy Lxy : ℝ} (hξ : 0 ≤ ξ)
-    (hx : 0 < μx) (hy : 0 < μy) (hL : 0 ≤ Lxy) :
+    (hx : 0 < μx) (hy : 0 < μy) (hL : 0 ≤ Lxy) : (
     let νx := 9 * ξ * μx + max (2 * Lxy) μx
     let νy := 9 * ξ * μy + max (2 * Lxy) μy
     0 < νx ∧ 0 < νy ∧ 4 * Lxy ^ 2 ≤ (μx + νx) * (μy + νy) ∧
-      νx ≤ 2 * (9 * ξ * μx + max Lxy μx) ∧ νy ≤ 2 * (9 * ξ * μy + max Lxy μy) := by
+      νx ≤ 2 * (9 * ξ * μx + max Lxy μx) ∧ νy ≤ 2 * (9 * ξ * μy + max Lxy μy)) := by
   intro νx νy
   have ht (μ : ℝ) (hμ : 0 < μ) :
       let ν := 9 * ξ * μ + max (2 * Lxy) μ
