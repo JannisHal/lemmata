@@ -52,9 +52,9 @@ def qOracle : FiniteOracle (S × A) S where
 
 /-- The actual synchronous recursion, with no row probabilities or fixed point
 used to evaluate a sample update. -/
-theorem sampled_q_step {Ω : Type*} (a : ℕ → ℝ) (q₀ : QTable S A) (X : ℕ → Ω → S × A → S) :
+theorem sampled_q_step {Ω : Type*} (a : ℕ → ℝ) (q₀ : QTable S A) (X : ℕ → Ω → S × A → S) : (
     let q := (M.qOracle U).run a q₀ X
-    (∀ ω, q 0 ω = q₀) ∧ ∀ n ω i, q (n+1) ω i = M.sampleUpdate U (a n) (q n ω) i (X n ω i) := by
+    (∀ ω, q 0 ω = q₀) ∧ ∀ n ω i, q (n+1) ω i = M.sampleUpdate U (a n) (q n ω) i (X n ω i)) := by
   exact ⟨fun _ => rfl, fun _ _ _ => rfl⟩
 
 end Simulator
@@ -69,14 +69,14 @@ variable {M : Simulator S A} (C : Uncertainty M)
 The true policy guarantee applies to *all* greedy choices after a finite random time. -/
 theorem sampled_q_limit (hX : RowSampling μ ℱ M.nominal X) (ha : RobbinsMonro a)
     (q₀ : QTable S A) {β : ℝ} (hβ : 0 ≤ β) (hnear : C.MismatchBound β)
-    (hk : M.discount * (1 + β) < 1) :
+    (hk : M.discount * (1 + β) < 1) : (
     let q := (M.qOracle C.proxyOffsets).run a q₀ X
     let v := C.proxyQ hβ hnear hk
     let e := M.discount * β * ‖C.robustQ‖ / (1 - M.discount * (1 + β))
     ‖v - C.robustQ‖ ≤ e ∧ ∀ᵐ ω ∂μ, Tendsto (fun n => q n ω) atTop (𝓝 v) ∧
       ∀ᶠ n in atTop, ∀ π, IsGreedy π (q n ω) → IsGreedy π v ∧
         ‖C.policyValue π - greedyValues C.robustQ‖ ≤ e ∧
-        ‖C.policyQ π - C.robustQ‖ ≤ M.discount * e := by
+        ‖C.policyQ π - C.robustQ‖ ≤ M.discount * e) := by
   let v := C.proxyQ hβ hnear hk
   have hv := C.proxyQ_fixed hβ hnear hk
   have he := C.proxy_bias hβ hnear hk C.robustQ_fixed hv
@@ -99,10 +99,10 @@ theorem sampled_q_limit (hX : RowSampling μ ℱ M.nominal X) (ha : RobbinsMonro
 /-- With no mismatch the tables converge to the true optimum and every sufficiently
 late greedy policy has exactly optimal value, even if the policies keep changing. -/
 theorem sampled_q_exact (hX : RowSampling μ ℱ M.nominal X) (ha : RobbinsMonro a)
-    (q₀ : QTable S A) (hnear : C.MismatchBound 0) :
+    (q₀ : QTable S A) (hnear : C.MismatchBound 0) : (
     let q := (M.qOracle C.proxyOffsets).run a q₀ X
     ∀ᵐ ω ∂μ, Tendsto (fun n => q n ω) atTop (𝓝 C.robustQ) ∧
-      ∀ᶠ n in atTop, ∀ π, IsGreedy π (q n ω) → C.policyValue π = greedyValues C.robustQ := by
+      ∀ᶠ n in atTop, ∀ π, IsGreedy π (q n ω) → C.policyValue π = greedyValues C.robustQ) := by
   have hk : M.discount * (1 + 0) < 1 := by simpa using M.discount_lt_one
   obtain ⟨he, ht⟩ := C.sampled_q_limit hX ha q₀ le_rfl hnear hk
   have hv := sub_eq_zero.mp (norm_le_zero_iff.mp (by simpa using he :

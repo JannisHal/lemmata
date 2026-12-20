@@ -149,9 +149,9 @@ include hX
 
 /-- Any real statistic of the current table and running maximum is measurable and
 integrable. At a fixed finite time there are only finitely many possible histories. -/
-theorem history_statistic (v : I → ℝ) (n : ℕ) (f : (I → ℝ) → ℝ → ℝ) :
+theorem history_statistic (v : I → ℝ) (n : ℕ) (f : (I → ℝ) → ℝ → ℝ) : (
     let u := fun ω => f (O.run a q₀ X n ω) (O.scale a q₀ X v n ω)
-    StronglyMeasurable[ℱ n] u ∧ Integrable u μ := by
+    StronglyMeasurable[ℱ n] u ∧ Integrable u μ) := by
   let past := fun ω (t : Fin n) => X t ω
   let F := fun h => f (O.history a q₀ v n h).1 (O.history a q₀ v n h).2
   have hm : Measurable[ℱ n] past := by

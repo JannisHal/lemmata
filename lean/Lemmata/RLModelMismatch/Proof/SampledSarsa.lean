@@ -112,13 +112,13 @@ is the exploratory fixed point, not the proxy optimum in general. -/
 theorem sampled_sarsa_limit {δ : ℝ} (hd : 0 ≤ δ) (hd₁ : δ ≤ 1)
     (hX : RowSampling μ ℱ (M.sarsaLaw δ) X) (ha : RobbinsMonro a)
     (q₀ : QTable S A) {β : ℝ} (hβ : 0 ≤ β) (hnear : C.MismatchBound β)
-    (hk : M.discount * (1 + β + 2 * δ) < 1) :
+    (hk : M.discount * (1 + β + 2 * δ) < 1) : (
     let q := (M.sarsaOracle C.proxyOffsets hd hd₁).run a q₀ X
     let e := M.discount * (β + 2 * δ) * ‖C.robustQ‖ / (1 - M.discount * (1 + β + 2 * δ))
     ∃ v, IsFixedPt (M.sarsaMean C.proxyOffsets δ) v ∧ ‖v - C.robustQ‖ ≤ e ∧
       ∀ᵐ ω ∂μ, Tendsto (fun n => q n ω) atTop (𝓝 v) ∧
         ∀ᶠ n in atTop, ∀ π, IsGreedy π (q n ω) → IsGreedy π v ∧
-          ‖C.policyQ π - C.robustQ‖ ≤ M.discount * e := by
+          ‖C.policyQ π - C.robustQ‖ ≤ M.discount * e) := by
   obtain ⟨v, hv, _, _, hpolicy⟩ := C.sarsa_mean_policy_limit hβ hnear hd hk
   have hl (q : QTable S A) : ‖M.sarsaMean C.proxyOffsets δ q - v‖ ≤
       M.discount * (1 + β + 2 * δ) * ‖q - v‖ := by
@@ -154,11 +154,11 @@ theorem sampled_shift {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} 
     {ℱ : Filtration ℕ mΩ} {X : ℕ → Ω → Unit × Bool → Unit × Bool × Bool} {a : ℕ → ℝ}
     {d δ : ℝ} (hd : 0 < d) (hd₁ : d < 1) (hδ : 0 < δ) (hδ₁ : δ ≤ 1) (hk : d * (1 + 2 * δ) < 1)
     (hX : RowSampling μ ℱ ((model d hd hd₁).sarsaLaw δ) X) (ha : RobbinsMonro a)
-    (q₀ : QTable Unit Bool) :
+    (q₀ : QTable Unit Bool) : (
     let q := ((model d hd hd₁).sarsaOracle zeroOffsets hδ.le hδ₁).run a q₀ X
     let b := d * δ / (2 * (1 - d))
     ∀ᵐ ω ∂μ, Tendsto (fun n => q n ω) atTop (𝓝 (table b)) ∧
-      ¬Tendsto (fun n => q n ω) atTop (𝓝 (table 0)) := by
+      ¬Tendsto (fun n => q n ω) atTop (𝓝 (table 0))) := by
   let C := exactModel d hd hd₁
   have hn : C.MismatchBound 0 := fun _ p hp => ⟨p, hp, by simp [rowL1]⟩
   have hs : (model d hd hd₁).discount * (1 + 0 + 2 * δ) < 1 := by simpa [model] using hk

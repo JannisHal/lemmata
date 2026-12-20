@@ -1125,14 +1125,19 @@ finite-dimensional discrepancy can equivalently be supplied through comparison w
 Stationary policy value means the fixed point of the true policy's Bellman map. We distinguish
 its first-action table from the learned proxy table. Sampled results use synchronous
 updates, explicit conditional row laws, a deterministic start and deterministic steps.
+The [independent construction](#thm-reinforcement-learning-model-mismatch-product-law)
+is one realization, not an independence assumption. For SARSA, deployment means taking
+a greedy action without the training coin.
 
 ## Coverage
 
 The entry checks Lemma 3.2, synchronous sampled Theorem 3.3 and the deterministic claims
 of Remarks 3.4–3.5 with the corrections above. For Corollary 3.6 and Theorem 3.9 it checks
 counterexamples and replacement almost-sure results for fixed exploration and finite
-forward traces. It does not cover asynchronous visitation, arbitrary random stopping or
-general eligibility processes. Lemma 4.2, Theorem 4.3 and Corollary 4.4 cover deterministic
+forward traces. The SARSA counterexamples distinguish a shifted table from a strictly
+worse greedy policy, and include a concrete run with independent draws. The results do
+not cover asynchronous visitation, arbitrary random stopping or general eligibility
+processes. Lemma 4.2, Theorem 4.3 and Corollary 4.4 cover deterministic
 projection for a fixed policy, not sampled LSTD, LSPE, projected TD or an outer
 policy-improvement loop. Section 4.2 covers a corrected directional Lemma 4.5, finite-law
 mean identities and explicit checks of the printed formulas. It does not formalize the

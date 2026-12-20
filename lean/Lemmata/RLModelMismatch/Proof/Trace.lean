@@ -110,14 +110,14 @@ lemma proxy_policy_lipschitz (π : S → A) {β : ℝ} (hβ : 0 ≤ β) (hnear :
 limit is the one-step proxy fixed point, so trace length does not enter the bias. -/
 theorem forward_mean_limit (π : S → A) (Z : ForwardTail S) {β : ℝ}
     (hβ : 0 ≤ β) (hnear : C.MismatchBound β)
-    (hsmall : M.discount * (1 + β) + (1 + M.discount * (1 + β)) * Z.mass < 1) :
+    (hsmall : M.discount * (1 + β) + (1 + M.discount * (1 + β)) * Z.mass < 1) : (
     let T := M.bellmanPolicy C.proxyOffsets π
     ∃ v, IsFixedPt T v ∧ IsFixedPt (Z.step T) v ∧
       ‖v - C.policyValue π‖ ≤ M.discount * β * ‖C.policyValue π‖ / (1 - M.discount * (1 + β)) ∧
       ∀ (x : ℕ → StateValues S) (a : ℕ → ℝ), (∀ n, 0 ≤ a n) → (∀ n, a n ≤ 1) →
         Tendsto (fun n => ∑ i ∈ Finset.range n, a i) atTop atTop →
         (∀ n, x (n + 1) = (1 - a n) • x n + a n • Z.step T (x n)) →
-        Tendsto x atTop (𝓝 v) := by
+        Tendsto x atTop (𝓝 v)) := by
   let k := M.discount * (1 + β)
   let T := M.bellmanPolicy C.proxyOffsets π
   have hk : 0 ≤ k := mul_nonneg M.discount_nonneg (by positivity)

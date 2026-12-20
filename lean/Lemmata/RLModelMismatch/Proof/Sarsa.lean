@@ -150,12 +150,13 @@ theorem sarsa_bias {β δ : ℝ} (hβ : 0 ≤ β) (hnear : C.MismatchBound β)
 /-- The deterministic exploratory iteration converges, with an explicit guarantee
 for the policy obtained by greedy extraction from its limit. -/
 theorem sarsa_mean_policy_limit {β δ : ℝ} (hβ : 0 ≤ β) (hnear : C.MismatchBound β)
-    (hδ : 0 ≤ δ) (hk : M.discount * (1 + β + 2 * δ) < 1) :
+    (hδ : 0 ≤ δ) (hk : M.discount * (1 + β + 2 * δ) < 1) : (
     let F := M.sarsaMean C.proxyOffsets δ
     ∃ q, IsFixedPt F q ∧ (∀ w, IsFixedPt F w → w = q) ∧
       (∀ x, Tendsto (fun n => F^[n] x) atTop (𝓝 q)) ∧
       ∀ π, IsGreedy π q → ‖C.policyQ π - C.robustQ‖ ≤
-        M.discount * (M.discount * (β + 2 * δ) * ‖C.robustQ‖ / (1 - M.discount * (1 + β + 2 * δ))) := by
+        M.discount * (M.discount * (β + 2 * δ) * ‖C.robustQ‖ /
+          (1 - M.discount * (1 + β + 2 * δ)))) := by
   have hc := C.sarsa_contraction hβ hnear hδ hk
   refine ⟨hc.fixedPoint _, hc.fixedPoint_isFixedPt, fun _ hw => hc.fixedPoint_unique hw,
     hc.tendsto_iterate_fixedPoint, ?_⟩
@@ -203,12 +204,12 @@ private lemma mean_eq {d : ℝ} (hd : 0 < d) (hd₁ : d < 1) (δ b : ℝ) :
 
 /-- Corollary 3.6 at zero mismatch: fixed exploration moves the optimum and
 produces a positive common shift in the mean fixed point. -/
-theorem shifted_fixed_point {d δ : ℝ} (hd : 0 < d) (hd₁ : d < 1) (hδ : 0 < δ) :
+theorem shifted_fixed_point {d δ : ℝ} (hd : 0 < d) (hd₁ : d < 1) (hδ : 0 < δ) : (
     let M := model d hd hd₁
     let b := d * δ / (2 * (1 - d))
     IsFixedPt (M.bellmanQ zeroOffsets) (table 0) ∧
     ¬IsFixedPt (M.sarsaMean zeroOffsets δ) (table 0) ∧
-    0 < b ∧ IsFixedPt (M.sarsaMean zeroOffsets δ) (table b) := by
+    0 < b ∧ IsFixedPt (M.sarsaMean zeroOffsets δ) (table b)) := by
   have hp := sub_pos.mpr hd₁
   refine ⟨?_, ?_, by positivity, ?_⟩
   · funext i

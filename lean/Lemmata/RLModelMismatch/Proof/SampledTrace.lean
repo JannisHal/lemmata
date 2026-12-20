@@ -151,11 +151,11 @@ theorem sampled_forward_limit {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Meas
     [IsProbabilityMeasure μ] {ℱ : Filtration ℕ mΩ} [MeasurableSpace J] [MeasurableSingletonClass J]
     {X : ℕ → Ω → S → J} {a : ℕ → ℝ} (hX : RowSampling μ ℱ B.p X) (ha : RobbinsMonro a)
     (x₀ : StateValues S) {β : ℝ} (hβ : 0 ≤ β) (hnear : C.MismatchBound β)
-    (hsmall : M.discount * (1 + β) + (1 + M.discount * (1 + β)) * Z.mass < 1) :
+    (hsmall : M.discount * (1 + β) + (1 + M.discount * (1 + β)) * Z.mass < 1) : (
     let x := (B.oracle C hβ hnear).run a x₀ X
     ∃ v, IsFixedPt (M.bellmanPolicy C.proxyOffsets π) v ∧
       ‖v - C.policyValue π‖ ≤ M.discount * β * ‖C.policyValue π‖ / (1 - M.discount * (1 + β)) ∧
-      ∀ᵐ ω ∂μ, Tendsto (fun n => x n ω) atTop (𝓝 v) := by
+      ∀ᵐ ω ∂μ, Tendsto (fun n => x n ω) atTop (𝓝 v)) := by
   obtain ⟨v, hv, hz, he, _⟩ := C.forward_mean_limit π Z hβ hnear hsmall
   have hd := M.discount_nonneg
   have hm := Z.mass_nonneg
@@ -191,13 +191,13 @@ theorem Uncertainty.sampled_td_zero [Fintype A] (C : Uncertainty M) (π : S → 
     {ℱ : Filtration ℕ mΩ} [MeasurableSpace S] [MeasurableSingletonClass S]
     {X : ℕ → Ω → S → S} {a : ℕ → ℝ} (hX : RowSampling μ ℱ (fun i => M.nominal (i, π i)) X)
     (ha : RobbinsMonro a) (x₀ : StateValues S) {β : ℝ} (hβ : 0 ≤ β) (hnear : C.MismatchBound β)
-    (hk : M.discount * (1 + β) < 1) :
+    (hk : M.discount * (1 + β) < 1) : (
     let x := ((oneTransition M π).oracle C hβ hnear).run a x₀ X
     (∀ n ω i, x (n+1) ω i = (1 - a n) * x n ω i + a n *
       (M.cost (i, π i) + M.discount * ((C.proxyOffsets (i, π i)).support (x n ω) + x n ω (X n ω i)))) ∧
     ∃ v, IsFixedPt (M.bellmanPolicy C.proxyOffsets π) v ∧
       ‖v - C.policyValue π‖ ≤ M.discount * β * ‖C.policyValue π‖ / (1 - M.discount * (1 + β)) ∧
-      ∀ᵐ ω ∂μ, Tendsto (fun n => x n ω) atTop (𝓝 v) := by
+      ∀ᵐ ω ∂μ, Tendsto (fun n => x n ω) atTop (𝓝 v)) := by
   refine ⟨?_, (oneTransition M π).sampled_forward_limit C hX ha x₀ hβ hnear ?_⟩
   · intro n ω i
     rw [FiniteOracle.run]

@@ -57,10 +57,10 @@ def gramOp (B : G →L[ℝ] H) : G →L[ℝ] G := (adjoint B).comp B
 def fittedWeight (B : G →L[ℝ] H) (r : H) : G := Ring.inverse (gramOp B) (adjoint B r)
 
 /-- The normal equations, orthogonal fit and moment formula (120) for the residual. -/
-theorem moment_projection (B : G →L[ℝ] H) (r : H) (h : IsUnit (gramOp B)) :
+theorem moment_projection (B : G →L[ℝ] H) (r : H) (h : IsUnit (gramOp B)) : (
     let w := fittedWeight B r
     let u := (LinearMap.range B.toLinearMap).starProjection r
-    gramOp B w = adjoint B r ∧ u = B w ∧ ‖u‖ ^ 2 = ⟪adjoint B r, w⟫ := by
+    gramOp B w = adjoint B r ∧ u = B w ∧ ‖u‖ ^ 2 = ⟪adjoint B r, w⟫) := by
   let w := fittedWeight B r
   have hw : gramOp B w = adjoint B r := by
     unfold w fittedWeight
@@ -82,10 +82,10 @@ Jacobian, multiplied by the square root of the state weights; the last derivativ
 holds the fitted coefficients fixed. No derivative of the fitted weight is required. -/
 theorem feature_loss_derivative (B : ℝ → G →L[ℝ] H) (r : ℝ → H) {t : ℝ} {dr : H}
     (hr : HasDerivAt r dr t) (hB : DifferentiableAt ℝ B t)
-    (hgram : ∀ᶠ s in 𝓝 t, IsUnit (gramOp (B s))) :
+    (hgram : ∀ᶠ s in 𝓝 t, IsUnit (gramOp (B s))) : (
     let w := fittedWeight (B t) (r t)
     HasDerivAt (fun s => ‖(LinearMap.range (B s).toLinearMap).starProjection (r s)‖ ^ 2)
-      (2 * (⟪dr, B t w⟫ + ⟪r t - B t w, deriv (fun s => B s w) t⟫)) t := by
+      (2 * (⟪dr, B t w⟫ + ⟪r t - B t w, deriv (fun s => B s w) t⟫)) t) := by
   let K := fun s => LinearMap.range (B s).toLinearMap
   let w := fittedWeight (B t) (r t)
   have hu : DifferentiableAt ℝ (projectedResidual K r) t := by

@@ -28,10 +28,10 @@ quantities `d` (TD error) and `b` (target derivative) may be dependent. -/
 theorem corrected_directions (K : Submodule ℝ (StateValues S)) (r dv z g dg : StateValues S)
     (hfit : E.project K r = g) (htan : dv ∈ K) (P d b : S → StateValues S)
     (hp : ∀ i, IsProbabilityRow (P i)) (hd : ∀ i, rowDot (P i) (d i) = r i)
-    (hb : ∀ i, rowDot (P i) (b i) = z i) :
+    (hb : ∀ i, rowDot (P i) (b i) = z i) : (
     let L := -(⟪E.scale (z - dv), E.scale g⟫ + ⟪E.scale (r - g), E.scale dg⟫)
     (∑ i, E.weight i * ∑ j, P i j * ((dv i - b i j) * g i - (d i j - g i) * dg i)) = L ∧
-    (∑ i, E.weight i * ∑ j, P i j * (d i j * dv i - b i j * g i - (d i j - g i) * dg i)) = L := by
+    (∑ i, E.weight i * ∑ j, P i j * (d i j * dv i - b i j * g i - (d i j - g i) * dg i)) = L) := by
   have ho : ⟪E.scale (r - g), E.scale dv⟫ = 0 := by
     rw [map_sub, ← hfit, project, LinearEquiv.apply_symm_apply]
     exact Submodule.starProjection_inner_eq_zero _ _ ⟨dv, htan, rfl⟩

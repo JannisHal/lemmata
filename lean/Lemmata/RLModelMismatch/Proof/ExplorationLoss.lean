@@ -108,13 +108,13 @@ private lemma policy_value (δ) : (exactModel δ).policyValue selector = two (δ
 /-- Unlike a common shift of both actions, exploration can reverse the strict
 preference at the decision state. The resulting policy has positive relative
 Q-error in Definition 3.1 although every uncertainty set is exact. -/
-theorem policy_gap {δ : ℝ} (hd : 0 < δ) (hd₁ : δ ≤ 1) :
+theorem policy_gap {δ : ℝ} (hd : 0 < δ) (hd₁ : δ ≤ 1) : (
     let C := exactModel δ
     C.beta = 0 ∧ C.robustQ = (model δ).cost ∧ ‖C.robustQ‖ = 1 ∧
     IsFixedPt ((model δ).sarsaMean C.proxyOffsets δ) (limitTable δ) ∧
     (∀ π, IsGreedy π (limitTable δ) ↔ π = selector) ∧
     C.policyValue selector 0 - greedyValues C.robustQ 0 = δ/12 ∧
-    ‖C.policyQ selector - C.robustQ‖ = δ/48 := by
+    ‖C.policyQ selector - C.robustQ‖ = δ/48) := by
   refine ⟨(exactModel δ).beta_zero_iff.mpr (fun _ => rfl), optimal hd, ?_, mean_fixed hd,
     fun π => ⟨only_greedy hd, fun h => ?_⟩, ?_, ?_⟩
   · rw [optimal hd]
@@ -153,12 +153,12 @@ theorem sampled_policy_gap {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure
     {X : ℕ → Ω → Fin 2 × Bool → Fin 2 × Bool × Bool} {a : ℕ → ℝ}
     {δ : ℝ} (hd : 0 < δ) (hd₁ : δ ≤ 1)
     (hX : RowSampling μ ℱ ((model δ).sarsaLaw δ) X) (ha : RobbinsMonro a)
-    (q₀ : QTable (Fin 2) Bool) :
+    (q₀ : QTable (Fin 2) Bool) : (
     let C := exactModel δ
     let q := ((model δ).sarsaOracle C.proxyOffsets hd.le hd₁).run a q₀ X
     ∀ᵐ ω ∂μ, Tendsto (fun n => q n ω) atTop (𝓝 (limitTable δ)) ∧
       ∀ᶠ n in atTop, ∀ π, IsGreedy π (q n ω) → π = selector ∧
-        C.policyValue π 0 - greedyValues C.robustQ 0 = δ/12 ∧ ‖C.policyQ π - C.robustQ‖ = δ/48 := by
+        C.policyValue π 0 - greedyValues C.robustQ 0 = δ/12 ∧ ‖C.policyQ π - C.robustQ‖ = δ/48) := by
   have hk : (model δ).discount * (1 + 0 + 2 * δ) < 1 := by
     change (1/4 : ℝ) * (1 + 0 + 2 * δ) < 1
     linarith
@@ -175,14 +175,14 @@ theorem sampled_policy_gap {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure
 
 /-- A concrete counterexample with no sampling or step hypotheses left to supply:
 independent draws, harmonic steps, and the zero initial table. -/
-theorem independent_loss {δ : ℝ} (hd : 0 < δ) (hd₁ : δ ≤ 1) :
+theorem independent_loss {δ : ℝ} (hd : 0 < δ) (hd₁ : δ ≤ 1) : (
     let C := exactModel δ
     let M := model δ
     let μ := productLaw (M.sarsaLaw δ) (M.sarsaLaw_prob hd.le hd₁)
     let q := (M.sarsaOracle C.proxyOffsets hd.le hd₁).run (fun n => 1 / (n + 1 : ℝ)) 0
       (fun n (ω : ℕ × (Fin 2 × Bool) → Fin 2 × Bool × Bool) i => ω (n,i))
     ∀ᵐ ω ∂μ, ∀ᶠ n in atTop, ∀ π, IsGreedy π (q n ω) →
-      ‖C.policyQ π - C.robustQ‖ = δ/48 ∧ ‖C.policyQ π - C.robustQ‖ > 0 := by
+      ‖C.policyQ π - C.robustQ‖ = δ/48 ∧ ‖C.policyQ π - C.robustQ‖ > 0) := by
   have ha : RobbinsMonro (fun n => 1 / (n + 1 : ℝ)) := by
     refine ⟨fun _ => by positivity, Real.tendsto_sum_range_one_div_nat_succ_atTop, ?_⟩
     have hs := (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_pow.mpr (by decide : 1 < 2))
@@ -209,10 +209,10 @@ theorem sampled_exploration_upper {S A : Type*} [Fintype S] [Fintype A] [Nonempt
     [MeasurableSpace A] [MeasurableSingletonClass A]
     {X : ℕ → Ω → S × A → S × Bool × A} {a : ℕ → ℝ}
     {δ : ℝ} (hδ : 0 ≤ δ) (hδ₁ : δ ≤ 1)
-    (hX : RowSampling μ ℱ (M.sarsaLaw δ) X) (ha : RobbinsMonro a) (q₀ : QTable S A) :
+    (hX : RowSampling μ ℱ (M.sarsaLaw δ) X) (ha : RobbinsMonro a) (q₀ : QTable S A) : (
     let q := (M.sarsaOracle C.proxyOffsets hδ hδ₁).run a q₀ X
     ∀ᵐ ω ∂μ, ∀ᶠ n in atTop, ∀ π, IsGreedy π (q n ω) →
-      ‖C.policyQ π - C.robustQ‖ ≤ δ / 2 * ‖C.robustQ‖ := by
+      ‖C.policyQ π - C.robustQ‖ ≤ δ / 2 * ‖C.robustQ‖) := by
   have hk : M.discount * (1 + 0 + 2 * δ) < 1 := by rw [hd]; linarith
   obtain ⟨_, _, _, ht⟩ := C.sampled_sarsa_limit hδ hδ₁ hX ha q₀ le_rfl hnear hk
   filter_upwards [ht] with ω hw

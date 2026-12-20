@@ -197,13 +197,13 @@ variable [Fintype A]
 retain the squared estimate as well as a direct error bound. -/
 theorem projected_error (K : Submodule ℝ (StateValues S)) (ha : 0 ≤ α)
     (hd : E.Dominates C π α) (hb : E.RowBounds C π b) (hk : α + M.discount * E.wNorm b < 1)
-    {u : StateValues S} (hu : IsFixedPt (E.projectedStep C π K) u) :
+    {u : StateValues S} (hu : IsFixedPt (E.projectedStep C π K) u) : (
     let v := C.policyValue π
     let k := α + M.discount * E.wNorm b
     let δ := M.discount * E.wNorm b * E.wNorm v
     let r := E.wNorm (v - E.project K v)
     E.wNorm (u - v) ^ 2 ≤ (k * E.wNorm (u - v) + δ) ^ 2 + r ^ 2 ∧
-    E.wNorm (u - v) ≤ (δ + r) / (1 - k) := by
+    E.wNorm (u - v) ≤ (δ + r) / (1 - k)) := by
   let v := C.policyValue π
   let T := M.bellmanPolicy C.proxyOffsets π
   let k := α + M.discount * E.wNorm b
@@ -240,11 +240,11 @@ theorem projected_error (K : Submodule ℝ (StateValues S)) (ha : 0 ≤ α)
 theorem paper_projected_error (K : Submodule ℝ (StateValues S)) (ha : 0 ≤ α)
     (hd : E.Dominates C π α)
     (hsmall : α ^ 2 + M.discount ^ 2 * E.maxError C π ^ 2 < 1 / 2)
-    {u : StateValues S} (hu : IsFixedPt (E.projectedStep C π K) u) :
+    {u : StateValues S} (hu : IsFixedPt (E.projectedStep C π K) u) : (
     let v := C.policyValue π
     let B := E.maxError C π
     E.wNorm (u - v) ≤ (M.discount * B * E.wNorm v + E.wNorm (v - E.project K v)) /
-      (1 - Real.sqrt (2 * (α ^ 2 + M.discount ^ 2 * B ^ 2))) := by
+      (1 - Real.sqrt (2 * (α ^ 2 + M.discount ^ 2 * B ^ 2)))) := by
   have hB := (E.wNorm_nonneg _).trans (E.rms_le_max C π)
   obtain ⟨hk, hκ⟩ := paper_modulus ha M.discount_nonneg hB hsmall
   have hconst : E.RowBounds C π (fun _ => E.maxError C π) := fun i =>
@@ -259,9 +259,9 @@ theorem paper_projected_error (K : Submodule ℝ (StateValues S)) (ha : 0 ≤ α
 /-- Exact uncertainty: orthogonality improves 1/(1-α) to 1/√(1-α²). -/
 theorem exact_projection_error (K : Submodule ℝ (StateValues S)) (ha : 0 ≤ α) (ha₁ : α < 1)
     (hd : E.Dominates C π α) (hb : E.RowBounds C π 0)
-    {u : StateValues S} (hu : IsFixedPt (E.projectedStep C π K) u) :
+    {u : StateValues S} (hu : IsFixedPt (E.projectedStep C π K) u) : (
     let v := C.policyValue π
-    E.wNorm (u - v) ≤ E.wNorm (v - E.project K v) / Real.sqrt (1 - α ^ 2) := by
+    E.wNorm (u - v) ≤ E.wNorm (v - E.project K v) / Real.sqrt (1 - α ^ 2)) := by
   have h₀ : E.wNorm 0 = 0 := by simp [wNorm]
   have h := (E.projected_error K ha hd hb (by simpa only [h₀, mul_zero, add_zero]) hu).1
   simp only [h₀, mul_zero, zero_mul, add_zero] at h
