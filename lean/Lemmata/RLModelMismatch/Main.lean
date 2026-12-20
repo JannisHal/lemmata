@@ -10,6 +10,8 @@ public import Lemmata.RLModelMismatch.Proof.Sarsa
 public import Lemmata.RLModelMismatch.Proof.Trace
 public import Lemmata.RLModelMismatch.Proof.TraceExample
 public import Lemmata.RLModelMismatch.Proof.TDCFailure
+public import Lemmata.RLModelMismatch.Proof.GTDExample
+public import Lemmata.RLModelMismatch.Proof.RobustGTD
 public import Lemmata.RLModelMismatch.Proof.OnlineLoss
 public import Lemmata.RLModelMismatch.Proof.SparseClock
 public import Lemmata.RLModelMismatch.Proof.SampledTrace

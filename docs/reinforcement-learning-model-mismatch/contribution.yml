@@ -13,12 +13,12 @@ note: >-
   linear TD(0), including rank-deficient features. Extends tabular learning to single
   trajectories. Gives counterexamples and replacement sampled guarantees for Corollary 3.6
   and Theorem 3.9, a corrected directional Lemma 4.5,
-  and projected-equilibrium counterexamples for the formulas of Section 4.2.
+  projected-equilibrium counterexamples for Section 4.2, and a two-timescale
+  convergence theorem for corrected linear GTD2 and TDC.
 abstract: >-
-  In a finite discounted model with separately selectable transition rows, a stationary
-  saddle gives the minimax expected cost even for policies using the full state history.
-  Coupled matrices can give a different value. Dropping the simplex constraint can make
-  proxy rows signed. A directed absolute-mass discrepancy $\beta$ gives the contraction
+  For rectangular uncertainty in finite discounted models a stationary saddle attains
+  the minimax expected cost even with full state history. Coupled matrices can give a
+  different value. For signed proxy rows a directed discrepancy $\beta$ gives the contraction
   modulus $\vartheta(1+\beta)$ and a relative Q-error bound. The proxy fixed point
   dominates the true table even when the proxy map is not monotone. Its greedy policies
   lose at most the sup-norm table error in true value and at most $\vartheta$ times that
@@ -34,10 +34,11 @@ abstract: >-
   mass suffices. Under row domination the sharp exact-model Bellman coefficient is
   $\sqrt{\vartheta\alpha}$. With fresh transition pairs, ordinary linear TD converges
   almost surely to the nearest parameter representing the projected solution, even for
-  redundant features. Contraction on representable values suffices for convergence but
-  alone gives no uniform approximation factor. For nonlinear features the moment loss
-  projects the Bellman residual, not just the target. Its derivative and the corrected
-  mean GTD2 and TDC directions are checked, with examples separating the printed formulas.
+  redundant features. Contraction on representable values gives no uniform approximation
+  factor. Corrected linear GTD2 and TDC converge on two timescales for affine targets
+  with invertible moments, even on an expanding example where ordinary TD fails on
+  every path. For nonlinear features the moment loss projects the residual, not just
+  the target. Printed updates can stay away from every projected equilibrium.
 contributors:
   - {name: Sebastian Pokutta, orcid: "0000-0001-7365-3000"}
   - Aurko Roy
@@ -547,3 +548,43 @@ exports:
     kind: theorem
     page: index.md
     label: ex-reinforcement-learning-model-mismatch-tdc-failure
+  - name: Lemmata.RLModelMismatch.LinearGTD.Observation.tdc_step
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-gtd-difference
+  - name: Lemmata.RLModelMismatch.LinearGTD.gram_coercive
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-gram-coercive
+  - name: Lemmata.RLModelMismatch.LinearGTD.slow_mean
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-gtd-drift
+  - name: Lemmata.RLModelMismatch.LinearGTD.joint_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-gtd-limit
+  - name: Lemmata.RLModelMismatch.LinearGTD.corrected_samples
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-gtd-samples
+  - name: Lemmata.RLModelMismatch.LinearGTD.projected_loss
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-gtd-loss
+  - name: Lemmata.RLModelMismatch.LinearGTD.robust_limit
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-gtd-robust
+  - name: Lemmata.RLModelMismatch.LinearGTD.Expanding.equations
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-gtd-expansion
+  - name: Lemmata.RLModelMismatch.LinearGTD.Expanding.ordinary_failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-gtd-ordinary
+  - name: Lemmata.RLModelMismatch.LinearGTD.Expanding.independent_limit
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-gtd-recovery

@@ -18,7 +18,8 @@ El Ghaoui (Theorem 2.2) under rectangular uncertainty. For a fixed policy it tre
 projected TD in value space and ordinary TD(0) in parameter space. It gives counterexamples
 and corrected sampled results for Corollary 3.6 and Theorem 3.9. In Section 4.2 it checks
 a corrected directional form of Lemma 4.5 and examines the formulas used in Theorem 4.6
-and Corollary 4.7, including explicit failures of attraction to the projected equilibria.
+and Corollary 4.7, including failures of attraction to the projected equilibria. For
+affine targets it proves two-timescale convergence of corrected linear GTD2 and TDC.
 Result numbers refer to arXiv v2.
 :::
 
@@ -110,7 +111,9 @@ Result numbers refer to arXiv v2.
   retain both factors. The [printed iterations](#ex-reinforcement-learning-model-mismatch-missing-factors)
   need not approach even the set of all equilibria. For linear TDC (116) the
   [counterexample using (108)](#ex-reinforcement-learning-model-mismatch-tdc-failure)
-  depends on omitting the discount on the support. Use (48) instead.
+  depends on omitting the discount on the support. Use (48) instead. With affine
+  targets and nonsingular moments, the [corrected linear iterations](#thm-reinforcement-learning-model-mismatch-gtd-limit)
+  converge without assuming convergence of either component.
 :::
 
 The [reinforcement learning core](../reinforcement-learning-core/index.md) gives the general
@@ -2108,6 +2111,152 @@ successor. They stay exactly $3/7$ from the equilibrium. The loss is $9/128$ ins
 At state zero (108) gives $1/2+1/2-1=0$. In contrast, (48) discounts the support and
 gives $1/2+1/8-1=-3/8$. The example is not a counterexample to (116) with (48).
 
+## A two-timescale replacement for linear GTD2 and TDC
+
+The ordinary TD theorem required a contraction. We now drop that test, but require
+nonsingular moment operators and an affine TD error. This gives a positive result for
+both corrected recursions in Section 4.2, not just for their means at a fitted weight.
+
+Each observation $j$ in a finite alphabet supplies a cost $c_j$ and vectors $\phi_j,r_j$
+in a finite-dimensional real inner product space. Here $j$ can encode a whole transition.
+Write $B_j=\phi_j-r_j$, $d_j=c_j-\langle r_j,\theta\rangle$ and $m_j=\langle\phi_j,w\rangle$.
+Both algorithms use the same observation and the same **pre-update** parameters:
+$$
+ Y_j=(d_j-m_j)\phi_j,\quad G_{2,j}=m_jr_j,\quad G_{C,j}=G_{2,j}+Y_j,
+ \qquad (\theta^+,w^+)=(\theta+a_n G_j,\ w+b_n Y_j).
+$$
+There is no projection of either parameter. In `LinearGTD.run`, `tdc = false` selects
+GTD2 and `tdc = true` selects TDC.
+
+```{prf:lemma} The difference is the fast update
+:label: lem-reinforcement-learning-model-mismatch-gtd-difference
+:nonumber:
+
+Sample by sample, $G_{C,j}=d_j\phi_j-m_j B_j$. Thus the two slow directions differ by
+$Y_j$, which need not have zero mean away from the fast fit.
+```
+
+Assume the conditional law given the history is $p$, the sample is observed by the
+next step, and write $\mathbb E$ for averaging over $p$. Set
+$$
+ W=\mathbb E[\phi\phi^\top],\quad A=\mathbb E[\phi r^\top],\quad
+ b=\mathbb E[c\phi],\quad M(\theta)=\mathbb E[d\phi]=b-A\theta.
+$$
+Suppose $A,W$ are invertible. No symmetry or positive definiteness is imposed on $A$.
+Write $v=A^{-1}b$, $L=W^{-1}A$ and $w^*(\theta)=W^{-1}M(\theta)=-L(\theta-v)$.
+
+```{prf:lemma} Uniform control from the Gram operator
+:label: lem-reinforcement-learning-model-mismatch-gram-coercive
+:nonumber:
+
+There is $\mu>0$ with $\langle u,Wu\rangle\ge\mu\|u\|^2$ for all $u$.
+```
+
+If the quadratic form were zero, every positive-mass feature would be orthogonal
+to $u$, hence $Wu=0$. Now use compactness on the unit sphere.
+
+```{prf:lemma} Slow drifts off the fitted graph
+:label: lem-reinforcement-learning-model-mismatch-gtd-drift
+:nonumber:
+
+In coordinates $x=\theta-v$, $e=w+Lx$, the GTD2 drift is $A^\top(e-Lx)$ and the
+TDC drift is $A^\top(e-Lx)-We$.
+```
+
+```{prf:theorem} Joint convergence to the unique zero
+:label: thm-reinforcement-learning-model-mismatch-gtd-limit
+:nonumber:
+
+Let $a_n,b_n$ be Robbins–Monro steps with $b_n>0$ and $a_n/b_n\to0$. Under the
+conditional sampling and invertibility assumptions above, from any deterministic
+initial pair, **either** corrected algorithm satisfies almost surely
+$$
+ \theta_n\longrightarrow v,\qquad w_n-w^*(\theta_n)\longrightarrow0,\qquad w_n\longrightarrow0.
+$$
+The moment loss $\langle M(\theta),W^{-1}M(\theta)\rangle$ is nonnegative and
+vanishes exactly at $v$.
+```
+
+The tracking error obeys $e^+=e+b_nY+a_n LG$, with $\mathbb E Y=-We$. The last term
+cannot be discarded: it records the movement of the fit. At $e=0$ the joint slow
+contribution $f(x,e)=\langle x,\mathbb E G\rangle+\langle e,L\mathbb E G\rangle$ equals
+$-\langle Lx,WLx\rangle$. For sufficiently small $m>0$, $f(x,0)+m\|x\|^2<0$ off zero.
+On the compact part of the unit sphere where $f(x,e)+m\|x\|^2\ge0$, the denominator
+$\|e\|^2$ is therefore bounded away from zero. By homogeneity,
+$f(x,e)\le-m\|x\|^2+C\|e\|^2$ everywhere. The sample increments are affine with a
+finite alphabet, so their squared norms grow at most linearly in the energy. The
+[core two-clock theorem](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-coupled)
+now applies. No boundedness of the iterates or summability of $a_n^2/b_n$ is assumed.
+
+### Which robust problems does this cover?
+
+Return to the weighted pair law $\xi_i p_{i,\pi(i)}(j)$ for the **evaluated** action.
+Let $\Phi\theta(i)=\langle\phi_i,\theta\rangle$ and assume that on these values the
+proxy support is linear: $\sigma_{\widehat U_{i,\pi(i)}}(\Phi\theta)=\langle u_i,\theta\rangle$
+for every $i,\theta$. This includes nominal transitions and fixed offsets. It does not
+cover arbitrary switching of active rows. For pair $(i,j)$ take its cost at $(i,\pi(i))$,
+current feature $\phi_i$ and $r=\phi_i-\vartheta(\phi_j+u_i)$.
+
+```{prf:lemma} The corrected robust samples
+:label: lem-reinforcement-learning-model-mismatch-gtd-samples
+:nonumber:
+
+With $d$ from (48), $m=\langle\phi_i,w\rangle$ and $B=\vartheta(\phi_j+u_i)$, the
+sample residual is $d$, the fast direction is $(d-m)\phi_i$, and the two slow directions
+are $m(\phi_i-B)$ and $d\phi_i-mB$ respectively.
+```
+
+```{prf:lemma} The loss in value space
+:label: lem-reinforcement-learning-model-mismatch-gtd-loss
+:nonumber:
+
+Put $K=\operatorname{range}\Phi$, $F=\Pi_K\widehat T_\pi$ and $z=F(\Phi\theta)-\Phi\theta$.
+Then $M(\theta)=\Phi^\top\Xi z$ and $\langle M(\theta),W^{-1}M(\theta)\rangle=\|z\|_\xi^2$.
+```
+
+```{prf:corollary} Corrected linear robust gradient TD
+:label: cor-reinforcement-learning-model-mismatch-gtd-robust
+:nonumber:
+
+Under the affine-support hypothesis, nonsingular $A,W$, conditional pair sampling and the
+same step conditions, $F(\Phi\theta)=\Phi\theta$ exactly when $\theta=v$. From any initial
+pair both methods converge almost surely to $(v,0)$.
+```
+
+### An expanding example where ordinary TD cannot follow
+
+Let the features of two states be $1,2$ and the reference weights $9/10,1/10$.
+Both evaluated rows go to the second state at cost one, with discount $9/10$ and no
+uncertainty. Thus $r=\phi-9/5$ and the TD error is $1-r\theta$.
+
+```{prf:example} A repelling projected fixed point
+:label: ex-reinforcement-learning-model-mismatch-gtd-expansion
+:nonumber:
+
+Here $W=13/10$, $A=-17/25$ and $v=-55/34$. The weighted normal equation for the
+new coefficient $t$ is equivalent to $t=11/13+(99/65)\theta$. Its slope exceeds one.
+```
+
+```{prf:example} Ordinary TD misses the solution on every path
+:label: ex-reinforcement-learning-model-mismatch-gtd-ordinary
+:nonumber:
+
+From zero with harmonic steps, every ordinary TD iterate is nonnegative, regardless
+of the observations. It cannot converge to $-55/34$.
+```
+
+```{prf:example} Recovery by either corrected method
+:label: ex-reinforcement-learning-model-mismatch-gtd-recovery
+:nonumber:
+
+For independent draws with the given weights, $a_n=1/(n+1)$ and $b_n=1/(n+1)^r$,
+$1/2<r<1$, GTD2 and TDC each converge almost surely to $(-55/34,0)$ from every
+deterministic initial pair.
+```
+
+The negative coefficient is the solution of the **projected** equation. It is not
+the true value, which is positive in both states.
+
 :::{admonition} Stronger than the paper
 :class: tip
 
@@ -2197,6 +2346,11 @@ gives $1/2+1/8-1=-3/8$. The example is not a counterexample to (116) with (48).
 - The [one-sided velocity theorem](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-velocity)
   works on convex sets without assuming smooth boundary. The [stationarity test](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-stationary)
   suffices to separate the printed iterations from **all** equilibria in the examples.
+- For affine targets the [joint limit](#thm-reinforcement-learning-model-mismatch-gtd-limit)
+  identifies a unique global zero and proves tracking without projecting either parameter.
+  The [expanding example](#ex-reinforcement-learning-model-mismatch-gtd-recovery) separates
+  this result from ordinary TD. This is a replacement under explicit moment assumptions,
+  not a stronger theorem for general nonlinear targets.
 :::
 
 **Differences from the paper.** Nonempty compact row sets make attainment explicit. The
@@ -2230,9 +2384,11 @@ linear TD(0) with fresh conditional pairs, not sampled LSTD, LSPE, a general Mar
 sampling theorem or an outer policy-improvement loop. Section 4.2 covers a corrected
 directional Lemma 4.5, finite-law mean identities and explicit checks of the printed
 formulas. For Theorem 4.6 and Corollary 4.7 it covers right projected velocities,
-stationarity and the indicated failures of the printed objectives or updates. It does
-not establish existence of projected ODE solutions, convergence of corrected two-timescale
-iterations, stability of equilibria or convergence to local minima. Executable simulators, oracle costs and experiments are also outside
+stationarity and the indicated failures of the printed objectives or updates. The
+positive two-timescale result is for corrected **linear** GTD2 and TDC, with affine
+sample errors and invertible moments. It does not establish existence of projected
+ODE solutions, general nonlinear convergence, stability of equilibria or convergence
+to local minima. Executable simulators, oracle costs and experiments are also outside
 this coverage.
 
 ## Lean statements

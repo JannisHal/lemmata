@@ -12,6 +12,12 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-20
 
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  proves almost-sure convergence of corrected linear GTD2 and TDC for affine targets,
+  via a [two-clock energy estimate](reinforcement-learning-core/index.md#thm-reinforcement-learning-core-coupled).
+  On an expanding example both converge to a parameter that ordinary TD from zero
+  cannot approach on any path.
+
 - **New entry:** [Reinforcement learning: the core](reinforcement-learning-core/index.md)
   proves ordinary Q-learning convergence, with all pairs or one visited pair at a time,
   and optimality of every sufficiently late greedy policy for expected trajectory costs.

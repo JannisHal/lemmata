@@ -3674,7 +3674,9 @@ public import Lemmata.RL.AffineDrift
 public import Lemmata.RL.Approximation
 public import Lemmata.RL.AsyncPath
 public import Lemmata.RL.Bellman
+public import Lemmata.RL.CoupledLimit
 public import Lemmata.RL.Defs
+public import Lemmata.RL.Descent
 public import Lemmata.RL.DriftLimit
 public import Lemmata.RL.FiniteSampling
 public import Lemmata.RL.Greedy
@@ -3705,6 +3707,10 @@ public import Lemmata.RLModelMismatch.Proof.DriftLimit
 public import Lemmata.RLModelMismatch.Proof.Example
 public import Lemmata.RLModelMismatch.Proof.ExplorationLoss
 public import Lemmata.RLModelMismatch.Proof.FiniteSampling
+public import Lemmata.RLModelMismatch.Proof.GTD
+public import Lemmata.RLModelMismatch.Proof.GTDExample
+public import Lemmata.RLModelMismatch.Proof.GTDLimit
+public import Lemmata.RLModelMismatch.Proof.GTDRegular
 public import Lemmata.RLModelMismatch.Proof.Game
 public import Lemmata.RLModelMismatch.Proof.Independent
 public import Lemmata.RLModelMismatch.Proof.LinearExample
@@ -3724,6 +3730,7 @@ public import Lemmata.RLModelMismatch.Proof.ProjectedField
 public import Lemmata.RLModelMismatch.Proof.ProjectedSample
 public import Lemmata.RLModelMismatch.Proof.Recurrence
 public import Lemmata.RLModelMismatch.Proof.Responses
+public import Lemmata.RLModelMismatch.Proof.RobustGTD
 public import Lemmata.RLModelMismatch.Proof.Rows
 public import Lemmata.RLModelMismatch.Proof.SampledQ
 public import Lemmata.RLModelMismatch.Proof.SampledSarsa

@@ -19,7 +19,9 @@ abstract: >-
   difference identity and separate monotone Bellman comparisons from sampling.
   The stochastic approximation results allow centered noise with linear growth,
   contraction toward a specified point in a linearly equivalent norm, and drift on
-  an invariant affine space. They do not assume bounded iterates. Weighted projection
+  an invariant affine space. A logarithmic energy argument proves simultaneous slow
+  convergence and fast tracking on separate clocks. None of these results assumes
+  bounded iterates. Weighted projection
   and residual estimates need no prescribed exploration kernel. We also differentiate
   a projected residual on a moving feature space and identify the one-sided velocity
   of nearest-point projection onto a convex constraint set.
@@ -218,3 +220,19 @@ exports:
     kind: theorem
     page: index.md
     label: lem-reinforcement-learning-core-powers
+  - name: Lemmata.RL.descent_limit
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-descent
+  - name: Lemmata.RL.SampleRun.noise
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-noise
+  - name: Lemmata.RL.SampleRun.energy
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-energy
+  - name: Lemmata.RL.coupled_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-coupled

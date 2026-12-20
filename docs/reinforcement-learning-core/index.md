@@ -565,6 +565,74 @@ For $1/2<r<1$, $a_n=1/(n+1)$ and $b_n=1/(n+1)^r$ both satisfy the Robbins–Monr
 conditions, $b_n>0$, and $a_n/b_n\to0$.
 ```
 
+## Coupled stochastic updates
+
+A changing fast target needs a second error coordinate. We first give a scalar energy
+argument that handles both coordinates without assuming boundedness. A `SampleRun` is a
+deterministic initial state followed by $x_{n+1}=T_n(x_n,j_n)$. The observation has
+fixed conditional law $p$ on a finite alphabet given the past, and is known at the next
+step. The internal state can belong to any set. Write $\bar f_n(x)=\sum_j p_j f_n(x,j)$.
+
+```{prf:lemma} Descent with convergent cumulative perturbations
+:label: lem-reinforcement-learning-core-descent
+:nonumber:
+
+Let $x_n,z_n$ be nonnegative real numbers and $y_n$ a convergent sequence. If eventually
+$x_{n+1}+z_n\le x_n+y_{n+1}-y_n$, then $x_n$ converges and $\sum_n z_n<\infty$.
+```
+
+Indeed, $x_n-y_n$ is eventually decreasing and bounded below; its decrease pays for $z_n$.
+
+```{prf:lemma} Centering a finite recursion
+:label: lem-reinforcement-learning-core-noise
+:nonumber:
+
+If $|f_n(x,j)|\le d_n$ for all states and observations and $\sum_n d_n^2<\infty$, then
+$\sum_n(f_n(x_n,j_n)-\bar f_n(x_n))$ converges almost surely.
+```
+
+```{prf:theorem} A one-sided energy estimate
+:label: thm-reinforcement-learning-core-energy
+:nonumber:
+
+Suppose $V,\ell_n\ge0$, $\sum_n|c_n|<\infty$, $\sum_n d_n^2<\infty$ and
+$|G_n(x,j)|\le d_n(1+V(x))$. Suppose eventually for every $x,j$,
+$$
+ V(T_n(x,j))\le V(x)+G_n(x,j)+c_n(1+V(x)),\qquad
+ \bar G_n(x)\le-\ell_n(x).
+$$
+Then almost surely $V(x_n)$ converges to a finite limit and $\sum_n\ell_n(x_n)<\infty$.
+```
+
+Apply the centering lemma with $f=G/(1+V)$. The inequality $\log t\le t-1$ gives the
+descent estimate for $\log(1+V)$ with decrement $\ell_n/(1+V)$. Only **after** proving
+that $V(x_n)$ converges do we remove that denominator.
+
+```{prf:theorem} Two clocks and a moving fast fit
+:label: thm-reinforcement-learning-core-coupled
+:nonumber:
+
+Let $x=(u,e)$ be two errors in a real inner product space, and $V=\|u\|^2+\|e\|^2$.
+Both $a,b$ are Robbins–Monro sequences with $b_n>0$ and $a_n/b_n\to0$. Use the same
+observation in
+$$
+ u^+=u+a_nG,\qquad e^+=e+a_nR+b_nY.
+$$
+For some $C\ge0,m>0$ assume $\|G\|^2+\|R\|^2+\|Y\|^2\le C(1+V)$ and
+$$
+ \langle u,\bar G\rangle+\langle e,\bar R\rangle\le -m\|u\|^2+C\|e\|^2,
+ \qquad \langle e,\bar Y\rangle\le-m\|e\|^2.
+$$
+Then almost surely $u_n\to0$ and $e_n\to0$.
+```
+
+The first-order contribution to the change in $V$ is eventually at most $-ma_nV$
+in conditional mean: $a_n(C+m)\le mb_n$ absorbs the adverse tracking term. The
+remaining cost is at most $2C(a_n^2+b_n^2)(1+V)$. Thus $V$ converges and
+$\sum_n a_n V_n<\infty$, forcing the limit to vanish. The
+[linear GTD2 and TDC application](../reinforcement-learning-model-mismatch/index.md#thm-reinforcement-learning-model-mismatch-gtd-limit)
+uses $e=w-w^*(\theta)$, so $R$ accounts for the change in the fitted weight.
+
 ## Coverage
 
 These are mathematical models and almost-sure limit statements, not executable
