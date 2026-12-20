@@ -268,8 +268,7 @@ noncomputable def ambTransport (x y : Hyperbolic V) : (ℝ × V) →ₗ[ℝ] (�
     rw [mink_add_right, add_div, add_smul]
     abel
   map_smul' c ξ := by
-    rw [mink_smul_right, RingHom.id_apply, mul_div_assoc]
-    module
+    rw [mink_smul_right, RingHom.id_apply, mul_div_assoc]; module
 
 theorem ambTransport_apply (x y : Hyperbolic V) (ξ : ℝ × V) :
     ambTransport x y ξ = ξ + (mink y.vec ξ / (1 - mink x.vec y.vec)) • (x.vec + y.vec) := rfl
