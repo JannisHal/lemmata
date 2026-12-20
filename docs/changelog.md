@@ -10,6 +10,15 @@ entry shows its own last change and links to the exact commit.
 
 Newest first. Add an item in the same pull request as the change it describes.
 
+## 2026-12-20
+
+- **New entry:** [Rotation-invariant 2-simplicial attention and Match3 expressivity](simplicial-attention-match3/index.md)
+  formalizes Section 5 and Theorem 1 (Appendix A) of arXiv:2507.02754 (Sarrus' rule, $SO(3)$
+  invariance of determinant attention, non-invariance of coordinate-wise trilinear attention, and
+  exact $\mathsf{Match3}$ expressivity) together with $O(m)$ conjugation invariance, matrix-RoPE
+  relative-position dependence, reductions, and $\mathsf{Match3}$ expressivity for the
+  $\cos/\sin$-gated matrix-trace trilinear form and learnable attention sinks.
+
 ## 2026-12-19
 
 - **New entry:** [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)

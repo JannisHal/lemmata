@@ -3864,6 +3864,8 @@ public import Lemmata.SDPHardnessInP.Statement
 public import Lemmata.SchrodingerRemainderBound.Main
 public import Lemmata.SchrodingerRemainderBound.Statement
 public import Lemmata.Shared.Basic
+public import Lemmata.SimplicialAttentionMatch3.Main
+public import Lemmata.SimplicialAttentionMatch3.Statement
 public import Lemmata.SmallIndex.Defs
 public import Lemmata.SmallIndex.Main
 public import Lemmata.SmallIndex.Proof.Base
