@@ -916,6 +916,16 @@ public import Lemmata.ConstantCurvature.Proof.Hyperboloid
 public import Lemmata.ConstantCurvature.Proof.Scaled
 public import Lemmata.ConstantCurvature.Proof.Sinh
 public import Lemmata.ConstantCurvature.Proof.Trig
+public import Lemmata.ConstantCurvature.Sphere.Angular
+public import Lemmata.ConstantCurvature.Sphere.Bounds
+public import Lemmata.ConstantCurvature.Sphere.Cap
+public import Lemmata.ConstantCurvature.Sphere.Circle
+public import Lemmata.ConstantCurvature.Sphere.Comparison
+public import Lemmata.ConstantCurvature.Sphere.Frame
+public import Lemmata.ConstantCurvature.Sphere.Models
+public import Lemmata.ConstantCurvature.Sphere.Tangent
+public import Lemmata.ConstantCurvature.Sphere.Transport
+public import Lemmata.ConstantCurvature.Sphere.Variation
 public import Lemmata.ConstantCurvature.Statement
 public import Lemmata.DasUnitaryZumkeller.General
 public import Lemmata.DasUnitaryZumkeller.Main

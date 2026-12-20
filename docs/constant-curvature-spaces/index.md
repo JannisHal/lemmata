@@ -20,8 +20,11 @@ comparison inequalities that the core takes as hypotheses. One of them is the tr
 distance bound of Zhang and Sra [@zhang2016first, Lemma 18 and Corollary 19 of the arXiv
 version], which is proved here in another way. Multiplying all distances by a constant gives
 the hyperbolic spaces of every negative curvature, and with the products of the core the
-inequalities hold for products of such spaces and Euclidean spaces. The sphere is the subject
-of a later part.
+inequalities hold for products of such spaces and Euclidean spaces. For positive curvature it
+constructs the unit sphere of an arbitrary real inner product space with the angular distance,
+its logarithm, exponential map and parallel transport, and proves that every closed cap of
+radius less than $\pi/2$ is a geodesic space satisfying the three inequalities for the
+curvature $1$; by scaling, caps of every positive curvature satisfy them.
 :::
 
 The core proves its results for a *geodesic space*: a metric space $M$ with an inner product
@@ -32,7 +35,9 @@ space, the simplest space of negative curvature, and with it the laws become the
 explicit formulas. The results of the core on optimization assume, in addition, three
 *comparison inequalities* with constants that depend on bounds for the curvature. For
 hyperbolic space they are proved below, first for the curvature $-1$ and then, by scaling, for
-every negative curvature.
+every negative curvature. The last part does the same for positive curvature, where the space
+is a cap of the sphere: the whole sphere is not a geodesic space in the sense of the core,
+because antipodal points are joined by many shortest arcs.
 
 Throughout, $V$ is a real inner product space. Its dimension is arbitrary and may be infinite;
 for $V = \mathbb{R}^n$ the space constructed here is the hyperbolic space of dimension $n$.
@@ -632,6 +637,349 @@ $\kappa_{\max}$, since the constant $\delta$ is $1$ for all of them; they say th
 curvature is nonpositive. This is why the last theorem of the previous section holds for
 $\kappa_{\max} = -1$ and the statement for products is made for $\kappa_{\max} \ge 0$.
 
+## The sphere
+
+Positive curvature is modelled on the unit sphere. Its points are the unit vectors of the real
+inner product space $V$, and the distance of two points is the angle between them. In Lean a
+point of the type `Sphere V` is a structure with the fields `vec`, a vector of $V$, and `unit`,
+the proof that it has norm $1$. The sphere of Mathlib, `Metric.sphere 0 1`, inherits the
+distance of $V$, which is the length of the chord rather than of the arc.
+
+```{prf:definition} The sphere as a metric space
+:label: def-constant-curvature-spaces-sphere-metric
+:nonumber:
+
+The *angular distance* of two points of the sphere is the angle
+$d(x, y) = \arccos \langle x, y \rangle \in [0, \pi]$. With it the points form a metric
+space.
+```
+
+```{prf:proposition} The angular distance
+:label: prop-constant-curvature-spaces-sphere-distance
+:nonumber:
+
+For two points $x$ and $y$ of the sphere, $d(x, y)$ is the angle between $x$ and $y$,
+$\cos d(x, y) = \langle x, y \rangle$, and $d(x, y) \le \pi$.
+```
+
+The triangle inequality for angles between unit vectors is in Mathlib. Two facts about a cap
+$\{x : d(x, c) \le r\}$ with $r \lt \pi/2$ are used throughout. Two of its points have distance at
+most $2 r \lt \pi$, so no two are antipodal. And if $d(x, y) = d(x, z) + d(z, y)$ for two points
+$x$, $y$ of the cap, then $z$ is in the cap as well: such a $z$ is a nonnegative combination
+$a x + b y$ with $a + b \ge 1$, so $\langle z, c \rangle \ge (a + b) \cos r \ge \cos r$.
+
+## Tangent spaces, logarithm and exponential map of the sphere
+
+```{prf:definition} The tangent spaces of the sphere
+:label: def-constant-curvature-spaces-sphere-tangent
+:nonumber:
+
+The tangent space at a point $x$ of the sphere is the hyperplane
+$T_x = \{w \in V : \langle x, w \rangle = 0\}$ with the inner product of $V$.
+```
+
+Unlike in hyperbolic space, the tangent spaces at different points are different subspaces of
+$V$; the core allows this. Below, $\operatorname{sinc} s = \sin s / s$ with
+$\operatorname{sinc} 0 = 1$.
+
+```{prf:definition} The logarithm of the sphere
+:label: def-constant-curvature-spaces-sphere-log
+:nonumber:
+
+For two points $x$ and $y$ with $d = d(x, y)$, the *logarithm* of $y$ at $x$ is
+
+$$
+\log_x y = \frac{1}{\operatorname{sinc} d}\, (y - \cos d \cdot x) \in T_x .
+$$
+```
+
+```{prf:definition} The exponential map of the sphere
+:label: def-constant-curvature-spaces-sphere-exp
+:nonumber:
+
+For a point $x$ and $w \in T_x$, the *exponential* $\exp_x w$ is the point
+$\cos \|w\| \cdot x + \operatorname{sinc} \|w\| \cdot w$ of the sphere.
+```
+
+For $d = \pi$ the factor $1 / \operatorname{sinc} \pi$ is $1/0$, which is $0$ in Lean; the
+logarithm is used only for $d \lt \pi$, where the shortest arc from $x$ to $y$ is unique. The
+exponential map is defined on the whole tangent space; it goes around the great circle and is
+injective only on the ball of radius $\pi$.
+
+```{prf:proposition} The logarithm of the sphere
+:label: prop-constant-curvature-spaces-sphere-logarithm
+:nonumber:
+
+For two points $x$ and $y$ with $d = d(x, y)$, $\log_x y$ is the vector
+$(y - \cos d \cdot x) / \operatorname{sinc} d$, orthogonal to $x$. If $d \lt \pi$, then
+$\|\log_x y\| = d$ and
+
+$$
+y = \cos d \cdot x + \operatorname{sinc} d \cdot \log_x y .
+$$
+```
+
+```{prf:proposition} The exponential map of the sphere
+:label: prop-constant-curvature-spaces-sphere-exponential
+:nonumber:
+
+For a point $x$ and $w \in T_x$, the vector of $\exp_x w$ is
+$\cos \|w\| \cdot x + \operatorname{sinc} \|w\| \cdot w$. If $\|w\| \le \pi$, then
+$d(x, \exp_x w) = \|w\|$; if $\|w\| \lt \pi$, then $\log_x (\exp_x w) = w$. And
+$\exp_x(\log_x y) = y$ for every point $y$ with $d(x, y) \lt \pi$.
+```
+
+The vector $y - \cos d \cdot x$ has the square $1 - \cos^2 d = \sin^2 d$, so the logarithm has the
+norm $\sin d / \operatorname{sinc} d = d$. The exponential is a unit vector because $w$ is
+orthogonal to $x$, and $\langle x, \exp_x w \rangle = \cos \|w\|$ gives its distance from $x$.
+
+## Great circles and parallel transport
+
+A unit vector $u$ orthogonal to $x$ gives the *great circle*
+$C(t) = \cos t \cdot x + \sin t \cdot u$. By the addition theorems
+$\langle C(s), C(t) \rangle = \cos(t - s)$, so $d(C(s), C(t)) = |t - s|$ when $|t - s| \le \pi$,
+and
+
+$$
+\log_{C(s)} C(t) = (t - s)\, C'(s) , \qquad C'(s) = -\sin s \cdot x + \cos s \cdot u ,
+$$
+
+when $|t - s| \lt \pi$. For $0 \lt d(x, y) \lt \pi$ the shortest arc from $x$ to $y$ is the great
+circle with $u = \log_x y / d(x, y)$, for $0 \le t \le d(x, y)$, and its points are
+$\exp_x(t \log_x y)$. This gives the laws of a geodesic space about the points of a geodesic, as
+for hyperbolic space.
+
+```{prf:definition} The ambient transport on the sphere
+:label: def-constant-curvature-spaces-sphere-move
+:nonumber:
+
+For two points $x$ and $y$ of the sphere, the linear map $Q_x^y$ of $V$ is
+
+$$
+Q_x^y(w) = w - \frac{\langle y, w \rangle}{1 + \langle x, y \rangle}\, (x + y) .
+$$
+```
+
+```{prf:definition} Parallel transport on the sphere
+:label: def-constant-curvature-spaces-sphere-parallel
+:nonumber:
+
+For $d(x, y) \lt \pi$, the *parallel transport* $\Gamma_x^y \colon T_x \to T_y$ is the
+restriction of $Q_x^y$, a linear isometry.
+```
+
+```{prf:proposition} Parallel transport on the sphere
+:label: prop-constant-curvature-spaces-sphere-transport
+:nonumber:
+
+Let $d(x, y) \lt \pi$. The transport $\Gamma_x^y$ is $Q_x^y$ on $T_x$, and it preserves inner
+products. For $w \in T_x$, $\Gamma_y^x(\Gamma_x^y w) = w$, and $\Gamma_x^y w = w$ if
+$\langle y, w \rangle = 0$. And $\Gamma_x^y(\log_x y) = -\log_y x$.
+```
+
+The denominator $1 + \langle x, y \rangle$ is positive because $y \ne -x$. The map $Q_x^y$ is the
+rotation of the plane of $x$ and $y$ that takes $x$ to $y$, and it fixes the vectors orthogonal
+to both. It takes the direction of the arc at $x$ to its direction at $y$, so it is the parallel
+transport along the arc. The formula is that of hyperbolic space with the Minkowski form
+replaced by the inner product of $V$ and the sign of the correction reversed.
+
+## Caps as geodesic spaces
+
+The whole sphere is not a geodesic space in the sense of the core: two antipodal points are
+joined by infinitely many shortest arcs, and a logarithm must have the norm of the distance and
+be injective. A closed cap of radius less than $\pi/2$ has neither problem. In Lean the type
+`Sphere.Cap c r hr` has the points of the sphere at distance at most $r$ from $c$, where `hr` is
+the proof of $r \lt \pi/2$.
+
+```{prf:definition} Caps as metric spaces
+:label: def-constant-curvature-spaces-cap-metric
+:nonumber:
+
+For a point $c$ of the sphere and $r \lt \pi/2$, the *cap* of radius $r$ around $c$ consists of
+the points $x$ with $d(x, c) \le r$, with the angular distance.
+```
+
+```{prf:definition} The geodesics of a cap
+:label: def-constant-curvature-spaces-cap-arc
+:nonumber:
+
+For two points $x$ and $y$ of a cap and $t \in [0, 1]$, the point $\gamma_{xy}(t)$ is
+$\exp_x(t \log_x y)$, which lies in the cap; for other $t$ it is $x$.
+```
+
+```{prf:definition} Caps as geodesic spaces
+:label: def-constant-curvature-spaces-cap-geodesic-space
+:nonumber:
+
+A cap of radius $r \lt \pi/2$, with the tangent spaces $T_x$, the logarithm $\log_x y$, the
+points $\gamma_{xy}(t)$ and the transport $\Gamma_x^y$, is a geodesic space in the sense of the
+[core](../riemannian-optimization-core/index.md).
+```
+
+```{prf:proposition} The geodesics of a cap
+:label: prop-constant-curvature-spaces-cap-geodesic
+:nonumber:
+
+In a cap of radius $r \lt \pi/2$ the distance is that of the sphere and at most $2 r$, the
+logarithm is $\log_x y$, and the transport from $x$ to $y$ is $Q_x^y$ on $T_x$. For
+$t \in [0, 1]$ the point of the geodesic from $x$ to $y$ is $\exp_x(t \log_x y)$, and if
+$x \ne y$, with $d = d(x, y)$,
+
+$$
+\gamma_{xy}(t) = \frac{\sin((1 - t)\, d)}{\sin d}\, x + \frac{\sin(t d)}{\sin d}\, y .
+$$
+```
+
+The point $\gamma_{xy}(t)$ lies in the cap because $d(x, y) = d(x, \gamma_{xy}(t)) +
+d(\gamma_{xy}(t), y)$. In contrast to hyperbolic space, a cap has no exponential map in the
+sense of the core, which requires $\log_x(\exp_x w) = w$ for every tangent vector $w$. The
+results of the core that use the exponential map, such as the existence of exact gradient
+steps, do not apply to caps; the others do.
+
+```{prf:proposition} The logarithms of a cap
+:label: prop-constant-curvature-spaces-cap-logarithms
+:nonumber:
+
+Let $x$ be a point of a cap of radius $r \lt \pi/2$ around $c$, and $w \in T_x$. Then $w$ is
+the logarithm at $x$ of a point of the cap if and only if $\|w\| \lt \pi$ and
+$d(\exp_x w, c) \le r$. If $w \ne 0$, the cap has no exponential map in the sense of the
+core.
+```
+
+The second statement follows from the first applied to the vector of the norm $\pi$ in the
+direction of $w$: its exponential map would be a point of the cap with this logarithm. So in a
+cap a gradient step $\exp_x(-\eta g)$ with $\eta \|g\| \lt \pi$ is a point of the space exactly
+when it stays in the cap, and this has to be proved for each algorithm.
+
+```{prf:theorem} The spherical law of cosines
+:label: thm-constant-curvature-spaces-sphere-law-of-cosines
+:nonumber:
+
+For three points $x$, $y$, $p$ of a cap,
+
+$$
+\cos d(y, p) = \cos d(x, y) \cos d(x, p) + \operatorname{sinc} d(x, y)\,
+  \operatorname{sinc} d(x, p)\, \langle \log_x y, \log_x p \rangle .
+$$
+```
+
+The inner product is $d(x, y)\, d(x, p) \cos \theta$ for the angle $\theta$ at $x$, so this is the
+law $\cos c = \cos a \cos b + \sin a \sin b \cos \theta$ of spherical trigonometry. It holds
+also when a point coincides with $x$.
+
+## The comparison inequalities for caps
+
+For curvature $1$ the constants of the core are $\zeta = 1$ and
+$\delta_D = D \cot D$ for $0 \lt D \lt \pi$, with $\delta_0 = 1$. The constant $\delta_D$ is
+negative for $D \gt \pi/2$, and the inequalities below hold for every $D \lt \pi$.
+
+```{prf:theorem} The comparison inequalities for a cap
+:label: thm-constant-curvature-spaces-cap-comparison
+:nonumber:
+
+Let $x$, $y$, $p$ be points of a cap and let $D \lt \pi$ with $d(p, \gamma_{xy}(t)) \le D$ for
+$t \in [0, 1]$. Then
+
+$$
+D \cot D \cdot d(x, y)^2 + d(x, p)^2 - d(y, p)^2 \le 2 \langle \log_x y, \log_x p \rangle
+  \le d(x, y)^2 + d(x, p)^2 - d(y, p)^2
+$$
+
+and
+
+$$
+\Bigl\| \Gamma_y^x \log_y p - \log_x p + \frac{1 + D \cot D}{2} \log_x y \Bigr\|
+  \le \frac{1 - D \cot D}{2}\, d(x, y) .
+$$
+```
+
+```{prf:theorem} The curvature bounds of caps
+:label: thm-constant-curvature-spaces-cap-curvature-bounds
+:nonumber:
+
+For all real numbers $\kappa_{\min} \le 1 \le \kappa_{\max}$, every cap of radius less than
+$\pi/2$ satisfies the three comparison inequalities of the core for the curvature bounds
+$\kappa_{\min}$ and $\kappa_{\max}$.
+```
+
+The proof follows the hyperbolic one. Let $x \ne y$, $a = d(x, y)$ and $C$ the great circle
+from $x$ with $u = \log_x y / a$. Write $p = \langle x, p \rangle x + \langle u, p \rangle u + n$
+with $n$ orthogonal to $x$ and $u$. The distance $\rho(s)$ from $p$ to $C(s)$ has
+$\cos \rho(s) = \langle C(s), p \rangle$, and with $\psi = \rho / \sin \rho$ and
+$j = \psi \langle C', p \rangle$ the logarithm of $p$ at $C(s)$, transported to $x$, is
+
+$$
+Q_{C(s)}^x \bigl( \log_{C(s)} p \bigr) = \psi(s)\, n + j(s)\, u ,
+$$
+
+because the transport fixes $n$ and takes $C'(s)$ to $u$. As long as $\rho \lt \pi$,
+
+$$
+(\rho^2)' = -2 j , \qquad j' = H(\rho)\, \|n\|^2 - 1 , \qquad
+(\psi n)' = -H(\rho) \langle C', p \rangle\, n , \qquad
+H(r) = \frac{1 - r \cot r}{\sin^2 r} ,
+$$
+
+and $\sin^2 \rho = \|n\|^2 + \langle C', p \rangle^2$. At $p$ itself, where $\arccos$ is not
+differentiable, the derivatives are computed directly: there $n = 0$ and $j(s) = s_0 - s$ near
+the point $s_0$ of the circle at $p$.
+
+With $\bar c = (1 + D \cot D)/2$ and $h = (1 - D \cot D)/2$, the derivative of
+$f(s) = \psi(s)\, n + (j(s) + \bar c\, s)\, u$ has
+
+$$
+\|f'\|^2 = H^2 \langle C', p \rangle^2 \|n\|^2 + (H \|n\|^2 - 1 + \bar c)^2 \le h^2 ,
+$$
+
+because $H \ge 0$ and $H\, (\|n\|^2 + \langle C', p \rangle^2) = 1 - \rho \cot \rho \le
+1 - D \cot D$ where $\rho \le D$. The mean value inequality bounds the increment of $f$ over
+$[0, a]$ by $h\, a$, which is the Hessian bound. Its component along $u$ gives
+$-1 \le j' \le -D \cot D$, and integrating twice gives both cosine inequalities. The upper
+cosine inequality needs no bound: every point of the segment is in the cap, so $D = 2 r \lt
+\pi$ works. Unlike the hyperbolic proof, no monotonicity of $H$ is needed, because the
+constant $\zeta = 1$ does not depend on the distance.
+
+```{prf:proposition} Balls in a cap
+:label: prop-constant-curvature-spaces-cap-balls
+:nonumber:
+
+In a cap, the points within distance $\rho \lt \pi/2$ of a point $p$ form a geodesically convex
+set.
+```
+
+The points of a geodesic lie between its endpoints, so the second fact about caps of the
+section on the sphere applies to the cap of radius $\rho$ around $p$.
+
+## Positive curvature and products
+
+```{prf:theorem} Caps of curvature $1/s^2$
+:label: thm-constant-curvature-spaces-spherical-curvature
+:nonumber:
+
+For $s \gt 0$, a cap of radius less than $\pi/2$ scaled by $s$ satisfies the three comparison
+inequalities for all curvature bounds $\kappa_{\min} \le 1/s^2 \le \kappa_{\max}$.
+```
+
+The scaled cap is the cap of radius $s r$ in the sphere of radius $s$. With
+$s = 1/\sqrt{\kappa}$ and $r = \rho \sqrt{\kappa}$ it is the ball of radius
+$\rho \lt \pi / (2 \sqrt{\kappa})$ in the sphere of curvature $\kappa \gt 0$, which therefore
+satisfies the comparison inequalities for the bounds $\kappa$, $\kappa$. Its distances are at
+most $2 \rho$, so $D = 2 \rho$ satisfies the condition $D \sqrt{\kappa} \lt \pi$ of the lower
+cosine inequality and of the Hessian bound for every triangle in it.
+
+```{prf:theorem} Products of positive and negative curvature
+:label: thm-constant-curvature-spaces-mixed-product
+:nonumber:
+
+Let $s, s' \gt 0$, let $C$ be a cap of radius less than $\pi/2$ and $H$ the hyperbolic space
+over $W$. Then $s C \times s' H$ satisfies the three comparison inequalities for all curvature
+bounds $\kappa_{\min} \le -1/s'^2$ and $\kappa_{\max} \ge 1/s^2$.
+```
+
+Both factors satisfy the inequalities for these bounds, and the core proves them for the
+product. Such products are the spaces of min-max problems with one player on a sphere and the
+other in hyperbolic space.
+
 ## Coverage
 
 Covered: the hyperboloid model of hyperbolic space of curvature $-1$ over an arbitrary real
@@ -641,14 +989,21 @@ geodesics and the parallel transport, and the hyperbolic law of cosines; the thr
 inequalities of the core for this space; the trigonometric distance bound for the hyperbolic
 plane of every negative curvature; the scaling of a geodesic space and its effect on the
 comparison inequalities; the hyperbolic spaces of every negative curvature; and products of
-hyperbolic and Euclidean spaces.
+hyperbolic and Euclidean spaces. For positive curvature: the unit sphere of an arbitrary real
+inner product space with the angular distance, its tangent spaces, logarithm, exponential map,
+great circles and parallel transport; closed caps of radius less than $\pi/2$ as geodesic
+spaces, the exact range of their logarithms and the absence of an exponential map; the
+spherical law of cosines; the three comparison inequalities for caps, with the bound $D$ up
+to $\pi$; the geodesic convexity of balls of radius less than $\pi/2$; caps of every positive
+curvature; and products of caps with hyperbolic spaces.
 
-Not covered yet: the sphere and its convex balls, which are the model for positive curvature.
-Not covered: the comparison inequalities for general Riemannian manifolds with bounded curvature,
-which need the comparison theorems of Rauch and Toponogov; that the space constructed here is a
-Riemannian manifold of constant sectional curvature $-1$ in the sense of differential geometry,
-for which Mathlib has no definition yet; the other models of hyperbolic space and its isometry
-group; and the relation to the upper half plane of Mathlib.
+Not covered: caps of radius $\pi/2$ or more and the whole sphere, which contain antipodal
+points joined by many shortest arcs; the comparison inequalities for general Riemannian
+manifolds with bounded curvature, which need the comparison theorems of Rauch and Toponogov;
+that the spaces constructed here are Riemannian manifolds of constant sectional curvature $-1$
+and $1$ in the sense of differential geometry, for which Mathlib has no definition yet; the
+other models of hyperbolic space and its isometry group; and the relation to the upper half
+plane of Mathlib.
 
 ## The formal statements at a glance
 

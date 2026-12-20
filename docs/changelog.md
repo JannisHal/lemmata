@@ -10,6 +10,18 @@ entry shows its own last change and links to the exact commit.
 
 Newest first. Add an item in the same pull request as the change it describes.
 
+## 2026-12-21
+
+- [Spaces of constant curvature](constant-curvature-spaces/index.md) now covers positive
+  curvature. The unit sphere of an arbitrary real inner product space, with the angular
+  distance, gets its logarithm, exponential map and parallel transport. Every closed cap of
+  radius less than $\pi/2$ is a geodesic space of the core and satisfies its three comparison
+  inequalities for the curvature $1$, with the constant $D \cot D$ for every $D < \pi$. Caps
+  have no exponential map, and the logarithms they do have are characterized exactly. By
+  scaling the inequalities hold for every positive curvature and for products of caps with
+  hyperbolic spaces. The Lean box of the hyperbolic ambient transport now shows the whole
+  definition.
+
 ## 2026-12-20
 
 - **New entry:** [Rotation-invariant 2-simplicial attention and Match3 expressivity](simplicial-attention-match3/index.md)

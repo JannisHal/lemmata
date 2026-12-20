@@ -2,6 +2,7 @@ module
 
 public import Lemmata.ConstantCurvature.Defs.Geodesics
 public import Lemmata.ConstantCurvature.Defs.Scaled
+public import Lemmata.ConstantCurvature.Sphere.Cap
 
 @[expose] public section
 
@@ -11,9 +12,12 @@ public import Lemmata.ConstantCurvature.Defs.Scaled
 The statements about the hyperboloid model: its points, the tangent frame, the distance, the
 logarithm, the exponential map, the geodesics, the parallel transport and the law of cosines;
 the three comparison inequalities of the core for hyperbolic space; and the scaling of a
-geodesic space, which gives the hyperbolic spaces of every negative curvature. The instances
-that make `Hyperbolic V` and `Scaled s M` metric spaces, geodesic spaces in the sense of the
-core and spaces with an exponential map are in `Defs`.
+geodesic space, which gives the hyperbolic spaces of every negative curvature. Then the sphere:
+its angular distance, logarithm, exponential map and parallel transport, the caps of radius
+below `π / 2` as geodesic spaces, and the comparison inequalities for caps of every positive
+curvature. The instances that make `Hyperbolic V` and `Scaled s M` metric spaces, geodesic
+spaces in the sense of the core and spaces with an exponential map are in `Defs`; those for the
+sphere and its caps are in `Sphere`.
 -/
 
 namespace Lemmata.ConstantCurvature
@@ -207,5 +211,132 @@ def HyperbolicProduct : Prop :=
     (κmin κmax : ℝ), κmin ≤ -(1 / s ^ 2) → κmin ≤ -(1 / s' ^ 2) → 0 ≤ κmax →
       CurvatureBounds (GProd (Scaled s (Hyperbolic V)) (Scaled s' (Hyperbolic W))) κmin κmax ∧
       CurvatureBounds (GProd (Scaled s (Hyperbolic V)) W) κmin κmax
+
+/-! ### The sphere -/
+
+/-- **The angular distance.** The distance of two points of the sphere is the angle between
+their vectors, so `cos d(x, y) = ⟪x, y⟫` and `d(x, y) ≤ π`. -/
+def SphereDistance : Prop :=
+  ∀ {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (x y : Sphere V),
+    dist x y = InnerProductGeometry.angle x.vec y.vec ∧
+      Real.cos (dist x y) = ⟪x.vec, y.vec⟫ ∧ dist x y ≤ Real.pi
+
+/-- **The logarithm of the sphere.** The logarithm of `y` at `x` is the vector
+`(y - cos d · x) / sinc d` with `d = d(x, y)`, which is orthogonal to `x`. If `d < π`, it has
+the norm `d` and `y = cos d · x + sinc d · log_x y`. -/
+def SphereLogarithm : Prop :=
+  ∀ {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (x y : Sphere V),
+    (x.logVec y : V) = (Real.sinc (dist x y))⁻¹ • (y.vec - Real.cos (dist x y) • x.vec) ∧
+    ⟪x.vec, (x.logVec y : V)⟫ = 0 ∧
+    (dist x y < Real.pi → ‖x.logVec y‖ = dist x y ∧
+      y.vec = Real.cos (dist x y) • x.vec + Real.sinc (dist x y) • (x.logVec y : V))
+
+/-- **The exponential map of the sphere.** For a vector `w` orthogonal to `x`, the point
+`exp_x w` is `cos ‖w‖ · x + sinc ‖w‖ · w`. If `‖w‖ ≤ π`, it has distance `‖w‖` from `x`; if
+`‖w‖ < π`, its logarithm at `x` is `w`; and `exp_x (log_x y) = y` if `d(x, y) < π`. -/
+def SphereExponential : Prop :=
+  ∀ {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (x y : Sphere V)
+    (w : x.tangent),
+    (x.expPt w).vec = Real.cos ‖w‖ • x.vec + Real.sinc ‖w‖ • (w : V) ∧
+    (‖w‖ ≤ Real.pi → dist x (x.expPt w) = ‖w‖) ∧
+    (‖w‖ < Real.pi → x.logVec (x.expPt w) = w) ∧
+    (dist x y < Real.pi → x.expPt (x.logVec y) = y)
+
+/-- **Parallel transport on the sphere.** For `d(x, y) < π` the transport from `x` to `y` is
+`w ↦ w - (⟪y, w⟫ / (1 + ⟪x, y⟫)) (x + y)` on the tangent space at `x`. It preserves inner
+products, the transport from `y` to `x` inverts it, it fixes the tangent vectors orthogonal to
+`y`, and it takes `log_x y` to `-log_y x`. -/
+def SphereTransport : Prop :=
+  ∀ {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (x y : Sphere V)
+    (h : dist x y < Real.pi) (h' : dist y x < Real.pi),
+    (∀ w : x.tangent, (Sphere.parallel h w : V) =
+      (w : V) - (⟪y.vec, (w : V)⟫ / (1 + ⟪x.vec, y.vec⟫)) • (x.vec + y.vec)) ∧
+    (∀ v w : x.tangent, ⟪Sphere.parallel h v, Sphere.parallel h w⟫ = ⟪v, w⟫) ∧
+    (∀ w : x.tangent, Sphere.parallel h' (Sphere.parallel h w) = w) ∧
+    (∀ w : x.tangent, ⟪y.vec, (w : V)⟫ = 0 → (Sphere.parallel h w : V) = w) ∧
+    Sphere.parallel h (x.logVec y) = -y.logVec x
+
+/-- **Caps as geodesic spaces.** In the cap of radius `r < π / 2` around `c`, the distance is
+that of the sphere and at most `2 r`, the logarithm is that of the sphere, the transport is
+the parallel transport, and for `t ∈ [0, 1]` the point of the geodesic from `x` to `y` is
+`exp_x (t log_x y)`; for `x ≠ y` it is `(sin ((1 - t) d) / sin d) x + (sin (t d) / sin d) y`
+with `d = d(x, y)`. -/
+def CapGeodesic : Prop :=
+  ∀ {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (c : Sphere V) (r : ℝ)
+    (hr : r < Real.pi / 2) (x y : c.Cap r hr),
+    dist x y = dist x.point y.point ∧ dist x y ≤ 2 * r ∧
+    logMap x y = x.point.logVec y.point ∧
+    (∀ w : x.point.tangent, (transport x y w : V) =
+      (w : V) - (⟪y.point.vec, (w : V)⟫ / (1 + ⟪x.point.vec, y.point.vec⟫)) •
+        (x.point.vec + y.point.vec)) ∧
+    ∀ t ∈ Set.Icc (0 : ℝ) 1, (geodesic x y t).point = x.point.expPt (t • logMap x y) ∧
+      (0 < dist x y → (geodesic x y t).point.vec =
+        (Real.sin ((1 - t) * dist x y) / Real.sin (dist x y)) • x.point.vec +
+          (Real.sin (t * dist x y) / Real.sin (dist x y)) • y.point.vec)
+
+/-- **The logarithms of a cap.** A tangent vector `w` at a point `x` of the cap is the logarithm
+of a point of the cap if and only if `‖w‖ < π` and `exp_x w` lies in the cap. Consequently, if
+the tangent space at a point is not zero, the cap has no exponential map in the sense of the
+core. -/
+def CapLogarithms : Prop :=
+  ∀ {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (c : Sphere V) (r : ℝ)
+    (hr : r < Real.pi / 2) (x : c.Cap r hr) (w : x.point.tangent),
+    ((∃ y : c.Cap r hr, logMap x y = w) ↔
+      ‖w‖ < Real.pi ∧ dist (x.point.expPt w) c ≤ r) ∧
+    (w ≠ 0 → ¬Nonempty (HasExpMap (c.Cap r hr) (fun z => z.point.tangent)))
+
+/-- **The spherical law of cosines.** For three points of a cap,
+`cos d(y, p) = cos d(x, y) cos d(x, p) + sinc d(x, y) sinc d(x, p) ⟪log_x y, log_x p⟫`. -/
+def SphereLawOfCosines : Prop :=
+  ∀ {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (c : Sphere V) (r : ℝ)
+    (hr : r < Real.pi / 2) (x y p : c.Cap r hr),
+    Real.cos (dist y p) = Real.cos (dist x y) * Real.cos (dist x p) +
+      Real.sinc (dist x y) * Real.sinc (dist x p) * ⟪logMap x y, logMap x p⟫
+
+/-- **The comparison inequalities for a cap.** If `D < π` bounds the distance from `p` to the
+points of the geodesic from `x` to `y`, then
+`D cot D · d(x, y)² + d(x, p)² - d(y, p)² ≤ 2 ⟪log_x y, log_x p⟫ ≤ d(x, y)² + d(x, p)² - d(y, p)²`
+and `‖Γ_y^x log_y p - log_x p + ((1 + D cot D) / 2) log_x y‖ ≤ ((1 - D cot D) / 2) d(x, y)`.
+Here `xcot D = D cot D`, with the value `1` at `0`. -/
+def CapComparison : Prop :=
+  ∀ {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (c : Sphere V) (r : ℝ)
+    (hr : r < Real.pi / 2) (x y p : c.Cap r hr) (D : ℝ),
+    (∀ t ∈ Set.Icc (0 : ℝ) 1, dist p (geodesic x y t) ≤ D) → D < Real.pi →
+      (xcot D * dist x y ^ 2 + dist x p ^ 2 - dist y p ^ 2 ≤ 2 * ⟪logMap x y, logMap x p⟫ ∧
+        2 * ⟪logMap x y, logMap x p⟫ ≤ dist x y ^ 2 + dist x p ^ 2 - dist y p ^ 2) ∧
+      ‖transport y x (logMap y p) - logMap x p + ((1 + xcot D) / 2) • logMap x y‖ ≤
+        (1 - xcot D) / 2 * dist x y
+
+/-- **The curvature bounds of caps.** A cap of radius below `π / 2` satisfies the three
+comparison inequalities of the core for every pair of curvature bounds `κmin ≤ 1 ≤ κmax`. -/
+def CapCurvatureBounds : Prop :=
+  ∀ {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (c : Sphere V) (r : ℝ)
+    (hr : r < Real.pi / 2) (κmin κmax : ℝ), κmin ≤ 1 → 1 ≤ κmax →
+      CurvatureBounds (c.Cap r hr) κmin κmax
+
+/-- **Balls in a cap.** In a cap, the points within distance `ρ < π / 2` of a point form a
+geodesically convex set. -/
+def CapBalls : Prop :=
+  ∀ {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (c : Sphere V) (r : ℝ)
+    (hr : r < Real.pi / 2) (p : c.Cap r hr) (ρ : ℝ), ρ < Real.pi / 2 →
+      GConvexSet {x : c.Cap r hr | dist x p ≤ ρ}
+
+/-- **Caps of every positive curvature.** A cap scaled by `s > 0` satisfies the three comparison
+inequalities for all curvature bounds `κmin ≤ 1 / s² ≤ κmax`. -/
+def SphericalCurvature : Prop :=
+  ∀ {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (c : Sphere V) (r : ℝ)
+    (hr : r < Real.pi / 2) (s : ℝ) [Fact (0 < s)] (κmin κmax : ℝ),
+    κmin ≤ 1 / s ^ 2 → 1 / s ^ 2 ≤ κmax →
+      CurvatureBounds (Scaled s (c.Cap r hr)) κmin κmax
+
+/-- **Products of positive and negative curvature.** The product of a cap scaled by `s` with the
+hyperbolic space over `W` scaled by `s'` satisfies the three comparison inequalities for all
+curvature bounds `κmin ≤ -1 / s'²` and `κmax ≥ 1 / s²`. -/
+def MixedProduct : Prop :=
+  ∀ {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℝ V] {W : Type v}
+    [NormedAddCommGroup W] [InnerProductSpace ℝ W] (c : Sphere V) (r : ℝ)
+    (hr : r < Real.pi / 2) (s s' : ℝ) [Fact (0 < s)] [Fact (0 < s')] (κmin κmax : ℝ),
+    κmin ≤ -(1 / s' ^ 2) → 1 / s ^ 2 ≤ κmax →
+      CurvatureBounds (GProd (Scaled s (c.Cap r hr)) (Scaled s' (Hyperbolic W))) κmin κmax
 
 end Lemmata.ConstantCurvature
