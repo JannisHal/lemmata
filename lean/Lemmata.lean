@@ -110,6 +110,17 @@ public import Lemmata.BPCG.LazyLinear
 public import Lemmata.BPCG.Main
 public import Lemmata.BPCG.Proof
 public import Lemmata.BPCG.Statement
+public import Lemmata.BatchedCrossProduct.Certificate
+public import Lemmata.BatchedCrossProduct.Charts
+public import Lemmata.BatchedCrossProduct.Defs
+public import Lemmata.BatchedCrossProduct.Geometry
+public import Lemmata.BatchedCrossProduct.Gram
+public import Lemmata.BatchedCrossProduct.Koszul
+public import Lemmata.BatchedCrossProduct.Main
+public import Lemmata.BatchedCrossProduct.ManyColumns
+public import Lemmata.BatchedCrossProduct.Pairing
+public import Lemmata.BatchedCrossProduct.Projection
+public import Lemmata.BatchedCrossProduct.Saturation
 public import Lemmata.BlockFW.Adaptive
 public import Lemmata.BlockFW.Examples
 public import Lemmata.BlockFW.Gap
