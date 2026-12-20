@@ -12,7 +12,8 @@ This entry formalizes results of *Reinforcement Learning under Model Mismatch* b
 Huan Xu, and Sebastian Pokutta [@roy2017reinforcement]: Lemma 3.2 and the fixed-point part
 of Theorem 3.3, the deterministic content of Remarks 3.4–3.5, and the mean of the sampled
 Q-update. For a fixed policy it also treats weighted projection (Lemma 4.2, Theorem 4.3
-and Corollary 4.4). Result numbers refer to arXiv v2.
+and Corollary 4.4). It gives counterexamples and replacement mean-map results for
+Corollary 3.6 and Theorem 3.9. Result numbers refer to arXiv v2.
 :::
 
 :::{admonition} Errata
@@ -35,6 +36,17 @@ and Corollary 4.4). Result numbers refer to arXiv v2.
   different continuation values. Their difference is not just the support of the offsets at
   the robust value: even [a row with no uncertainty](#ex-reinforcement-learning-model-mismatch-safe-row)
   can have nonzero Q-error. The conclusion about arbitrarily large absolute losses survives.
+- **Corollary 3.6.** Fixed exploration changes the mean operator even when $\beta=0$.
+  The [one-state example](#ex-reinforcement-learning-model-mismatch-sarsa-shift) gives its exact
+  bias; a [paired update](#ex-reinforcement-learning-model-mismatch-paired) cannot converge to
+  the stated optimum on any path. This concerns convergence of Q-factors, not whether the
+  cheapest action is still greedy.
+- **Theorem 3.9.** Scaling every eligibility weight changes the printed test without changing
+  the direction of a mean update. The [divergent example](#thm-reinforcement-learning-model-mismatch-trace-divergence)
+  passes that test with positive weights. The geometric sum starting at lag zero is
+  $1/(1-\vartheta\lambda)$, not $\vartheta\lambda/(1-\vartheta\lambda)$. The latter counts
+  only the tail. The replacement below normalizes by the initial weight and bounds differences
+  of the nonlinear Bellman map rather than treating it as linear.
 - **Section 4.1.** The weighted sum of squares is the *square* of the norm. Require positive
   stationary weights. In Lemma 4.2 use [absolute products](#lem-reinforcement-learning-model-mismatch-pairing):
   signed products do not admit the printed termwise comparison. In Theorem 4.3 bound both
@@ -328,6 +340,143 @@ $\{0\}$. The discrepancy is bounded by $1$, so the proxy contracts. The true and
 Q-tables are $(4/3,0)$ and $(8/5,0)$, with sup-norm error $4/15$.
 ```
 
+## Fixed exploration in robust SARSA
+
+In equation (40), the confidence term still uses the greedy values $V_Q$, but the sampled
+next action is uniform with probability $\delta\in[0,1]$ and greedy otherwise. Put
+$G_Q(j)=|\mathcal A|^{-1}\sum_a(Q(j,a)-V_Q(j))\ge0$.
+
+```{prf:lemma} The exploratory target in mean
+:label: lem-reinforcement-learning-model-mismatch-sarsa-mean
+:nonumber:
+
+For any greedy selector and nominal next-state law $p_i$, averaging the SARSA target over
+both draws gives
+$$
+ (F_\delta Q)_i=(\widehat BQ)_i+\vartheta\delta\,p_i^\top G_Q.
+$$
+```
+
+```{prf:example} A shifted fixed point with no mismatch
+:label: ex-reinforcement-learning-model-mismatch-sarsa-shift
+:nonumber:
+
+With one self-loop state, costs $0,1$, no uncertainty and $0<\vartheta<1$, the optimal table
+is $(0,1)$. For $\delta>0$ this is not fixed by $F_\delta$. Instead $(s,s+1)$ is fixed, where
+$s=\vartheta\delta/(2(1-\vartheta))>0$.
+```
+
+```{prf:example} Failure on every paired sample path
+:label: ex-reinforcement-learning-model-mismatch-paired
+:nonumber:
+
+In this model update both coordinates synchronously from $(0,1)$, with first step 1 and
+subsequent steps in $[0,1]$. At each time use opposite next actions for the two coordinates.
+For **every** sequence of these pairs, the sum of the two Q-factors is at least
+$1+\vartheta$ after each step. The tables cannot converge to $(0,1)$.
+```
+
+A fresh fair bit choosing the order of the pair makes each coordinate uniform ($\delta=1$);
+the two draws need not be independent across coordinates. The pathwise proof uses the sum
+$S_n$ of the two Q-factors: $S_{n+1}=(1-a_n)S_n+a_n(1+\vartheta S_n)$. The failure also
+applies to steps $a_n=1/(n+1)$ satisfying the paper's two step-size conditions.
+
+### An exploration-dependent replacement
+
+Take a common discrepancy bound $b\ge0$ and write $k_\delta=\vartheta(1+b+2\delta)$.
+
+```{prf:theorem} Mean SARSA contraction
+:label: thm-reinforcement-learning-model-mismatch-sarsa-contraction
+:nonumber:
+
+If $k_\delta<1$, then $F_\delta$ contracts the sup norm with modulus $k_\delta$.
+```
+
+The uniform action average and the minimum are each nonexpansive. Their difference $G_Q$
+therefore costs at most twice the table distance. This is a sufficient test, not a necessity.
+
+```{prf:theorem} Bias including exploration
+:label: thm-reinforcement-learning-model-mismatch-sarsa-bias
+:nonumber:
+
+Under that test, every fixed point $q$ of $F_\delta$ satisfies $Bq\le q$ and
+$$
+ \|q-Q^\star\|_\infty\le
+ \frac{\vartheta(b+2\delta)}{1-k_\delta}\|Q^\star\|_\infty.
+$$
+```
+
+```{prf:corollary} Greedy extraction from the mean limit
+:label: cor-reinforcement-learning-model-mismatch-sarsa-policy
+:nonumber:
+
+Under the same test, deterministic iteration of $F_\delta$ converges from any start to its
+unique fixed point $q$. Every policy greedy for $q$ has true Q-error at most
+$\vartheta^2(b+2\delta)\|Q^\star\|_\infty/(1-k_\delta)$.
+```
+
+This policy is greedy at deployment; it is not the randomized exploration policy.
+
+## Temporal differences and trace normalization
+
+```{prf:example} Passing the printed TD test with positive drift
+:label: ex-reinforcement-learning-model-mismatch-trace-test
+:nonumber:
+
+Take two absorbing simulator states, one action, costs $(1,0)$ and $\vartheta=3/4$. The
+first proxy allows offsets $(u,-u)$ with $|u|\le1/2$; the simplex restricts the true upper
+endpoint to zero. The other state has only zero offsets. Here $\beta=1$ and the true value
+is $(4,0)$. For $\lambda=1/4$ the printed test $\vartheta(1+\rho\beta)<1$ holds both for
+$\rho=1/4$ and for the paper's geometric expression $\rho=3/13$. Yet at $(x,0)$, $x\ge0$,
+the first proxy residual is $1+x/8$ and the second is zero.
+```
+
+```{prf:theorem} Divergence despite the smallness test
+:label: thm-reinforcement-learning-model-mismatch-trace-divergence
+:nonumber:
+
+Write $H(x)$ for the first proxy target at $(x,0)$. For $x_0=0$, $z_n\ge1/4$ and
+nonnegative $\gamma_n$ with divergent sum, the recursion
+$x_{n+1}=x_n+\gamma_n z_n(H(x_n)-x_n)$ tends to $+\infty$.
+```
+
+Use a one-transition simulation from each state with predictable initial weight $1/4$ and
+all later weights zero. The simulator never moves, so sampled and mean residuals coincide.
+This gives the first test with $z_n=1/4$; in fact $4x_n\ge\sum_{j<n}\gamma_j$. For the
+ordinary forward geometric return every residual in a rollout is identical, so the full
+geometric multiplier $16/13$ produces the same divergence.
+
+### A sufficient condition for finite forward mean updates
+
+Normalize by a positive initial weight and absorb it into the step length. Supply finitely
+many later-state stochastic kernels $P_t$ and nonnegative normalized weights $w_t$. Set
+$Lx=\sum_t w_tP_t x$, $\tau=\sum_t w_t$. For the one-step proxy policy map $T$, define
+$H(x)=T x+L(T x-x)$. This describes a forward **mean** update with a frozen value vector;
+it is not an assertion that arbitrary random traces have these means.
+
+```{prf:lemma} Normalized forward modulus
+:label: lem-reinforcement-learning-model-mismatch-tail
+:nonumber:
+
+If $T$ has sup-norm modulus $k$, then $H$ has modulus at most $k+(1+k)\tau$.
+```
+
+```{prf:theorem} A common fixed point and trace-independent bias
+:label: thm-reinforcement-learning-model-mismatch-forward-limit
+:nonumber:
+
+Let $k=\vartheta(1+b)$ for any common discrepancy bound $b\ge0$. If $k+(1+k)\tau<1$,
+there is a common fixed point $u$ of $T$ and $H$ satisfying
+$$
+ \|u-v_\pi\|_\infty\le\frac{\vartheta b}{1-k}\|v_\pi\|_\infty.
+$$
+Every deterministic iteration $x_{n+1}=(1-a_n)x_n+a_nH(x_n)$ converges to $u$ for
+$0\le a_n\le1$ with $\sum_n a_n=\infty$.
+```
+
+The one-step fixed point cancels the entire tail. This is why the contraction condition
+uses the normalized tail mass but the bias estimate does not.
+
 ## Weighted policy evaluation with linear features
 
 Fix a policy $\pi$. Let $P$ be an exploration kernel with strictly positive stationary
@@ -500,6 +649,14 @@ $e\le r/\sqrt{1-\alpha^2}$.
   relative Q-error coefficient improves by a factor $\vartheta$ over the proxy-table bound.
 - The [two-state family](#ex-reinforcement-learning-model-mismatch-nominal) quantifies the true
   policy loss from ignoring uncertainty even when the proxy introduces no mismatch.
+- The [exact exploration shift](#ex-reinforcement-learning-model-mismatch-sarsa-shift) and
+  [pathwise obstruction](#ex-reinforcement-learning-model-mismatch-paired) distinguish fixed
+  exploration from mismatch. The [replacement mean bound](#thm-reinforcement-learning-model-mismatch-sarsa-bias)
+  controls both errors, including the [greedy policy](#cor-reinforcement-learning-model-mismatch-sarsa-policy).
+- The [TD counterexample](#thm-reinforcement-learning-model-mismatch-trace-divergence) uses
+  positive trace weights. The [finite forward guarantee](#thm-reinforcement-learning-model-mismatch-forward-limit)
+  gives a scale-invariant sufficient test and a bias bound independent of the normalized
+  tail mass. These are replacements, not proofs of the original stochastic claims.
 - The [weighted estimate](#thm-reinforcement-learning-model-mismatch-weighted) uses
   $\alpha+\vartheta\|d\|_\xi$ instead of $\sqrt{2(\alpha^2+\vartheta^2 B^2)}$ and only needs
   domination for the selected actions. The [RMS bound](#lem-reinforcement-learning-model-mismatch-rms)
@@ -518,10 +675,12 @@ its first-action table from the learned proxy table.
 
 The entry checks the support calculation and discrepancy of Lemma 3.2, the deterministic
 analysis behind Theorem 3.3, the finite-sum mean of its sampled target, and the deterministic
-claims of Remarks 3.4–3.5 with the correction above. Lemma 4.2, Theorem 4.3 and Corollary 4.4
+claims of Remarks 3.4–3.5 with the correction above. For Corollary 3.6 and Theorem 3.9 it
+checks counterexamples and deterministic mean-map replacements, not general almost-sure
+convergence for SARSA or random eligibility traces. Lemma 4.2, Theorem 4.3 and Corollary 4.4
 cover deterministic projection for a fixed policy, not sampled LSTD, LSPE, TD or an outer
 policy-improvement loop. The trajectory-based minimax theorem cited in Section 2, stochastic
-approximation convergence of Theorem 3.3, SARSA, TD, nonlinear algorithms, oracle costs
+approximation convergence of Theorem 3.3, nonlinear algorithms, oracle costs
 and experiments remain outside this coverage.
 
 ## Lean statements

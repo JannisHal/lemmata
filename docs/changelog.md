@@ -13,6 +13,11 @@ Newest first. Add an item in the same pull request as the change it describes.
 ## 2026-12-20
 
 - [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  identifies the exploration term missing from Corollary 3.6 and gives a divergent trace
+  example for Theorem 3.9. The replacement guarantees concern the SARSA mean operator and
+  finite normalized forward mean updates, not general sampled trace convergence.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
   adds Lemma 4.2, Theorem 4.3 and Corollary 4.4 for deterministic fixed-policy projection.
   The improved contraction uses a weighted root-mean-square row discrepancy, and orthogonality
   gives a sharper error bound when the uncertainty sets agree.

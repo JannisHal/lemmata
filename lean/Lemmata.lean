@@ -3662,12 +3662,16 @@ public import Lemmata.PlanarSteinerXC.TwoTerminal
 public import Lemmata.RLModelMismatch.Defs
 public import Lemmata.RLModelMismatch.Main
 public import Lemmata.RLModelMismatch.Proof.Bellman
+public import Lemmata.RLModelMismatch.Proof.DriftLimit
 public import Lemmata.RLModelMismatch.Proof.Example
 public import Lemmata.RLModelMismatch.Proof.Nominal
 public import Lemmata.RLModelMismatch.Proof.Policy
 public import Lemmata.RLModelMismatch.Proof.Projected
 public import Lemmata.RLModelMismatch.Proof.Rows
 public import Lemmata.RLModelMismatch.Proof.Sampling
+public import Lemmata.RLModelMismatch.Proof.Sarsa
+public import Lemmata.RLModelMismatch.Proof.Trace
+public import Lemmata.RLModelMismatch.Proof.TraceExample
 public import Lemmata.RLModelMismatch.Proof.Weighted
 public import Lemmata.RM59.Compute
 public import Lemmata.RM59.Compute.BinaryValues

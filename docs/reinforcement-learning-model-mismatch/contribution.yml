@@ -7,7 +7,8 @@ arxiv: "1706.04711"
 note: >-
   Formalizes Lemma 3.2 and the fixed-point analysis in Theorem 3.3 of @roy2017reinforcement,
   the deterministic conclusions of Remarks 3.4–3.5, and the weighted projection results
-  of Lemma 4.2, Theorem 4.3 and Corollary 4.4.
+  of Lemma 4.2, Theorem 4.3 and Corollary 4.4. Gives counterexamples and replacement
+  mean-map guarantees for Corollary 3.6 and Theorem 3.9.
 abstract: >-
   In a finite discounted model the simulator row is unknown, but its confidence offsets
   can be evaluated through a support function. Dropping the simplex constraint can make
@@ -20,7 +21,10 @@ abstract: >-
   can select a costly action even when the proxy is exact. In a weighted Euclidean norm,
   a stationary exploration kernel and row domination give deterministic projected policy
   evaluation with a root-mean-square mismatch bound. The mean sampled Q-update is derived;
-  almost-sure convergence of the sampled process is not asserted here.
+  almost-sure convergence of the sampled process is not asserted here. For SARSA the mean
+  error bound includes the exploration rate. A separate trace example diverges despite the
+  printed smallness test; normalized finite forward mean updates admit a scale-invariant
+  sufficient condition.
 contributors:
   - {name: Sebastian Pokutta, orcid: "0000-0001-7365-3000"}
 ai_use: >-
@@ -109,6 +113,46 @@ exports:
     kind: theorem
     page: index.md
     label: ex-reinforcement-learning-model-mismatch-signed-proxy
+  - name: Lemmata.RLModelMismatch.Simulator.sarsa_mean_eq
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-sarsa-mean
+  - name: Lemmata.RLModelMismatch.SarsaExample.shifted_fixed_point
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-sarsa-shift
+  - name: Lemmata.RLModelMismatch.SarsaExample.paired_failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-paired
+  - name: Lemmata.RLModelMismatch.Uncertainty.sarsa_contraction
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-sarsa-contraction
+  - name: Lemmata.RLModelMismatch.Uncertainty.sarsa_bias
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-sarsa-bias
+  - name: Lemmata.RLModelMismatch.Uncertainty.sarsa_mean_policy_limit
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-sarsa-policy
+  - name: Lemmata.RLModelMismatch.TraceExample.printed_test
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-trace-test
+  - name: Lemmata.RLModelMismatch.TraceExample.divergence
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-trace-divergence
+  - name: Lemmata.RLModelMismatch.ForwardTail.step_lipschitz
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-tail
+  - name: Lemmata.RLModelMismatch.Uncertainty.forward_mean_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-forward-limit
   - name: Lemmata.RLModelMismatch.Exploration.wNorm_sq
     kind: theorem
     page: index.md
