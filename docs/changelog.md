@@ -67,6 +67,13 @@ Newest first. Add an item in the same pull request as the change it describes.
   inequality. It proves Remark 3.4's zero-discrepancy criterion and corrects Remark 3.5 with a
   two-state example of arbitrarily large absolute policy loss as costs scale.
 
+- **New entry:** [Rotation-invariant 2-simplicial attention and Match3 expressivity](simplicial-attention-match3/index.md)
+  formalizes Section 5 and Theorem 1 (Appendix A) of arXiv:2507.02754 (Sarrus' rule, $SO(3)$
+  invariance of determinant attention, non-invariance of coordinate-wise trilinear attention, and
+  exact $\mathsf{Match3}$ expressivity) together with $O(m)$ conjugation invariance, matrix-RoPE
+  relative-position dependence, reductions, and $\mathsf{Match3}$ expressivity for the
+  $\cos/\sin$-gated matrix-trace trilinear form and learnable attention sinks.
+
 ## 2026-12-19
 
 - **New entry:** [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
