@@ -13,6 +13,13 @@ Newest first. Add an item in the same pull request as the change it describes.
 ## 2026-12-20
 
 - [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  replaces edge-by-edge domination by a bound on total incoming mass for weighted
+  projection. Under domination the exact-model Bellman coefficient $\sqrt{\vartheta\alpha}$
+  is sharp. Without a smallness test the bound in Corollary 4.4 can be negative.
+  A one-transition projected TD update converges almost surely with fresh conditional
+  samples; a stationary trajectory can miss a state forever.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
   proves the trajectory minimax result cited as Theorem 2.2 for separately selectable
   transition rows, including full state histories. A coupled example gives cost $1/4$
   instead of the row-wise prediction $1/2$. The sampled Q-learning value guarantee now

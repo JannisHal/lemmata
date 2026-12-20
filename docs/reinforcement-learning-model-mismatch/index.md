@@ -13,8 +13,8 @@ Huan Xu, and Sebastian Pokutta [@roy2017reinforcement]: Lemma 3.2, Theorem 3.3 f
 simulator samples, and the deterministic content of Remarks 3.4–3.5. It also proves the
 trajectory minimax result credited there to Arnab Nilim and Laurent El Ghaoui (Theorem 2.2)
 under rectangular uncertainty. For a fixed policy it treats weighted projection
-(Lemma 4.2, Theorem 4.3 and Corollary 4.4). It gives
-counterexamples and corrected sampled results for Corollary 3.6 and Theorem 3.9. In
+(Lemma 4.2, Theorem 4.3 and Corollary 4.4) and extends it to a one-transition TD update.
+It gives counterexamples and corrected sampled results for Corollary 3.6 and Theorem 3.9. In
 Section 4.2 it checks a corrected directional form of Lemma 4.5 and examines the formulas
 used in Theorem 4.6 and Corollary 4.7. Result numbers refer to arXiv v2.
 :::
@@ -62,13 +62,24 @@ used in Theorem 4.6 and Corollary 4.7. Result numbers refer to arXiv v2.
   $1/(1-\vartheta\lambda)$, not $\vartheta\lambda/(1-\vartheta\lambda)$. The latter counts
   only the tail. The replacement below normalizes by the initial weight and bounds differences
   of the nonlinear Bellman map rather than treating it as linear.
+- **After Assumption 4.1.** Domination of every transition probability is sufficient,
+  not necessary, for a projected contraction. In the [missing-edge example](#ex-reinforcement-learning-model-mismatch-missing-edge)
+  no finite domination constant works, but every projected map contracts.
 - **Section 4.1.** The weighted sum of squares is the *square* of the norm. Require positive
   stationary weights. In Lemma 4.2 use [absolute products](#lem-reinforcement-learning-model-mismatch-pairing):
   signed products do not admit the printed termwise comparison. In Theorem 4.3 bound both
   orders of the support difference before squaring, apply domination to absolute coordinates,
   and use [Jensen and stationarity](#lem-reinforcement-learning-model-mismatch-stationarity).
   The strict inequality concerns distinct value vectors, not distinct parameters producing
-  the same vector. Corollary 4.4 needs a positive denominator; we state the test explicitly.
+  the same vector.
+- **Corollary 4.4.** Require the smallness test of Theorem 4.3. Assumption 4.1 alone
+  allows a [negative right-hand side](#ex-reinforcement-learning-model-mismatch-negative-bound)
+  even when all the fixed points exist. In the proof, bound the norm of the target
+  difference before adding a scalar error bound.
+- **After Corollary 4.4.** A projected contraction alone does not justify convergence of
+  sampled algorithms. Even with the correct [stationary law at each time](#ex-reinforcement-learning-model-mismatch-pair-law),
+  a trajectory [can miss a state forever](#ex-reinforcement-learning-model-mismatch-stationary-failure).
+  This is a sampling obstruction, not a counterexample to the deterministic corollary.
 - **Section 4.2 and Lemma 4.5.** The tangent Gram matrix is $\Phi^\top\Xi\Phi$. With
   projection onto the tangent *space through zero*, the losses in (119) and (120)
   [can differ](#ex-reinforcement-learning-model-mismatch-losses). For (120) project the
@@ -740,6 +751,20 @@ Only contraction toward $v$ is needed. Apply the pathwise result after the finit
 where steps might exceed one. For Q-learning take $F=\widehat B$ and $v=\widehat Q$;
 the centered bound above supplies the growth condition.
 
+```{prf:theorem} Changing the norm of contraction
+:label: thm-reinforcement-learning-model-mismatch-equivalent
+:nonumber:
+
+With the same sampling, steps and growth hypotheses, it suffices to have
+$\|L(F(q)-v)\|\le k\|L(q-v)\|$ for all $q$, where $L$ is a continuous linear
+isomorphism with continuous inverse. The iterates still converge to $v$ almost surely.
+```
+
+Apply $L$ to the error recursion and the convergent noise series. The scale $B_n$
+remains in the original coordinates and is nondecreasing. After proving
+$Le_n/B_n\to0$, apply $L^{-1}$ before arguing that $B_n$ stabilizes. This lets us use
+weighted Euclidean contraction without assuming sup-norm contraction of a projection.
+
 ```{prf:example} A signed proxy with nonzero fixed-point bias
 :label: ex-reinforcement-learning-model-mismatch-signed-proxy
 :nonumber:
@@ -1116,6 +1141,68 @@ If $\alpha^2+\vartheta^2 B^2<1/2$, then
 $\alpha+\vartheta B\le\sqrt{2(\alpha^2+\vartheta^2B^2)}<1$.
 ```
 
+### An incoming-mass condition and a sharp coefficient
+
+A weaker test looks only at how much probability can arrive at each state. For $c\ge0$
+require that **every** kernel $R$ formed from true rows for the evaluated policy satisfy
+$$
+ \vartheta^2\sum_i\xi_i R_{ij}\le c^2\xi_j\qquad\text{for all }j.
+$$
+Call this the column condition. The reference transition probabilities do not enter it.
+
+```{prf:theorem} Contraction estimate from the column condition
+:label: thm-reinforcement-learning-model-mismatch-columns
+:nonumber:
+
+Under the column condition and row discrepancy bounds $b_i$,
+$$
+ \|\widehat T v-\widehat T w\|_\xi
+ \le (c+\vartheta\|b\|_\xi)\|v-w\|_\xi.
+$$
+```
+
+For each state, maximize on the side with the larger support value and choose a nearby
+true row $R_i$. This bounds the absolute difference by
+$\vartheta |R_i^\top(v-w)|+\vartheta b_i\|v-w\|_\xi$. For the first term, Jensen gives
+$$
+ \sum_i\xi_i\vartheta^2|R_i^\top x|^2
+ \le \sum_j x_j^2\vartheta^2\sum_i\xi_i R_{ij}\le c^2\|x\|_\xi^2.
+$$
+The triangle inequality accounts for the second term.
+
+```{prf:lemma} Domination implies the column condition
+:label: lem-reinforcement-learning-model-mismatch-domination
+:nonumber:
+
+If $\vartheta R_{ij}\le\alpha P_{ij}$ for the selected actions, with $\alpha\ge0$,
+then the column condition holds with $c=\sqrt{\vartheta\alpha}$.
+```
+
+Multiply the inequality by $\vartheta\xi_i$ and sum over $i$. Stationarity gives
+$\sum_i\xi_i P_{ij}=\xi_j$. Summing instead over $j$ gives $\vartheta\le\alpha$.
+
+```{prf:corollary} Geometric-mean improvement to Theorem 4.3
+:label: cor-reinforcement-learning-model-mismatch-geometric
+:nonumber:
+
+Under selected-action domination and the same discrepancy bounds, the coefficient is
+$\sqrt{\vartheta\alpha}+\vartheta\|b\|_\xi$, with $\sqrt{\vartheta\alpha}\le\alpha$.
+```
+
+```{prf:example} Sharpness at zero mismatch
+:label: ex-reinforcement-learning-model-mismatch-sharp
+:nonumber:
+
+For every $0<\vartheta<\alpha<1$, a two-state exact model satisfies domination for both
+actions and attains
+$\|\widehat T x-\widehat T 0\|_\xi=\sqrt{\vartheta\alpha}\|x\|_\xi$ for some nonzero $x$.
+```
+
+The evaluated action sends both states to state zero. Both rows of the exploration action
+are $\xi=(\vartheta/\alpha,1-\vartheta/\alpha)$. For $x=(1,0)$ the output difference
+is constant $\vartheta$, whereas the input norm is $\sqrt{\vartheta/\alpha}$. This is
+sharpness of the uniform **Bellman coefficient**, not of every projected error bound.
+
 ### Projection, convergence and error
 
 Let $K$ be any linear subspace of representable values, for example the range of a feature
@@ -1129,6 +1216,18 @@ feature matrix or inverse Gram matrix is required.
 
 $\|\Pi v-\Pi w\|_\xi\le\|v-w\|_\xi$.
 ```
+
+```{prf:example} A missing exploration edge
+:label: ex-reinforcement-learning-model-mismatch-missing-edge
+:nonumber:
+
+Take $\vartheta=1/2$, exact absorbing rows for the evaluated action, and exploration rows
+$(0,1)$ and $(1/2,1/2)$ with $\xi=(1/3,2/3)$. No finite $\alpha$ satisfies the row
+domination inequality. Yet the column condition holds with $c=1/2$ and
+$\Pi\widehat T$ is $1/2$-Lipschitz for **every** feature space $K$.
+```
+
+Indeed, the evaluated action stays at zero with probability one but $P_{00}=0$.
 
 ```{prf:theorem} Deterministic projected iteration
 :label: thm-reinforcement-learning-model-mismatch-projected-iteration
@@ -1163,6 +1262,29 @@ Use $t=\widehat T u$, so $\Pi t=u$. Compare $t$ to $Tv=v$ via $\widehat T v$ and
 the weighted Bellman and model error estimates. Orthogonality gives the squared bound;
 the triangle inequality gives the second bound directly.
 
+```{prf:theorem} Projected error under the column condition
+:label: thm-reinforcement-learning-model-mismatch-column-error
+:nonumber:
+
+For any projected fixed point the same two estimates hold under the column condition and
+row bounds alone, with $k=c+\vartheta\|b\|_\xi<1$. In particular, under domination one
+may take $c=\sqrt{\vartheta\alpha}$.
+```
+
+```{prf:corollary} Separating the two amplification factors
+:label: cor-reinforcement-learning-model-mismatch-mixed
+:nonumber:
+
+For $0\le k<1$ and $\Delta,r\ge0$, the squared estimate $e^2\le(ke+\Delta)^2+r^2$ gives
+$$
+ e\le\frac{k\Delta+\sqrt{\Delta^2+(1-k^2)r^2}}{1-k^2}
+ \le\frac{\Delta}{1-k}+\frac{r}{\sqrt{1-k^2}}.
+$$
+```
+
+Complete the square in $(1-k^2)e-k\Delta$. The approximation term keeps its square-root
+denominator even when the proxy introduces model error.
+
 ```{prf:corollary} Worst-row specialization
 :label: cor-reinforcement-learning-model-mismatch-paper-error
 :enumerator: 4.4
@@ -1173,6 +1295,20 @@ $$
 $$
 ```
 
+```{prf:example} A negative bound in the printed Corollary 4.4
+:label: ex-reinforcement-learning-model-mismatch-negative-bound
+:nonumber:
+
+Use the [signed two-state example](#ex-reinforcement-learning-model-mismatch-signed-proxy)
+with $P$ the identity, $\xi=(1/8,7/8)$ and $K$ the full space. Domination holds with
+$\alpha=\vartheta=1/4$. The proxy and projected fixed points both equal $(8/5,0)$ and
+the true value is $(4/3,0)$. Yet $B\ge4$, so the denominator above is negative and the
+printed upper bound is strictly below the actual error.
+```
+
+Indeed, the proxy offset $(1/2,-1/2)$ has weighted norm $1/2$, and the only true offset
+is zero. Dividing by $\xi_{\min}=1/8$ gives the lower bound on $B$.
+
 ```{prf:corollary} Exact uncertainty with linear approximation
 :label: cor-reinforcement-learning-model-mismatch-exact-error
 :nonumber:
@@ -1180,6 +1316,105 @@ $$
 If all selected discrepancies vanish, domination with $0\le\alpha<1$ suffices, and
 $e\le r/\sqrt{1-\alpha^2}$.
 ```
+
+### Projected TD from one transition per step
+
+For this extension, draw a single pair $(I_n,J_n)$ with conditional law
+$\xi_i p_{i,\pi(i)}(j)$ given the past. Observe it by $\mathcal F_{n+1}$ and use the same
+Robbins–Monro steps as before. The first state has the reference weights, but its
+successor comes from the **nominal row of the evaluated action**, not necessarily the
+exploration kernel. Write $e_i$ for the coordinate vector and set $g_i=\Pi(e_i/\xi_i)$.
+
+```{prf:lemma} Representing state evaluation
+:label: lem-reinforcement-learning-model-mismatch-impulse
+:nonumber:
+
+$g_i\in K$ and $\langle g_i,x\rangle_\xi=x_i$ for every $x\in K$.
+```
+
+For a transition $z=(i,j)$ write
+$$
+ D(x,z)=c_{i,\pi(i)}+\vartheta\big(\sigma_{\widehat U_{i,\pi(i)}}(x)+x_j\big)-x_i,
+ \qquad Y(x,z)=\Pi\big(x+D(x,z)e_i/\xi_i\big).
+$$
+The update is $x_{n+1}=(1-a_n)x_n+a_nY(x_n,(I_n,J_n))$. This definition also works
+outside $K$.
+
+```{prf:lemma} One-transition update in the feature space
+:label: lem-reinforcement-learning-model-mismatch-td-step
+:nonumber:
+
+From $x_0\in K$ every iterate belongs to $K$ and satisfies
+$$
+ x_{n+1}=x_n+a_nD(x_n,(I_n,J_n))g_{I_n}.
+$$
+```
+
+The update needs one scalar TD error and the vector associated with the sampled state.
+It uses the exact weighted projection to define those vectors. It is not a procedure for
+estimating a Gram matrix or computing the projection from data.
+
+```{prf:lemma} Mean projected target
+:label: lem-reinforcement-learning-model-mismatch-td-mean
+:nonumber:
+
+For every $x$, $\sum_{i,j}\xi_i p_{i,\pi(i)}(j)Y(x,(i,j))=\Pi\widehat T x$.
+```
+
+The mean TD error given $i$ is $(\widehat T x)_i-x_i$. The factor $1/\xi_i$ cancels
+its sampling weight. Now use linearity of the projection.
+
+```{prf:theorem} Almost-sure convergence of projected TD
+:label: thm-reinforcement-learning-model-mismatch-td-limit
+:nonumber:
+
+If $\Pi\widehat T$ contracts in the weighted norm with modulus $0\le k<1$, it has a
+unique fixed point $u\in K$. Under the conditional pair law and step assumptions above,
+$x_n\to u$ almost surely from any deterministic initial vector.
+```
+
+The pair is shared by all coordinates. Compact offsets bound each support by a constant
+times $\|x\|_\infty$. The projection is a bounded linear map in finite dimension, so
+both the sampled target and its centered version grow at most linearly. Apply the
+[change-of-norm theorem](#thm-reinforcement-learning-model-mismatch-equivalent) with
+$Lx=(\sqrt{\xi_i}x_i)_i$.
+
+```{prf:theorem} Error at the sampled limit
+:label: thm-reinforcement-learning-model-mismatch-sampled-projection
+:nonumber:
+
+Under the same sampling and step assumptions, the column condition and row bounds with
+$k=c+\vartheta\|b\|_\xi<1$ suffice. Almost surely the iterates converge to a projected
+fixed point $u\in K$ with $e=\|u-v_\pi\|_\xi$ satisfying
+$$
+ e^2\le(ke+\Delta)^2+r^2,\qquad e\le(\Delta+r)/(1-k).
+$$
+```
+
+### Why stationary marginals alone are insufficient
+
+```{prf:example} Correct transition law at every fixed time
+:label: ex-reinforcement-learning-model-mismatch-pair-law
+:nonumber:
+
+Now make **both** actions absorbing in both states, keep $\xi=(1/3,2/3)$ and
+$\vartheta=1/2$, and use zero offsets. Draw $S_0\sim\xi$ once and take
+$(I_n,J_n)=(S_0,S_0)$ forever. Every policy satisfies domination with $\alpha=1/2$.
+At each fixed time the unconditional pair law is exactly $\xi_i p_{i,\pi(i)}(j)$.
+```
+
+```{prf:example} Failure on every trajectory
+:label: ex-reinforcement-learning-model-mismatch-stationary-failure
+:nonumber:
+
+With costs $(1,2)$, the full feature space and zero initialization, the one-transition
+iteration does **not** converge to $v_\pi=(2,4)$ on either trajectory, for any step
+sequence.
+```
+
+The unvisited coordinate remains zero. After the first observation the next pair is known,
+so the conditional law above fails. The example does not address sampling from an ergodic
+chain with additional visitation or mixing hypotheses.
 
 ## Nonlinear features: which loss is being differentiated?
 
@@ -1376,6 +1611,17 @@ $t=0$ for every fast weight. Yet the derivative of $(t-(1/2+t/2))^2$ there is $-
   the contraction test is weaker. The [squared error estimate](#thm-reinforcement-learning-model-mismatch-projected-error)
   improves the [exact-case factor](#cor-reinforcement-learning-model-mismatch-exact-error)
   from $1/(1-\alpha)$ to $1/\sqrt{1-\alpha^2}$.
+- The [column condition](#thm-reinforcement-learning-model-mismatch-columns) can hold
+  [without domination](#ex-reinforcement-learning-model-mismatch-missing-edge). Under
+  domination the [geometric-mean coefficient](#cor-reinforcement-learning-model-mismatch-geometric)
+  is [sharp at zero mismatch](#ex-reinforcement-learning-model-mismatch-sharp). The
+  [mixed error bound](#cor-reinforcement-learning-model-mismatch-mixed) retains a smaller
+  amplification factor for approximation error even at nonzero mismatch.
+- The [one-transition update](#lem-reinforcement-learning-model-mismatch-td-step)
+  [converges almost surely](#thm-reinforcement-learning-model-mismatch-td-limit) under
+  explicit conditional sampling. Its [limit error](#thm-reinforcement-learning-model-mismatch-sampled-projection)
+  obeys the deterministic estimates. A [stationary counterexample](#ex-reinforcement-learning-model-mismatch-stationary-failure)
+  distinguishes these assumptions from equality of the one-time marginals.
 - The [loss decomposition](#lem-reinforcement-learning-model-mismatch-split) quantifies the
   missing term in (119)–(120). The [moving-subspace derivative](#thm-reinforcement-learning-model-mismatch-moving)
   works without a feature basis or nonsingular Gram matrix when the required curves are
@@ -1389,8 +1635,9 @@ finite-dimensional discrepancy can equivalently be supplied through comparison w
 The trajectory game explicitly assumes rectangular true rows and deterministic strategies
 with public memory. The stationary Bellman evaluation equals the attained worst-case
 expected return. We distinguish its first-action table from the learned proxy table.
-Sampled training results use synchronous updates, explicit conditional row laws, a
-deterministic start and deterministic steps.
+Sampled training results use explicit conditional laws, a deterministic start and
+deterministic steps. Tabular simulation updates all rows synchronously. Projected TD
+instead uses a single state-successor pair and the exact weighted evaluation vectors.
 The [independent construction](#thm-reinforcement-learning-model-mismatch-product-law)
 is one realization, not an independence assumption. For SARSA, deployment means taking
 a greedy action without the training coin.
@@ -1405,9 +1652,10 @@ counterexamples and replacement almost-sure results for fixed exploration and fi
 forward traces. The SARSA counterexamples distinguish a shifted table from a strictly
 worse greedy policy, and include a concrete run with independent draws. The results do
 not cover asynchronous visitation, arbitrary random stopping or general eligibility
-processes. Lemma 4.2, Theorem 4.3 and Corollary 4.4 cover deterministic
-projection for a fixed policy, not sampled LSTD, LSPE, projected TD or an outer
-policy-improvement loop. Section 4.2 covers a corrected directional Lemma 4.5, finite-law
+processes. Lemma 4.2, Theorem 4.3 and Corollary 4.4 cover deterministic projection for
+a fixed policy. The sampled extension proves convergence for the stated value-space
+TD update, not arbitrary feature-coordinate updates, LSTD, LSPE, Markov sampling or an
+outer policy-improvement loop. Section 4.2 covers a corrected directional Lemma 4.5, finite-law
 mean identities and explicit checks of the printed formulas. It does not formalize the
 projected ODE, two-timescale convergence in Theorem 4.6 or Corollary 4.7, or convergence
 to local minima. Executable simulators, oracle costs and experiments are also outside

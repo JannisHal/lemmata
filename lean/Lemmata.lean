@@ -3662,6 +3662,7 @@ public import Lemmata.PlanarSteinerXC.TwoTerminal
 public import Lemmata.RLModelMismatch.Defs
 public import Lemmata.RLModelMismatch.Main
 public import Lemmata.RLModelMismatch.Proof.Bellman
+public import Lemmata.RLModelMismatch.Proof.Columns
 public import Lemmata.RLModelMismatch.Proof.Coupled
 public import Lemmata.RLModelMismatch.Proof.Deployment
 public import Lemmata.RLModelMismatch.Proof.Directions
@@ -3678,6 +3679,8 @@ public import Lemmata.RLModelMismatch.Proof.Pathwise
 public import Lemmata.RLModelMismatch.Proof.Policy
 public import Lemmata.RLModelMismatch.Proof.Process
 public import Lemmata.RLModelMismatch.Proof.Projected
+public import Lemmata.RLModelMismatch.Proof.ProjectedExample
+public import Lemmata.RLModelMismatch.Proof.ProjectedSample
 public import Lemmata.RLModelMismatch.Proof.Responses
 public import Lemmata.RLModelMismatch.Proof.Rows
 public import Lemmata.RLModelMismatch.Proof.SampledQ

@@ -8,8 +8,8 @@ note: >-
   Formalizes the trajectory minimax theorem cited as Theorem 2.2 in @roy2017reinforcement
   under rectangular uncertainty, Lemma 3.2, synchronous sampled Theorem 3.3, the
   deterministic conclusions of Remarks 3.4–3.5, and the weighted projection results
-  of Lemma 4.2, Theorem 4.3 and Corollary 4.4. Gives counterexamples and replacement
-  sampled guarantees for Corollary 3.6 and Theorem 3.9, a corrected directional
+  of Lemma 4.2, Theorem 4.3 and Corollary 4.4. Extends these to a single-transition
+  projected TD update. Gives counterexamples and replacement sampled guarantees for Corollary 3.6 and Theorem 3.9, a corrected directional
   Lemma 4.5, and checks on the losses and updates of Section 4.2.
 abstract: >-
   In a finite discounted model the simulator row is unknown, but its confidence offsets
@@ -17,20 +17,18 @@ abstract: >-
   separately, a stationary saddle gives the minimax expected discounted cost even for
   policies using the full state history. Coupled matrices can give a different value.
   Dropping the simplex constraint can make proxy rows signed. A directed absolute-mass
-  discrepancy $\beta$ gives the Bellman
-  contraction modulus $\vartheta(1+\beta)$ and a relative bound on the error between the
-  proxy and true robust Q-tables. The proxy fixed point dominates the true table even
-  when the proxy map is not monotone. A policy greedy for the proxy fixed point loses at
-  most the sup-norm table error in true stationary value and at most $\vartheta$ times
-  that error in its true first-action table. A two-state family shows how nominal learning
-  can select a costly action even when the proxy is exact. In a weighted Euclidean norm,
-  a stationary exploration kernel and row domination give deterministic projected policy
-  evaluation with a root-mean-square mismatch bound. With conditional simulator marginals
-  and Robbins–Monro steps, synchronous sampled Q-learning converges almost surely to the
-  proxy fixed point. Even switching among sufficiently late greedy actions on fresh
+  discrepancy $\beta$ gives the contraction modulus $\vartheta(1+\beta)$ and a relative
+  Q-error bound. The proxy fixed point dominates the true table even when the proxy map
+  is not monotone. Its greedy policies lose at most the sup-norm table error in true
+  value and at most $\vartheta$ times that error in their true first-action tables.
+  Weighted projection admits a weaker condition on incoming transition mass. Under row
+  domination the optimal exact-model coefficient is $\sqrt{\vartheta\alpha}$. A projected
+  TD update using one fresh transition converges almost surely, whereas stationary
+  marginals alone need not suffice. With conditional simulator marginals and Robbins–Monro
+  steps, synchronous sampled Q-learning converges almost surely to the proxy fixed point. Even switching among sufficiently late greedy actions on fresh
   trajectories preserves the value bound. At zero mismatch, fixed exploration in
-  sampled SARSA can select a strictly suboptimal
-  policy. A two-state family and a general upper bound show worst-case policy error linear
+  sampled SARSA can select a strictly suboptimal policy. A two-state family and a general
+  upper bound show worst-case policy error linear
   in the exploration rate at discount $1/4$. A separate trace example diverges despite the
   printed smallness test; sampled finite forward traces admit a scale-invariant sufficient
   condition. For nonlinear features, projecting the Bellman residual instead of only the
@@ -232,6 +230,10 @@ exports:
     kind: theorem
     page: index.md
     label: thm-reinforcement-learning-model-mismatch-oracle
+  - name: Lemmata.RLModelMismatch.FiniteOracle.ae_run_limit_equiv
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-equivalent
   - name: Lemmata.RLModelMismatch.SignedExample.signed_proxy_example
     kind: theorem
     page: index.md
@@ -352,10 +354,30 @@ exports:
     kind: theorem
     page: index.md
     label: lem-reinforcement-learning-model-mismatch-paper-modulus
+  - name: Lemmata.RLModelMismatch.Exploration.column_lipschitz
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-columns
+  - name: Lemmata.RLModelMismatch.Exploration.dominates_columns
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-domination
+  - name: Lemmata.RLModelMismatch.Exploration.geometric_lipschitz
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-geometric
+  - name: Lemmata.RLModelMismatch.ProjectedExample.geometric_sharp
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-sharp
   - name: Lemmata.RLModelMismatch.Exploration.project_nonexpansive
     kind: theorem
     page: index.md
     label: lem-reinforcement-learning-model-mismatch-nonexpansive
+  - name: Lemmata.RLModelMismatch.ProjectedExample.domination_not_necessary
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-missing-edge
   - name: Lemmata.RLModelMismatch.Exploration.projected_iteration
     kind: theorem
     page: index.md
@@ -368,14 +390,54 @@ exports:
     kind: theorem
     page: index.md
     label: thm-reinforcement-learning-model-mismatch-projected-error
+  - name: Lemmata.RLModelMismatch.Exploration.column_projected_error
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-column-error
+  - name: Lemmata.RLModelMismatch.Exploration.mixed_projection_bound
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-mixed
   - name: Lemmata.RLModelMismatch.Exploration.paper_projected_error
     kind: theorem
     page: index.md
     label: cor-reinforcement-learning-model-mismatch-paper-error
+  - name: Lemmata.RLModelMismatch.ProjectedExample.negative_bound
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-negative-bound
   - name: Lemmata.RLModelMismatch.Exploration.exact_projection_error
     kind: theorem
     page: index.md
     label: cor-reinforcement-learning-model-mismatch-exact-error
+  - name: Lemmata.RLModelMismatch.Exploration.projected_impulse
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-impulse
+  - name: Lemmata.RLModelMismatch.Exploration.tdRun_step
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-td-step
+  - name: Lemmata.RLModelMismatch.Exploration.tdTarget_mean
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-td-mean
+  - name: Lemmata.RLModelMismatch.Exploration.tdRun_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-td-limit
+  - name: Lemmata.RLModelMismatch.Exploration.sampled_projected_error
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-sampled-projection
+  - name: Lemmata.RLModelMismatch.ProjectedExample.stationary_pairs
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-pair-law
+  - name: Lemmata.RLModelMismatch.ProjectedExample.stationary_failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-stationary-failure
   - name: Lemmata.RLModelMismatch.moment_projection
     kind: theorem
     page: index.md

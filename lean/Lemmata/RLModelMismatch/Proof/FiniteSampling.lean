@@ -167,11 +167,11 @@ theorem history_statistic (v : I → ℝ) (n : ℕ) (f : (I → ℝ) → ℝ →
   exact ⟨hs, Integrable.of_bound (hs.mono (ℱ.le n)).aestronglyMeasurable C
     (Eventually.of_forall fun ω => hC ⟨past ω, rfl⟩)⟩
 
-/-- Synchronous stochastic approximation for a finite observation model. The
-mean need only contract toward the given fixed point. No iterate bound, coordinate
-independence, or a priori summability of the realized noise is assumed. -/
-theorem ae_run_limit (ha : RobbinsMonro a) (v : I → ℝ) {k : ℝ} (hk : 0 ≤ k) (hk₁ : k < 1)
-    (hl : ∀ q, ‖O.mean q - v‖ ≤ k * ‖q - v‖) :
+/-- A contraction in any linearly equivalent norm suffices. The noise envelope
+and finite histories are still measured in ordinary table coordinates. -/
+theorem ae_run_limit_equiv {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    (T : (I → ℝ) ≃L[ℝ] W) (ha : RobbinsMonro a) (v : I → ℝ) {k : ℝ} (hk : 0 ≤ k) (hk₁ : k < 1)
+    (hl : ∀ q, ‖T (O.mean q - v)‖ ≤ k * ‖T (q - v)‖) :
     ∀ᵐ ω ∂μ, Tendsto (fun n => O.run a q₀ X n ω) atTop (𝓝 v) := by
   obtain ⟨L, hL, hg⟩ := O.growth
   let q := O.run a q₀ X
@@ -229,13 +229,21 @@ theorem ae_run_limit (ha : RobbinsMonro a) (v : I → ℝ) {k : ℝ} (hk : 0 ≤
     field_simp
     ring
   obtain ⟨N, hN, hs⟩ := ha.tail
-  have hx := normalized_noise_limit hk hk₁ (fun n => a (n+N)) (fun _ => ha.nonneg _) hN hs
+  have hx := normalized_noise_limit_equiv T hk hk₁ (fun n => a (n+N)) (fun _ => ha.nonneg _) hN hs
     (fun n => q (n+N) ω - v) (fun n => O.mean (q (n+N) ω) - v) (fun n => m (n+N)) (fun n => b (n+N) ω)
     (fun n => hb _ ω) (fun n => by rw [Nat.add_right_comm n 1]; exact O.scale_next a q₀ X v _ ω)
     (fun n => hl _) ((tendsto_add_atTop_iff_nat N).mpr hm)
     (fun n => by rw [Nat.add_right_comm n 1]; exact hstep _)
   apply (tendsto_add_atTop_iff_nat N).mp
   simpa only [sub_add_cancel, zero_add] using hx.add_const v
+
+/-- Synchronous stochastic approximation for a finite observation model. The
+mean need only contract toward the given fixed point. No iterate bound, coordinate
+independence, or a priori summability of the realized noise is assumed. -/
+theorem ae_run_limit (ha : RobbinsMonro a) (v : I → ℝ) {k : ℝ} (hk : 0 ≤ k) (hk₁ : k < 1)
+    (hl : ∀ q, ‖O.mean q - v‖ ≤ k * ‖q - v‖) :
+    ∀ᵐ ω ∂μ, Tendsto (fun n => O.run a q₀ X n ω) atTop (𝓝 v) :=
+  O.ae_run_limit_equiv a q₀ hX (ContinuousLinearEquiv.refl ℝ _) ha v hk hk₁ hl
 
 end FiniteOracle
 end

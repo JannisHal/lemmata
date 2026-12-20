@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.RLModelMismatch.Proof.Weighted
+public import Lemmata.RLModelMismatch.Proof.Columns
 
 @[expose] public section
 
@@ -49,16 +49,7 @@ theorem weighted_iteration (F : StateValues S → StateValues S) {k : ℝ}
 
 variable {M : Simulator S A} (C : Uncertainty M) (π : S → A)
 
-/-- Assumption 4.1 restricted to the actions of the policy under evaluation. -/
-def Dominates (α : ℝ) : Prop :=
-  ∀ i, ∀ x ∈ (C.trueOffsets (i, π i)).carrier, ∀ j,
-    M.discount * (M.nominal (i, π i) + x) j ≤ α * E.kernel i j
-
 variable [Nonempty S]
-
-/-- Allow a different upper bound on the weighted discrepancy in each policy row. -/
-def RowBounds (b : StateValues S) : Prop :=
-  ∀ i, E.discrepancy (C.trueOffsets (i, π i)) (C.proxyOffsets (i, π i)) ≤ b i
 
 /-- The policy-specific discrepancy vector and the maximum used in the paper. -/
 def rowErrors (i : S) : ℝ :=
@@ -83,65 +74,12 @@ theorem rms_le_max : E.wNorm (E.rowErrors C π) ≤ E.maxError C π := by
 
 variable {C π} {α : ℝ} {b : StateValues S}
 
-private lemma weighted_diff_le (hd : E.Dominates C π α) (hb : E.RowBounds C π b)
-    (v w : StateValues S) (i : S) :
-    M.bellmanPolicy C.proxyOffsets π v i - M.bellmanPolicy C.proxyOffsets π w i ≤
-      α * (∑ j, E.kernel i j * |(v - w) j|) + (M.discount * E.wNorm (v - w)) * b i := by
-  let a := (i, π i)
-  let U := C.trueOffsets a
-  let V := C.proxyOffsets a
-  let p := M.nominal a
-  obtain ⟨q, ⟨y, hy, rfl⟩, hmax⟩ := (V.translate p).exists_support v
-  obtain ⟨x, hx, hxy⟩ := (E.discrepancy_le_iff U V (b i)).mp (hb i) y hy
-  have hp := C.true_prob a x hx
-  have hrow : M.discount * rowDot (p + x) (v - w) ≤ α * ∑ j, E.kernel i j * |(v - w) j| := by
-    unfold rowDot
-    rw [Finset.mul_sum, Finset.mul_sum]
-    apply Finset.sum_le_sum
-    intro j _
-    rw [← mul_assoc, ← mul_assoc]
-    exact (mul_le_mul_of_nonneg_left (le_abs_self _) (mul_nonneg M.discount_nonneg (hp.1 j))).trans
-      (mul_le_mul_of_nonneg_right (hd i x hx j) (abs_nonneg _))
-  have herr := (le_abs_self _).trans ((E.weighted_pairing (y - x) (v - w)).trans
-    (mul_le_mul_of_nonneg_right hxy (E.wNorm_nonneg _)))
-  change M.cost a + M.discount * (V.translate p).support v -
-    (M.cost a + M.discount * (V.translate p).support w) ≤ _
-  rw [hmax]
-  calc
-    _ ≤ M.discount * rowDot (p + y) (v - w) := by
-      rw [rowDot_sub_right]
-      linarith only [mul_le_mul_of_nonneg_left ((V.translate p).dot_le_support w
-        (p := p + y) ⟨y, hy, rfl⟩) M.discount_nonneg]
-    _ = M.discount * rowDot (p + x) (v - w) + M.discount * rowDot (y - x) (v - w) := by
-      rw [rowDot_add_left, rowDot_add_left, rowDot_sub_left]; ring
-    _ ≤ _ := add_le_add hrow ((mul_le_mul_of_nonneg_left herr M.discount_nonneg).trans_eq (by ring))
-
 /-- Theorem 4.3 with the sum of the two moduli and the weighted RMS row bound. -/
 theorem weighted_bellman_lipschitz (ha : 0 ≤ α) (hd : E.Dominates C π α)
     (hb : E.RowBounds C π b) (v w : StateValues S) :
     E.wNorm (M.bellmanPolicy C.proxyOffsets π v - M.bellmanPolicy C.proxyOffsets π w) ≤
-      (α + M.discount * E.wNorm b) * E.wNorm (v - w) := by
-  let y := fun i => ∑ j, E.kernel i j * |(v - w) j|
-  have hscale := mul_nonneg M.discount_nonneg (E.wNorm_nonneg (v - w))
-  calc
-    _ ≤ E.wNorm (α • y + (M.discount * E.wNorm (v - w)) • b) := by
-      apply E.wNorm_mono
-      intro i
-      simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, abs_le]
-      have hr := E.weighted_diff_le hd hb w v i
-      have he : E.wNorm (w - v) = E.wNorm (v - w) := by
-        rw [← neg_sub v w, wNorm, map_neg, norm_neg, wNorm]
-      rw [he] at hr
-      simp only [Pi.sub_apply, abs_sub_comm (w _) (v _)] at hr
-      refine ⟨?_, E.weighted_diff_le hd hb v w i⟩
-      unfold y
-      simp only [Pi.sub_apply]
-      linarith only [hr]
-    _ ≤ _ := by
-      apply (E.wNorm_add_le _ _).trans
-      rw [E.wNorm_smul ha, E.wNorm_smul hscale]
-      have hy : E.wNorm y ≤ E.wNorm (v - w) := E.kernel_abs_nonexpansive _
-      linarith only [mul_le_mul_of_nonneg_left hy ha]
+      (α + M.discount * E.wNorm b) * E.wNorm (v - w) :=
+  E.column_lipschitz ha (E.columns_of_domination ha hd) hb v w
 
 /-- Weighted target error at a common input. -/
 theorem weighted_target_error (hb : E.RowBounds C π b) (v : StateValues S) :
@@ -193,10 +131,10 @@ theorem projected_iteration (K : Submodule ℝ (StateValues S)) (ha : 0 ≤ α)
 
 variable [Fintype A]
 
-/-- Corollary 4.4. The projection residual is orthogonal to the projected target error;
-retain the squared estimate as well as a direct error bound. -/
-theorem projected_error (K : Submodule ℝ (StateValues S)) (ha : 0 ≤ α)
-    (hd : E.Dominates C π α) (hb : E.RowBounds C π b) (hk : α + M.discount * E.wNorm b < 1)
+/-- The projection residual is orthogonal to the projected target error. The column
+condition alone suffices for both the squared and direct error bounds. -/
+theorem column_projected_error (K : Submodule ℝ (StateValues S)) (ha : 0 ≤ α)
+    (hd : E.ColumnBound C π α) (hb : E.RowBounds C π b) (hk : α + M.discount * E.wNorm b < 1)
     {u : StateValues S} (hu : IsFixedPt (E.projectedStep C π K) u) : (
     let v := C.policyValue π
     let k := α + M.discount * E.wNorm b
@@ -211,7 +149,7 @@ theorem projected_error (K : Submodule ℝ (StateValues S)) (ha : 0 ≤ α)
   have ht : E.wNorm (T u - v) ≤ k * E.wNorm (u - v) + δ := by
     rw [← sub_add_sub_cancel (T u) (T v) v]
     apply (E.wNorm_add_le _ _).trans
-    refine add_le_add (E.weighted_bellman_lipschitz ha hd hb u v) ?_
+    refine add_le_add (E.column_lipschitz ha hd hb u v) ?_
     have h := E.weighted_target_error hb v
     rw [show M.bellmanPolicy C.trueOffsets π v = v from (C.policyValue_fixed π).eq] at h
     exact h
@@ -235,6 +173,42 @@ theorem projected_error (K : Submodule ℝ (StateValues S)) (ha : 0 ≤ α)
       rw [← neg_sub v (E.project K v), wNorm, map_neg, norm_neg, wNorm]] at hr
     rw [le_div_iff₀ (sub_pos.mpr hk)]
     linarith only [hr, h]
+
+/-- Solving the squared projection estimate preserves the square-root denominator
+on the approximation term even in the presence of mismatch. -/
+theorem mixed_projection_bound {k e δ r : ℝ} (hk : 0 ≤ k) (hk₁ : k < 1)
+    (hδ : 0 ≤ δ) (hr : 0 ≤ r) (he : e ^ 2 ≤ (k * e + δ) ^ 2 + r ^ 2) : (
+    let t := (k * δ + Real.sqrt (δ ^ 2 + (1 - k ^ 2) * r ^ 2)) / (1 - k ^ 2)
+    e ≤ t ∧ t ≤ δ / (1 - k) + r / Real.sqrt (1 - k ^ 2)) := by
+  have hp : 0 < 1 - k ^ 2 := by nlinarith
+  have hs : ((1 - k ^ 2) * e - k * δ) ^ 2 ≤ δ ^ 2 + (1 - k ^ 2) * r ^ 2 := by
+    linarith only [mul_le_mul_of_nonneg_left he hp.le]
+  have hb : (1 - k ^ 2) * e - k * δ ≤ Real.sqrt (δ ^ 2 + (1 - k ^ 2) * r ^ 2) :=
+    (le_abs_self _).trans (by rw [← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt hs)
+  dsimp only
+  constructor
+  · rw [le_div_iff₀ hp]; linarith only [hb]
+  · rw [div_le_iff₀ hp, add_mul, show δ / (1 - k) * (1 - k ^ 2) = δ * (1 + k) by
+      rw [show 1 - k ^ 2 = (1 - k) * (1 + k) by ring, ← mul_assoc, div_mul_cancel₀ _ (sub_pos.mpr hk₁).ne'],
+      show r / Real.sqrt (1 - k ^ 2) * (1 - k ^ 2) = r * Real.sqrt (1 - k ^ 2) by
+        rw [div_mul_eq_mul_div, div_eq_iff (Real.sqrt_pos.mpr hp).ne',
+          mul_assoc, ← sq, Real.sq_sqrt hp.le]]
+    have h : Real.sqrt (δ ^ 2 + (1 - k ^ 2) * r ^ 2) ≤ δ + Real.sqrt (1 - k ^ 2) * r := by
+      rw [Real.sqrt_le_iff, add_sq, mul_pow, Real.sq_sqrt hp.le]
+      exact ⟨by positivity, by linarith only [mul_nonneg hδ (mul_nonneg (Real.sqrt_nonneg (1 - k ^ 2)) hr)]⟩
+    linarith only [h]
+
+/-- Corollary 4.4 under selected-row domination, retaining the squared estimate. -/
+theorem projected_error (K : Submodule ℝ (StateValues S)) (ha : 0 ≤ α)
+    (hd : E.Dominates C π α) (hb : E.RowBounds C π b) (hk : α + M.discount * E.wNorm b < 1)
+    {u : StateValues S} (hu : IsFixedPt (E.projectedStep C π K) u) : (
+    let v := C.policyValue π
+    let k := α + M.discount * E.wNorm b
+    let δ := M.discount * E.wNorm b * E.wNorm v
+    let r := E.wNorm (v - E.project K v)
+    E.wNorm (u - v) ^ 2 ≤ (k * E.wNorm (u - v) + δ) ^ 2 + r ^ 2 ∧
+    E.wNorm (u - v) ≤ (δ + r) / (1 - k)) :=
+  E.column_projected_error K ha (E.columns_of_domination ha hd) hb hk hu
 
 /-- Specialization to the paper's maximum discrepancy and original denominator. -/
 theorem paper_projected_error (K : Submodule ℝ (StateValues S)) (ha : 0 ≤ α)
