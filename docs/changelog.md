@@ -13,6 +13,12 @@ Newest first. Add an item in the same pull request as the change it describes.
 ## 2026-12-20
 
 - [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  proves the trajectory minimax result cited as Theorem 2.2 for separately selectable
+  transition rows, including full state histories. A coupled example gives cost $1/4$
+  instead of the row-wise prediction $1/2$. The sampled Q-learning value guarantee now
+  allows switching among sufficiently late greedy actions on fresh trajectories.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
   proves almost-sure convergence of synchronous sampled Q-learning in Theorem 3.3 and an
   eventual guarantee for every greedy selector. The same proof gives corrected sampled
   SARSA and finite forward TD results. With independent draws and harmonic steps, a

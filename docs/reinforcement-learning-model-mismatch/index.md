@@ -10,8 +10,10 @@ numbering:
 :::{note}
 This entry formalizes results of *Reinforcement Learning under Model Mismatch* by Aurko Roy,
 Huan Xu, and Sebastian Pokutta [@roy2017reinforcement]: Lemma 3.2, Theorem 3.3 for synchronous
-simulator samples, and the deterministic content of Remarks 3.4–3.5. For a fixed policy it
-also treats weighted projection (Lemma 4.2, Theorem 4.3 and Corollary 4.4). It gives
+simulator samples, and the deterministic content of Remarks 3.4–3.5. It also proves the
+trajectory minimax result credited there to Arnab Nilim and Laurent El Ghaoui (Theorem 2.2)
+under rectangular uncertainty. For a fixed policy it treats weighted projection
+(Lemma 4.2, Theorem 4.3 and Corollary 4.4). It gives
 counterexamples and corrected sampled results for Corollary 3.6 and Theorem 3.9. In
 Section 4.2 it checks a corrected directional form of Lemma 4.5 and examines the formulas
 used in Theorem 4.6 and Corollary 4.7. Result numbers refer to arXiv v2.
@@ -20,6 +22,15 @@ used in Theorem 4.6 and Corollary 4.7. Result numbers refer to arXiv v2.
 :::{admonition} Errata
 :class: warning
 
+- **Section 2 (nonstationary policies).** The continuation in the first recurrence must
+  use the [remaining policy](#thm-reinforcement-learning-model-mismatch-recursion), not
+  restart the sequence at its first action. [One state](#ex-reinforcement-learning-model-mismatch-clock)
+  already distinguishes the two values.
+- **Theorem 2.2 (scope of the restatement).** To use the row-wise Bellman formula, allow
+  the maximizing rows to be chosen together, as in the state-action model used later.
+  Projecting an arbitrary set of transition matrices onto individual rows can enlarge
+  nature's choices. The [coupled example](#ex-reinforcement-learning-model-mismatch-hull)
+  separates the two evaluations, not the two orders of play.
 - **Proof of Theorem 3.3 (support differences).** The absolute difference of two support values
   need not be bounded by the absolute support value of the difference. For instance, on the
   two-coordinate simplex, $v=(0,0)$ and $w=(0,1)$ give a left side of $1$ and a right side of $0$.
@@ -323,6 +334,223 @@ For the safe action at zero the support of the proxy offsets at $v^\star$ is zer
 $|Q^{\rm nom}(0,\mathrm{safe})-Q^\star(0,\mathrm{safe})|=m/4>0$.
 ```
 
+## Expected costs and minimax on trajectories
+
+The true Bellman evaluations above have a trajectory interpretation. At state $s$ with
+public memory $k$, the agent chooses $a=\pi(s,k)$ and nature supplies a kernel $\tau(k)$.
+Its row for $(s,a)$ must belong to $p_{s,a}+U_{s,a}$. The next state $j$ is drawn from
+this row and the new memory is $b(s,k)$. Nature can prescribe a different row for each
+state and action, without seeing the future draw. This is **rectangular uncertainty**.
+
+Both strategies are deterministic. Taking $k$ to be the time and incrementing it gives
+exactly the policy sequences in Section 2. Alternatively, keep the list of past states
+in reverse order and prepend $s$ at each step. This allows both strategies to use the
+whole state history. The proofs work for any countable memory set $K$ and update $b$.
+
+### From draws to an infinite return
+
+Write $H_n$ for the current state and memory, starting at $h$. More generally, the
+following results apply to any countable information state, with finite observation law
+$p_h$ and deterministic update $D(h,j)$. In the game $D((s,k),j)=(j,b(s,k))$. Use the
+[product construction](#thm-reinforcement-learning-model-mismatch-product-law) to supply
+one draw for each time and possible information state. At step $n$ only the draw indexed
+by $H_n$ is used. Write $Pv(h)=\sum_j p_h(j)v(D(h,j))$.
+
+```{prf:lemma} The row selected by the realized history
+:label: lem-reinforcement-learning-model-mismatch-path
+:nonumber:
+
+For bounded $v$, the conditional expectation of $v(H_{n+1})-Pv(H_n)$ given all draws
+strictly before step $n$ is zero almost surely.
+```
+
+Indeed $H_n$ is already known. On each event $H_n=i$ use the conditional law for the
+fixed row $i$. There are only countably many such events.
+
+```{prf:theorem} Integrability and expected discounted cost
+:label: thm-reinforcement-learning-model-mismatch-discounted
+:nonumber:
+
+If $|g|\le G$, the infinite discounted return is integrable. Its expectation satisfies
+$$
+ J(h)=\mathbb E_h\!\left[\sum_{n\ge0}\vartheta^n g(H_n)\right]
+     =\sum_{n\ge0}\vartheta^n\mathbb E_h[g(H_n)],\qquad
+ |J(h)|\le G/(1-\vartheta).
+$$
+```
+
+```{prf:theorem} Performance difference for a bounded potential
+:label: thm-reinforcement-learning-model-mismatch-performance
+:nonumber:
+
+For bounded $g,v$,
+$$
+ J(h)-v(h)=\lim_{N\to\infty}\sum_{n=0}^{N-1}\vartheta^n
+ \mathbb E_h\!\left[g(H_n)+\vartheta Pv(H_n)-v(H_n)\right].
+$$
+```
+
+Replacing the expected continuation by the expected next potential makes the sum
+telescope. The terminal term has absolute value at most $\vartheta^N\sup_i|v(i)|$.
+
+```{prf:corollary} Comparing the whole return
+:label: cor-reinforcement-learning-model-mismatch-payoff-order
+:nonumber:
+
+Under the same boundedness hypotheses, $g+\vartheta Pv\le v$ implies $J\le v$.
+Reversing the one-step inequality gives $v\le J$.
+```
+
+### Nonstationary continuation and stationary evaluations
+
+In the game write $J_{\pi,\tau}$ for this expectation with $g(s,k)=c(s,\pi(s,k))$.
+
+```{prf:theorem} The continuation uses the updated memory
+:label: thm-reinforcement-learning-model-mismatch-recursion
+:nonumber:
+
+For every pair of strategies and $a=\pi(s,k)$,
+$$
+ J_{\pi,\tau}(s,k)=c(s,a)+\vartheta\sum_j
+ \tau(k)_{s,a}(j)J_{\pi,\tau}(j,b(s,k)).
+$$
+```
+
+```{prf:example} Resetting the policy clock changes the answer
+:label: ex-reinforcement-learning-model-mismatch-clock
+:nonumber:
+
+In one state with discount $1/2$, take the free action once, then always pay one. The
+total discounted cost from the start is $1$. From the next step, discounting afresh,
+it is $2$. Resetting the policy would incorrectly give $1=0+(1/2)\cdot1$.
+```
+
+```{prf:lemma} Simultaneous maximizing rows
+:label: lem-reinforcement-learning-model-mismatch-kernel
+:nonumber:
+
+For every state vector $v$ there is one admissible kernel $P$ with
+$P_{s,a}^{\mathsf T}v=\sigma_{p_{s,a}+U_{s,a}}(v)$ for every $(s,a)$.
+```
+
+```{prf:theorem} The true value of a stationary policy
+:label: thm-reinforcement-learning-model-mismatch-policy-trajectory
+:nonumber:
+
+For a stationary policy $\pi$, $v_\pi(s)=\max_\tau J_{\pi,\tau}(s,k)$. One stationary
+kernel attains this maximum for every initial state and memory.
+```
+
+```{prf:theorem} A prescribed first action
+:label: thm-reinforcement-learning-model-mismatch-q-trajectory
+:nonumber:
+
+Start with a memory marker $k_0$ never produced by $b$ (for example, time zero). Take
+$a$ at that marker and then follow the stationary policy $\pi$. The maximum expected
+cost is $Q^\pi(s,a)$. One stationary kernel works for all initial states and first actions.
+```
+
+Choose the maximizing rows at $v_\pi$. The same rows maximize the first-step continuation
+and the continuation at every later step. This is why the policy comparisons above
+control actual worst-case expected costs.
+
+### Attainment and the two orders of play
+
+```{prf:theorem} Nature's best response
+:label: thm-reinforcement-learning-model-mismatch-nature-response
+:nonumber:
+
+For any $\pi$, one strategy of nature attains $W_\pi(s,k)=\max_\tau J_{\pi,\tau}(s,k)$
+for every $(s,k)$. For $a=\pi(s,k)$ this value satisfies
+$$
+ W_\pi(s,k)=c(s,a)+\vartheta\sigma_{p_{s,a}+U_{s,a}}(W_\pi(\cdot,b(s,k))).
+$$
+```
+
+```{prf:theorem} The agent's best response
+:label: thm-reinforcement-learning-model-mismatch-agent-response
+:nonumber:
+
+For any $\tau$, one agent strategy attains $\min_\pi J_{\pi,\tau}(s,k)$ for every
+initial state and memory.
+```
+
+The strategy sets need not be finite. For either response, solve a Bellman equation
+on bounded functions of $(s,k)$. Comparing at a common action and probability row gives
+contraction factor $\vartheta$. Choose maximizers or minimizers at the resulting fixed
+point and apply the return comparison in both directions.
+
+```{prf:theorem} Stationary saddle against strategies with memory
+:label: thm-reinforcement-learning-model-mismatch-saddle
+:nonumber:
+
+For every stationary selector $\pi^\star$ greedy at $Q^\star$, there is a stationary
+kernel $P^\star$ such that at every $(s,k)$ and for all $\pi,\tau$,
+$$
+ J_{\pi^\star,\tau}(s,k)\le v^\star(s)\le J_{\pi,P^\star}(s,k).
+$$
+```
+
+Take the rows maximizing the continuation at $v^\star$. Against this kernel no action
+can improve on the action minimum. Conversely, even nature with memory cannot exceed
+the true evaluation of the stationary greedy selector.
+
+```{prf:theorem} Trajectory minimax under rectangular uncertainty
+:label: thm-reinforcement-learning-model-mismatch-minimax
+:enumerator: 2.2
+
+For each initial state and memory,
+$$
+ \min_\pi\max_\tau J_{\pi,\tau}(s,k)=v^\star(s)
+ =\max_\tau\min_\pi J_{\pi,\tau}(s,k).
+$$
+```
+
+```{prf:corollary} Bellman recursion at the minimax value
+:label: cor-reinforcement-learning-model-mismatch-trajectory-bellman
+:nonumber:
+
+Fix any initial memory. At the minimax value vector $v$ the row evaluations
+$c(s,a)+\vartheta\sigma_{p_{s,a}+U_{s,a}}(v)$ equal $Q^\star(s,a)$. Their minimum
+over actions is $v(s)$.
+```
+
+### Why the row assumption matters
+
+Consider a one-action model at discount $1/2$. State zero splits equally between states
+one and two. Each allowed matrix sends one of these states to the costly absorbing state
+four and the other to the free absorbing state three. The two matrices exchange the
+assignments. Only state four costs one per step; all other costs are zero.
+
+```{prf:lemma} The individual row sets
+:label: lem-reinforcement-learning-model-mismatch-projected-rows
+:nonumber:
+
+The constructed rectangular model has, at every state, exactly the rows obtained by
+projecting the two allowed matrices onto that state.
+```
+
+```{prf:example} Choosing a whole matrix at each time
+:label: ex-reinforcement-learning-model-mismatch-coupled
+:nonumber:
+
+For every time-indexed sequence of the two matrices the expected cost from zero is $1/4$.
+```
+
+```{prf:example} Maximizing the rows separately
+:label: ex-reinforcement-learning-model-mismatch-hull
+:nonumber:
+
+The row-wise robust Bellman value from zero is $1/2$, exceeding the cost of every such
+matrix sequence by $1/4$.
+```
+
+With a matrix fixed for each time, the choice cannot depend on which branch the initial
+draw took. Half the probability reaches state four after two steps. Selecting rows
+separately sends **both** branches there. This is not a counterexample
+to minimax equality: there is only one agent action. It concerns which model the row-wise
+Bellman formula evaluates.
+
 ## Synchronous sampled Q-learning
 
 Hold the table $Q$ fixed before sampling. The target for next state $j$ is
@@ -416,6 +644,33 @@ require convergence of a sequence of action choices.
 With discrepancy bound zero, $Q_n\to Q^\star$ almost surely. From some finite random time
 onward **every** greedy selector has exactly optimal true stationary value.
 ```
+
+### Switching among late greedy actions
+
+```{prf:theorem} The supersolution comparison with memory
+:label: thm-reinforcement-learning-model-mismatch-switching
+:nonumber:
+
+If $Bu\le u$ and $\pi(s,k)$ minimizes $u(s,\cdot)$ at every $(s,k)$, then
+$v^\star(s)\le W_\pi(s,k)\le V_u(s)$. The action need not be constant at a given state.
+```
+
+```{prf:corollary} Deployment after sampled Q-learning
+:label: cor-reinforcement-learning-model-mismatch-deployment
+:nonumber:
+
+Under the sampled Q-learning hypotheses above, almost surely there is an $N$ such that
+for **every** strategy $\pi$ choosing at each $(s,k)$ an action greedy at $s$ for some
+$Q_n$ with $n\ge N$,
+$$
+ v^\star(s)\le W_\pi(s,k)\le v^\star(s)+E.
+$$
+The choice of $n$ may depend on the state and memory.
+```
+
+Fix the training outcome, then evaluate on fresh trajectories. All these actions minimize
+$\widehat Q$ in their respective states, so they share a single supersolution. This is not
+an online guarantee for a trajectory reused to train the tables.
 
 ### Why the stochastic iteration converges
 
@@ -1071,6 +1326,13 @@ $t=0$ for every fast weight. Yet the derivative of $(t-(1/2+t/2))^2$ there is $-
 :::{admonition} Stronger than the paper
 :class: tip
 
+- The [saddle](#thm-reinforcement-learning-model-mismatch-saddle) and
+  [minimax identity](#thm-reinforcement-learning-model-mismatch-minimax) allow both
+  strategies to use full state histories, not just time and the current state. The
+  [maximizing](#thm-reinforcement-learning-model-mismatch-nature-response) and
+  [minimizing](#thm-reinforcement-learning-model-mismatch-agent-response) responses work
+  simultaneously from every start. The [coupled model](#ex-reinforcement-learning-model-mismatch-hull)
+  quantifies the effect of dropping the joint row constraint.
 - The [one-sided fixed-point comparison](#thm-reinforcement-learning-model-mismatch-order)
   does not need monotonicity of the proxy. This yields a [separate greedy-policy value bound](#thm-reinforcement-learning-model-mismatch-policy-loss)
   with one copy of the sup-norm table error in the numerator.
@@ -1082,7 +1344,9 @@ $t=0$ for every fast weight. Yet the derivative of $(t-(1/2+t/2))^2$ there is $-
 - The [sampled theorem](#thm-reinforcement-learning-model-mismatch-sampled-limit) gives the
   sharper policy bound for **all** sufficiently late greedy choices, even at ties. With
   [no mismatch](#cor-reinforcement-learning-model-mismatch-sampled-exact), their values are
-  eventually exactly optimal. The [general convergence result](#thm-reinforcement-learning-model-mismatch-oracle)
+  eventually exactly optimal. On fresh trajectories the
+  [deployment bound](#cor-reinforcement-learning-model-mismatch-deployment) even permits
+  switching among late tables using the history. The [general convergence result](#thm-reinforcement-learning-model-mismatch-oracle)
   needs only contraction toward the limit, no a priori iterate bound and no independence
   across coordinates.
 - The [two-state family](#ex-reinforcement-learning-model-mismatch-nominal) quantifies the true
@@ -1122,17 +1386,21 @@ $t=0$ for every fast weight. Yet the derivative of $(t-(1/2+t/2))^2$ there is $-
 
 **Differences from the paper.** Nonempty compact row sets make attainment explicit. The
 finite-dimensional discrepancy can equivalently be supplied through comparison witnesses.
-Stationary policy value means the fixed point of the true policy's Bellman map. We distinguish
-its first-action table from the learned proxy table. Sampled results use synchronous
-updates, explicit conditional row laws, a deterministic start and deterministic steps.
+The trajectory game explicitly assumes rectangular true rows and deterministic strategies
+with public memory. The stationary Bellman evaluation equals the attained worst-case
+expected return. We distinguish its first-action table from the learned proxy table.
+Sampled training results use synchronous updates, explicit conditional row laws, a
+deterministic start and deterministic steps.
 The [independent construction](#thm-reinforcement-learning-model-mismatch-product-law)
 is one realization, not an independence assumption. For SARSA, deployment means taking
 a greedy action without the training coin.
 
 ## Coverage
 
-The entry checks Lemma 3.2, synchronous sampled Theorem 3.3 and the deterministic claims
-of Remarks 3.4–3.5 with the corrections above. For Corollary 3.6 and Theorem 3.9 it checks
+The entry checks the cited Theorem 2.2 for rectangular uncertainty, not arbitrary coupled
+matrices or randomized strategies. It checks Lemma 3.2, synchronous sampled Theorem 3.3
+and the deterministic claims of Remarks 3.4–3.5 with the corrections above. For
+Corollary 3.6 and Theorem 3.9 it checks
 counterexamples and replacement almost-sure results for fixed exploration and finite
 forward traces. The SARSA counterexamples distinguish a shifted table from a strictly
 worse greedy policy, and include a concrete run with independent draws. The results do
@@ -1142,8 +1410,8 @@ projection for a fixed policy, not sampled LSTD, LSPE, projected TD or an outer
 policy-improvement loop. Section 4.2 covers a corrected directional Lemma 4.5, finite-law
 mean identities and explicit checks of the printed formulas. It does not formalize the
 projected ODE, two-timescale convergence in Theorem 4.6 or Corollary 4.7, or convergence
-to local minima. The trajectory-based minimax theorem cited in Section 2, executable
-simulators, oracle costs and experiments are also outside this coverage.
+to local minima. Executable simulators, oracle costs and experiments are also outside
+this coverage.
 
 ## Lean statements
 

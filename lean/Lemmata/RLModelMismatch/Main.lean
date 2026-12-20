@@ -11,6 +11,8 @@ public import Lemmata.RLModelMismatch.Proof.TraceExample
 public import Lemmata.RLModelMismatch.Proof.Directions
 public import Lemmata.RLModelMismatch.Proof.ExplorationLoss
 public import Lemmata.RLModelMismatch.Proof.SampledTrace
+public import Lemmata.RLModelMismatch.Proof.Deployment
+public import Lemmata.RLModelMismatch.Proof.Coupled
 
 @[expose] public section
 
