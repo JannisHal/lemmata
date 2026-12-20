@@ -18,7 +18,8 @@ abstract: >-
   We construct trajectory costs as integrals of infinite sums, derive a performance
   difference identity and separate monotone Bellman comparisons from sampling.
   The stochastic approximation results allow centered noise with linear growth,
-  contraction toward a specified point in a linearly equivalent norm, and drift on
+  adaptive observation laws and vanishing coordinate masses, contraction toward a
+  specified point in a linearly equivalent norm, and drift on
   an invariant affine space. A logarithmic energy argument proves simultaneous slow
   convergence and fast tracking on separate clocks, without assumed boundedness.
   For a projected slow step on a compact convex set we prove almost-sure boundedness
@@ -159,6 +160,10 @@ exports:
     kind: theorem
     page: index.md
     label: lem-reinforcement-learning-core-recurrent
+  - name: Lemmata.RL.SampleRun.adaptive_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-adaptive
   - name: Lemmata.RL.drift_relaxation
     kind: theorem
     page: index.md

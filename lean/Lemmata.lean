@@ -3670,6 +3670,7 @@ public import Lemmata.PlanarSteinerXC.Radial
 public import Lemmata.PlanarSteinerXC.RadialFaces
 public import Lemmata.PlanarSteinerXC.Statement
 public import Lemmata.PlanarSteinerXC.TwoTerminal
+public import Lemmata.RL.Adaptive
 public import Lemmata.RL.AffineDrift
 public import Lemmata.RL.Approximation
 public import Lemmata.RL.AsyncPath
@@ -3709,6 +3710,8 @@ public import Lemmata.RLModelMismatch.Proof.Coupled
 public import Lemmata.RLModelMismatch.Proof.Deployment
 public import Lemmata.RLModelMismatch.Proof.Directions
 public import Lemmata.RLModelMismatch.Proof.DriftLimit
+public import Lemmata.RLModelMismatch.Proof.Episode
+public import Lemmata.RLModelMismatch.Proof.EpisodeLimit
 public import Lemmata.RLModelMismatch.Proof.Example
 public import Lemmata.RLModelMismatch.Proof.ExplorationLoss
 public import Lemmata.RLModelMismatch.Proof.FiniteSampling
@@ -3717,6 +3720,7 @@ public import Lemmata.RLModelMismatch.Proof.GTDExample
 public import Lemmata.RLModelMismatch.Proof.GTDLimit
 public import Lemmata.RLModelMismatch.Proof.GTDRegular
 public import Lemmata.RLModelMismatch.Proof.Game
+public import Lemmata.RLModelMismatch.Proof.GeometricEpisode
 public import Lemmata.RLModelMismatch.Proof.GradientFit
 public import Lemmata.RLModelMismatch.Proof.GradientLimit
 public import Lemmata.RLModelMismatch.Proof.GradientSample
@@ -3730,6 +3734,7 @@ public import Lemmata.RLModelMismatch.Proof.Nonlinear
 public import Lemmata.RLModelMismatch.Proof.ODEExample
 public import Lemmata.RLModelMismatch.Proof.Online
 public import Lemmata.RLModelMismatch.Proof.OnlineLoss
+public import Lemmata.RLModelMismatch.Proof.Overlap
 public import Lemmata.RLModelMismatch.Proof.Pathwise
 public import Lemmata.RLModelMismatch.Proof.Policy
 public import Lemmata.RLModelMismatch.Proof.Process
@@ -3749,6 +3754,7 @@ public import Lemmata.RLModelMismatch.Proof.Sampling
 public import Lemmata.RLModelMismatch.Proof.Sarsa
 public import Lemmata.RLModelMismatch.Proof.ScalarEscape
 public import Lemmata.RLModelMismatch.Proof.SparseClock
+public import Lemmata.RLModelMismatch.Proof.StoppedExample
 public import Lemmata.RLModelMismatch.Proof.TDCFailure
 public import Lemmata.RLModelMismatch.Proof.Trace
 public import Lemmata.RLModelMismatch.Proof.TraceExample

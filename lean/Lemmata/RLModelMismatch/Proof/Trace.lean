@@ -80,32 +80,22 @@ lemma proxy_policy_lipschitz (π : S → A) {β : ℝ} (hβ : 0 ≤ β) (hnear :
     (fun i _ h => (C.trueOffsets i).translate_proxy_mass (C.proxyOffsets i) (M.nominal i)
       (C.true_prob i) (hnear i) h) π x y
 
-/-- A scale-invariant sufficient condition for finite forward mean updates. The
-limit is the one-step proxy fixed point, so trace length does not enter the bias. -/
-theorem forward_mean_limit (π : S → A) (Z : ForwardTail S) {β : ℝ}
-    (hβ : 0 ≤ β) (hnear : C.MismatchBound β)
-    (hsmall : M.discount * (1 + β) + (1 + M.discount * (1 + β)) * Z.mass < 1) : (
+/-- Once a proxy contraction modulus is established, the bias involves only
+one application of the mismatch estimate at the true policy value. -/
+lemma proxy_policy_solution (π : S → A) {β k : ℝ} (hβ : 0 ≤ β) (hnear : C.MismatchBound β)
+    (hk : 0 ≤ k) (hk₁ : k < 1) (hl : ∀ x y, ‖M.bellmanPolicy C.proxyOffsets π x -
+      M.bellmanPolicy C.proxyOffsets π y‖ ≤ k * ‖x-y‖) : (
     let T := M.bellmanPolicy C.proxyOffsets π
-    ∃ v, IsFixedPt T v ∧ IsFixedPt (Z.step T) v ∧
-      ‖v - C.policyValue π‖ ≤ M.discount * β * ‖C.policyValue π‖ / (1 - M.discount * (1 + β)) ∧
-      ∀ (x : ℕ → StateValues S) (a : ℕ → ℝ), (∀ n, 0 ≤ a n) → (∀ n, a n ≤ 1) →
-        Tendsto (fun n => ∑ i ∈ Finset.range n, a i) atTop atTop →
-        (∀ n, x (n + 1) = (1 - a n) • x n + a n • Z.step T (x n)) →
-        Tendsto x atTop (𝓝 v)) := by
-  let k := M.discount * (1 + β)
-  let T := M.bellmanPolicy C.proxyOffsets π
-  have hk : 0 ≤ k := mul_nonneg M.discount_nonneg (by positivity)
-  have ht := mul_nonneg (add_nonneg zero_le_one hk) Z.mass_nonneg
-  have hk₁ : k < 1 := lt_of_le_of_lt (le_add_of_nonneg_right ht) hsmall
-  have hl := C.proxy_policy_lipschitz π hβ hnear
+    ∃ v, IsFixedPt T v ∧ (∀ w, IsFixedPt T w → w = v) ∧
+      ‖v-C.policyValue π‖ ≤ M.discount*β*‖C.policyValue π‖/(1-k)) := by
+  intro T
   have hc : ContractingWith (⟨k, hk⟩ : NNReal) T := by
     refine ⟨hk₁, LipschitzWith.of_dist_le_mul fun x y => ?_⟩
     rw [dist_eq_norm, dist_eq_norm]
     exact hl x y
   let v := hc.fixedPoint T
   have hv : IsFixedPt T v := hc.fixedPoint_isFixedPt
-  refine ⟨v, hv, Z.step_fixed hv, ?_, relaxed_contraction_limit (add_nonneg hk ht) hsmall
-    (Z.step_lipschitz hl) (Z.step_fixed hv)⟩
+  refine ⟨v,hv,fun _ hw => hc.fixedPoint_unique hw,?_⟩
   rw [← dist_eq_norm, dist_comm]
   apply (hc.dist_le_of_fixedPoint _ hv).trans
   apply (div_le_div_iff_of_pos_right (sub_pos.mpr hk₁)).mpr
@@ -123,6 +113,27 @@ theorem forward_mean_limit (π : S → A) (Z : ForwardTail S) {β : ℝ}
   obtain ⟨hl', hu⟩ := (C.trueOffsets (i, π i)).support_gap _ (C.true_subset_proxy _) (hnear _) u
   rw [Pi.sub_apply, Real.norm_eq_abs, he, abs_of_nonneg (mul_nonneg M.discount_nonneg hl'), mul_assoc]
   exact mul_le_mul_of_nonneg_left hu M.discount_nonneg
+
+/-- A scale-invariant sufficient condition for finite forward mean updates. The
+limit is the one-step proxy fixed point, so trace length does not enter the bias. -/
+theorem forward_mean_limit (π : S → A) (Z : ForwardTail S) {β : ℝ}
+    (hβ : 0 ≤ β) (hnear : C.MismatchBound β)
+    (hsmall : M.discount * (1 + β) + (1 + M.discount * (1 + β)) * Z.mass < 1) : (
+    let T := M.bellmanPolicy C.proxyOffsets π
+    ∃ v, IsFixedPt T v ∧ IsFixedPt (Z.step T) v ∧
+      ‖v - C.policyValue π‖ ≤ M.discount * β * ‖C.policyValue π‖ / (1 - M.discount * (1 + β)) ∧
+      ∀ (x : ℕ → StateValues S) (a : ℕ → ℝ), (∀ n, 0 ≤ a n) → (∀ n, a n ≤ 1) →
+        Tendsto (fun n => ∑ i ∈ Finset.range n, a i) atTop atTop →
+        (∀ n, x (n + 1) = (1 - a n) • x n + a n • Z.step T (x n)) →
+        Tendsto x atTop (𝓝 v)) := by
+  let k := M.discount * (1 + β)
+  have hk : 0 ≤ k := mul_nonneg M.discount_nonneg (by positivity)
+  have ht := mul_nonneg (add_nonneg zero_le_one hk) Z.mass_nonneg
+  have hk₁ : k < 1 := lt_of_le_of_lt (le_add_of_nonneg_right ht) hsmall
+  have hl := C.proxy_policy_lipschitz π hβ hnear
+  obtain ⟨v,hv,_,he⟩ := C.proxy_policy_solution π hβ hnear hk hk₁ hl
+  exact ⟨v, hv, Z.step_fixed hv, he, relaxed_contraction_limit (add_nonneg hk ht) hsmall
+    (Z.step_lipschitz hl) (Z.step_fixed hv)⟩
 
 end Uncertainty
 end

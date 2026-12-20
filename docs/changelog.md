@@ -12,6 +12,12 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-20
 
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  proves almost-sure convergence for bounded stopped TD episodes, including every-visit
+  and restart traces, under an overlap test on the transition rows. The
+  [core](reinforcement-learning-core/index.md#thm-reinforcement-learning-core-adaptive)
+  allows adaptive observation laws and coordinate steps with no positive lower bound.
+
 - [Reinforcement learning: the core](reinforcement-learning-core/index.md) proves
   fast tracking and attraction to stationary points for projected two-timescale updates.
   The [model mismatch formalization](reinforcement-learning-model-mismatch/index.md)

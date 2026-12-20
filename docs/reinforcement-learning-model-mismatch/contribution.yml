@@ -12,7 +12,7 @@ note: >-
   of Lemma 4.2, Theorem 4.3 and Corollary 4.4. Extends these to projected and ordinary
   linear TD(0), including rank-deficient features. Extends tabular learning to single
   trajectories. Gives counterexamples and replacement sampled guarantees for Corollary 3.6
-  and Theorem 3.9, a corrected directional Lemma 4.5,
+  and Theorem 3.9 (including bounded stopped episodes), a corrected directional Lemma 4.5,
   and replacements for Theorem 4.6 and Corollary 4.7: two-timescale convergence
   of corrected linear GTD2 and TDC, and attraction to stationary points for the
   projected nonlinear methods, with a counterexample to stable-set attraction.
@@ -21,16 +21,15 @@ abstract: >-
   the minimax expected cost even with full state history. For signed proxy rows a
   directed discrepancy $\beta$ gives the contraction modulus $\vartheta(1+\beta)$.
   The proxy fixed point dominates the true table even without proxy monotonicity.
-  Its greedy policies lose at most the sup-norm table error in true value.
-  Under conditional simulator laws and
-  Robbins–Monro steps, Q-learning converges almost surely, synchronously or one row
-  at a time with local clocks and infinite visits. Switching among late greedy actions
-  on fresh trajectories preserves the value bound. Fixed exploration on a communicating
-  model ensures infinite visits. On the same trajectory, Q-learning can recover the
-  optimum while SARSA selects a strictly worse policy at zero mismatch. At discount
-  $1/4$ the worst-case policy error is linear in exploration.
-  A trace example diverges despite the printed test; sampled finite forward traces admit
-  a scale-invariant sufficient condition. For weighted projection, a bound on total incoming
+  Its greedy policies lose at most the sup-norm table error. Under conditional simulator
+  laws and Robbins–Monro steps, Q-learning converges almost surely, synchronously or with
+  local clocks and infinite visits. Switching among late greedy actions preserves the
+  bound on fresh trajectories. Fixed exploration on a communicating model ensures infinite
+  visits. On the same trajectory, Q-learning can recover the optimum while SARSA selects
+  a strictly worse policy at zero mismatch. At discount $1/4$ the worst-case policy error
+  is linear in exploration. TD can diverge despite the printed test. A row overlap condition
+  gives almost-sure convergence for bounded stopped episodes with every-visit or restart
+  traces and divergent effective clocks. For weighted projection, a bound on total incoming
   mass suffices. Under row domination the sharp exact-model Bellman coefficient is
   $\sqrt{\vartheta\alpha}$. With fresh transition pairs, ordinary linear TD converges
   almost surely to the nearest parameter representing the projected solution, even for
@@ -327,6 +326,66 @@ exports:
     kind: theorem
     page: index.md
     label: cor-reinforcement-learning-model-mismatch-td-zero
+  - name: Lemmata.RLModelMismatch.Episode.stopped_sum
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-stopped-sum
+  - name: Lemmata.RLModelMismatch.Episode.fixed
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-episode-fixed
+  - name: Lemmata.RLModelMismatch.Uncertainty.nominal_overlap
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-nominal-overlap
+  - name: Lemmata.RLModelMismatch.Uncertainty.overlap_of_domination
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-true-overlap
+  - name: Lemmata.RLModelMismatch.Uncertainty.overlap_solution
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-overlap-solution
+  - name: Lemmata.RLModelMismatch.Episode.cancellation
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-episode-cancel
+  - name: Lemmata.RLModelMismatch.Episode.paired_bound
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-paired-bound
+  - name: Lemmata.RLModelMismatch.Episode.contraction
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-episode-contract
+  - name: Lemmata.RLModelMismatch.Episode.adaptive_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-episode-limit
+  - name: Lemmata.RLModelMismatch.Episode.run_step
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-episode-step
+  - name: Lemmata.RLModelMismatch.Rollout.geometric_update
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-geometric-update
+  - name: Lemmata.RLModelMismatch.Rollout.geometric_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-geometric-limit
+  - name: Lemmata.RLModelMismatch.Rollout.nominal_limit
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-nominal-episode
+  - name: Lemmata.RLModelMismatch.StoppedExample.weights
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-stopped-weights
+  - name: Lemmata.RLModelMismatch.StoppedExample.independent_limit
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-stopped-limit
   - name: Lemmata.RLModelMismatch.Exploration.discrepancy_le_iff
     kind: theorem
     page: index.md

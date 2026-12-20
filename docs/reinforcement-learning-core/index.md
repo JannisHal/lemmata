@@ -18,8 +18,7 @@ Import `Lemmata.RL.Main` and use the namespace `Lemmata.RL`. Start with `MDP` fo
 finite model, `Backup` for a more general one-step evaluator, `Process` for an expected
 return, `FiniteOracle` for a sampled iteration, or `Weights` for approximation.
 For projected two-timescale updates see [`Tracking`](#thm-reinforcement-learning-core-tracking).
-The
-[model mismatch formalization](../reinforcement-learning-model-mismatch/index.md)
+The [model mismatch formalization](../reinforcement-learning-model-mismatch/index.md)
 uses these same interfaces for uncertain transitions. None of the results here requires
 confidence regions or a mismatch parameter.
 
@@ -381,6 +380,38 @@ One finite prefix suffices to discard all steps greater than one on any fully re
 Under `VisitSampling`, if $p_i(j)>0$, then almost surely on paths visiting $i$ infinitely
 often, the event $I_n=i, X_n=j$ occurs infinitely often.
 ```
+
+### Adaptive observations and effective step sizes
+
+A whole episode can update several coordinates by different amounts. Allow a recursion
+with internal state $s_n$, fixed initial state and update $s_{n+1}=T_n(s_n,j_n)$.
+The state may store the entire history. The observation $j_n$ is known at time $n+1$;
+its finite conditional law at time $n$ is $p_n(s_n)$, not necessarily constant. The
+table $x_n=u(s_n)$ is the part of the state whose convergence we want.
+
+```{prf:theorem} Adaptive contraction without division by the effective mass
+:label: thm-reinforcement-learning-core-adaptive
+:nonumber:
+
+Use a Robbins–Monro clock $a$ and assume $x_{n+1,i}=x_{n,i}+a_n g_{n,i}(s_n,j_n)$.
+For every $n,s,i,j$, with $x=u(s)$, assume $|g_{n,i}(s,j)|\le L(1+\|x\|_\infty)$.
+Suppose there are $0\le k<1$, a common target $v$, and masses
+$0\le D_{n,i}(s)\le B$ such that
+$$
+ \left|D_{n,i}(s)(x_i-v_i)+\sum_j p_n(s)_j g_{n,i}(s,j)\right|
+ \le D_{n,i}(s) k\|x-v\|_\infty.
+$$
+If almost surely $\sum_n a_n D_{n,i}(s_n)=\infty$ for every coordinate, then
+$x_n\to v$ almost surely.
+```
+
+The mass can vanish and need not be bounded below on positive steps. Center the
+**unscaled** increment $g$ first. After normalizing by the running error scale,
+the noise is bounded by $4La_n$ even if the mass is tiny. Only the mean is rewritten
+as a relaxation with step $a_nD_{n,i}$, taking zero input when the mass vanishes.
+The [separate clocks theorem](#thm-reinforcement-learning-core-async-noise) now applies
+after a finite prefix. In [stopped TD](../reinforcement-learning-model-mismatch/index.md#thm-reinforcement-learning-model-mismatch-episode-limit)
+the effective mass counts expected fresh eligibility, not the whole trace.
 
 ### Invariant affine subspaces
 

@@ -63,8 +63,8 @@ variable {D J Ω : Type*} [Fintype J] [MeasurableSpace J] [MeasurableSingletonCl
   {X : ℕ → Ω → J} {p : J → ℝ} {Q : ℕ → Ω → D} {step : ℕ → D → J → D}
 
 omit [IsProbabilityMeasure μ] in
-lemma statistic (h : SampleRun X Q step)
-    (hs : RowSampling μ ℱ (fun _ : Unit => p) (fun n ω _ => X n ω)) (n : ℕ) (f : D → ℝ) :
+lemma observed_statistic (h : SampleRun X Q step)
+    (ho : ∀ n, Measurable[ℱ (n+1)] (X n)) (n : ℕ) (f : D → ℝ) :
     StronglyMeasurable[ℱ n] (fun ω => f (Q n ω)) := by
   let past := fun n ω (t : Fin n) => X t ω
   have he (m : ℕ) (ω ω') (hp : past m ω = past m ω') : Q m ω = Q m ω' := by
@@ -76,9 +76,15 @@ lemma statistic (h : SampleRun X Q step)
   have hf : (fun ω => f (Q n ω)).FactorsThrough (past n) := fun _ _ H => congrArg f (he n _ _ H)
   obtain ⟨g,hg⟩ := (factorsThrough_iff _).mp hf
   have hm : Measurable[ℱ n] (past n) := @Measurable.of_eval _ _ _ (ℱ n) _ _ fun t =>
-    (hs.observed t ()).mono (ℱ.mono t.isLt) le_rfl
+    (ho t).mono (ℱ.mono t.isLt) le_rfl
   rw [hg]
   exact ((measurable_of_finite g).comp hm).stronglyMeasurable
+
+omit [IsProbabilityMeasure μ] in
+lemma statistic (h : SampleRun X Q step)
+    (hs : RowSampling μ ℱ (fun _ : Unit => p) (fun n ω _ => X n ω)) (n : ℕ) (f : D → ℝ) :
+    StronglyMeasurable[ℱ n] (fun ω => f (Q n ω)) :=
+  h.observed_statistic (fun t => hs.observed t ()) n f
 
 /-- The centered fluctuations of any finite-history statistic with square-summable envelope. -/
 theorem noise (h : SampleRun X Q step) (hp : IsProbabilityRow p)
