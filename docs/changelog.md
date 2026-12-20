@@ -12,6 +12,16 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-21
 
+- **New entry:** [Strong convexity of sets in Riemannian manifolds [formalization]](strongly-convex-sets-riemannian/index.md)
+  formalizes arXiv:2312.03583: the equivalence of strong convexity and the scaling inequality
+  in Hilbert spaces, four notions of strongly convex sets in geodesic spaces and their
+  relations (without the curvature assumption of the printed proof), strong convexity of
+  sublevel sets with explicit moduli for balls of the sphere and of hyperbolic space, and
+  linear convergence of Riemannian Frank–Wolfe. Counterexamples refute Lemma 5.1 and the
+  exit-time formula of Proposition 9.3; Proposition 6.3 and Theorem 7.2 are corrected, the
+  latter without a gradient bound, and the linear minimization oracle over a spherical cap
+  is reduced to a plane.
+
 - [Spaces of constant curvature](constant-curvature-spaces/index.md) now covers positive
   curvature. The unit sphere of an arbitrary real inner product space, with the angular
   distance, gets its logarithm, exponential map and parallel transport. Every closed cap of
