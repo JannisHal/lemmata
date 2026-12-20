@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="496" height="452" viewBox="0 0 448 408"
+     role="img" aria-labelledby="title description">
+  <title id="title">Why nine products force a quadratic root</title>
+  <desc id="description">In characteristic other than two, nine terms can give rank eighteen only
+    if each flattened term contributes two independent dimensions. The resulting block
+    identity rules out characteristic three and determines the pairwise minors. The
+    trace Gram determinant then forces a solution of 3s² + 1 = 0 in the field.</desc>
+  <style>
+    svg {
+      --paper: #fff; --ink: #182d41; --muted: #455e70; --line: #8296a5;
+      --light: #d8e2e7; --wash: #edf6f6; --teal: #00686c; --copper: #a34824;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --paper: #1c1917; --ink: #f0f3f6; --muted: #c2cdd4; --line: #98aab7;
+        --light: #444b50; --wash: #163537; --teal: #79d8ce; --copper: #ffb584;
+      }
+    }
+    text {
+      fill: var(--ink); text-anchor: middle;
+      font: 18px "STIX Two Text", "Times New Roman", "Liberation Serif", serif;
+    }
+    .heading { font: 600 16px "Helvetica Neue", Arial, sans-serif; }
+    .note { font: 14px "Helvetica Neue", Arial, sans-serif; fill: var(--muted); }
+    .v { font-style: italic; }
+    .sub { font-size: 72%; font-style: italic; }
+    .num { font-size: 72%; }
+    .result { fill: var(--teal); font-size: 21px; }
+    .rule { fill: none; stroke: var(--light); }
+    .link { fill: none; stroke: var(--line); stroke-width: 1.4; }
+    .indices { font-size: 18px; fill: var(--teal); }
+    .fork { font-size: 20px; }
+    .pair { fill: var(--teal); }
+    .pair rect:last-child { fill-opacity: .66; }
+  </style>
+  <rect width="100%" height="100%" fill="var(--paper)"/>
+  <defs>
+    <g class="pair" id="pair">
+      <rect width="8" height="24" rx="1"/>
+      <rect x="10" width="8" height="24" rx="1"/>
+    </g>
+    <g id="down"><path d="M-4.5 -5 0 0 4.5 -5" class="link"/></g>
+  </defs>
+
+  <!-- Each pair represents the two dimensions available to one term. -->
+  <text class="heading" x="224" y="23">Nine products after flattening</text>
+  <g transform="translate(43 39)">
+    <use href="#pair"/>
+    <use href="#pair" x="30"/>
+    <use href="#pair" x="60"/>
+    <use href="#pair" x="90"/>
+    <use href="#pair" x="120"/>
+    <use href="#pair" x="150"/>
+    <use href="#pair" x="180"/>
+    <use href="#pair" x="210"/>
+    <use href="#pair" x="240"/>
+  </g>
+  <text class="fork" x="361" y="58">9 × 2 = 18</text>
+  <path class="link" d="M224 73 V91"/>
+  <use href="#down" x="224" y="91"/>
+
+  <text class="heading" x="224" y="114">Block orthogonality</text>
+  <text x="224" y="142"><tspan class="v">V</tspan><tspan class="sub" dy="4">i</tspan><tspan class="v" dy="-4" dx="2">F</tspan><tspan class="num" dy="-7">−1</tspan><tspan class="v" dy="7" dx="2">U</tspan><tspan class="sub" dy="4">j</tspan><tspan dy="-4" dx="5"> = δ</tspan><tspan class="sub" dy="4">ij</tspan><tspan class="v" dy="-4" dx="3">I</tspan><tspan class="num" dy="4">2</tspan></text>
+
+  <!-- Two consequences of the same identity. -->
+  <path class="link" d="M224 156 V169 M113 184 V169 H335 V184"/>
+  <use href="#down" x="113" y="184"/>
+  <use href="#down" x="335" y="184"/>
+  <path class="rule" d="M224 193 V260"/>
+  <g transform="translate(113 0)">
+    <text class="indices" y="205"><tspan class="v">i</tspan> = <tspan class="v">j</tspan></text>
+    <text class="heading" y="228">Trace of one term</text>
+    <text class="fork" y="255">char <tspan class="v">K</tspan> ≠ 3</text>
+  </g>
+  <g transform="translate(335 0)">
+    <text class="indices" y="205"><tspan class="v">i</tspan> ≠ <tspan class="v">j</tspan></text>
+    <text class="heading" y="228">Pairwise minors</text>
+    <text class="fork" y="255">4<tspan class="v" dx="2">m</tspan><tspan class="sub" dy="4">ij</tspan><tspan class="v" dy="-4" dx="3">m</tspan><tspan class="sub" dy="4">ji</tspan><tspan dy="-4" dx="5"> = </tspan><tspan class="v">m</tspan><tspan class="sub" dy="4">ii</tspan><tspan class="v" dy="-4" dx="3">m</tspan><tspan class="sub" dy="4">jj</tspan></text>
+  </g>
+  <path class="link" d="M113 270 V282 H335 V270 M224 282 V297"/>
+  <use href="#down" x="224" y="297"/>
+
+  <text class="heading" x="224" y="320">Trace Gram determinant</text>
+  <text class="fork" x="224" y="347">3 (3/4)<tspan class="num" dy="-7">8</tspan><tspan dy="7" dx="5"> = </tspan>−det(<tspan class="v">W</tspan>)<tspan class="num" dy="-7">2</tspan></text>
+  <rect fill="var(--wash)" x="24" y="364" width="400" height="42" rx="3"/>
+  <text class="result" x="224" y="392">3<tspan class="v">s</tspan><tspan class="num" dy="-7">2</tspan><tspan dy="7" dx="3"> + 1 = 0</tspan><tspan class="note" dx="10">has a solution in</tspan><tspan class="v" dx="5">K</tspan></text>
+</svg>

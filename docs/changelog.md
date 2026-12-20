@@ -62,6 +62,11 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-12
 
+- **New entry:** [Exact tensor rank of two cross products with a common vector](batched-cross-product-rank/index.md)
+  determines when sharing one input saves a bilinear multiplication. Over a field
+  of characteristic different from two, the rank is nine if $3s^2+1=0$ has a
+  solution in the field and ten otherwise.
+
 - **New entry:** [Nearly logarithmic communication for clique versus stable set](clique-stable-set/index.md)
   shows that on perfect graphs Alice's clique and Bob's stable set can be tested for disjointness with
   $O(\log n\,(\log\log n)^2)$ bits, which gives exact extended formulations of the stable-set polytope

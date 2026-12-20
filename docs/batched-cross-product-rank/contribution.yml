@@ -1,0 +1,76 @@
+schema_version: 1
+id: batched-cross-product-rank
+lean_namespace: Lemmata.BatchedCrossProduct
+subject: cs.SC
+cross_lists: [cs.CC, math.RA]
+topics: [tensor-rank]
+contributors:
+  - {name: Luzian Serafin, orcid: 0000-0001-6201-1360}
+abstract: >-
+  Over a field $K$ of characteristic different from two, computing two cross
+  products with a common vector takes nine bilinear multiplications if
+  $3s^2+1=0$ has a solution in $K$ and ten otherwise. In particular, the exact
+  tensor rank is ten over $\mathbb Q$ and $\mathbb R$, and nine over $\mathbb C$.
+  For $m$ cross products with a common vector, the Koszul flattening gives a
+  lower bound of $\lceil 9m/2\rceil$. Pairing columns attains this bound
+  whenever the equation has a solution.
+ai_use: >-
+  Claude Fable 5.2, OpenAI Codex and Google Gemini carried out much of the
+  mathematical investigation and developed the Lean formalization. The author
+  directed the exposition, with particular attention to standard mathematical
+  terminology, the logical structure of the proofs and the clarity of the diagrams.
+acknowledgements: >-
+  Sebastian Pokutta's essay
+  [(C)lean up your past](https://www.pokutta.com/blog/clean-up-your-past/)
+  inspired the emphasis on making the results easy for both people and
+  automated systems to find, check and reuse.
+pages: [index.md]
+exports:
+  - name: Lemmata.BatchedCrossProduct.tensor
+    kind: definition
+    page: index.md
+    label: def-batched-cross-product-rank-tensor
+  - name: Lemmata.BatchedCrossProduct.rank_classification
+    kind: theorem
+    page: index.md
+    label: thm-batched-cross-product-rank
+  - name: Lemmata.BatchedCrossProduct.standard_fields
+    kind: theorem
+    page: index.md
+    label: cor-batched-cross-product-rank-fields
+  - name: Lemmata.BatchedCrossProduct.nine_le_rank
+    kind: theorem
+    page: index.md
+    label: lem-batched-cross-product-rank-lower
+  - name: Lemmata.BatchedCrossProduct.rankLE_ten
+    kind: theorem
+    page: index.md
+    label: prop-batched-cross-product-rank-upper-ten
+  - name: Lemmata.BatchedCrossProduct.rankLE_nine
+    kind: theorem
+    page: index.md
+    label: prop-batched-cross-product-rank-upper-nine
+  - name: Lemmata.BatchedCrossProduct.block_orthogonality
+    kind: theorem
+    page: index.md
+    label: lem-batched-cross-product-rank-saturation
+  - name: Lemmata.BatchedCrossProduct.not_rankLE_nine_charThree
+    kind: theorem
+    page: index.md
+    label: lem-batched-cross-product-rank-char-three
+  - name: Lemmata.BatchedCrossProduct.saturated_minors
+    kind: theorem
+    page: index.md
+    label: lem-batched-cross-product-rank-minors
+  - name: Lemmata.BatchedCrossProduct.root_of_trace_gram
+    kind: theorem
+    page: index.md
+    label: lem-batched-cross-product-rank-gram
+  - name: Lemmata.BatchedCrossProduct.rank_finite_field
+    kind: theorem
+    page: index.md
+    label: cor-batched-cross-product-rank-finite
+  - name: Lemmata.BatchedCrossProduct.many_columns_rank
+    kind: theorem
+    page: index.md
+    label: cor-batched-cross-product-rank-many
