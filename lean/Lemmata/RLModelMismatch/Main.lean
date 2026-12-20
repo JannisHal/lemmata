@@ -18,6 +18,7 @@ public import Lemmata.RLModelMismatch.Proof.OnlineLoss
 public import Lemmata.RLModelMismatch.Proof.SparseClock
 public import Lemmata.RLModelMismatch.Proof.SampledTrace
 public import Lemmata.RLModelMismatch.Proof.StoppedExample
+public import Lemmata.RLModelMismatch.Proof.TraceRepair
 public import Lemmata.RLModelMismatch.Proof.Deployment
 public import Lemmata.RLModelMismatch.Proof.Coupled
 

@@ -17,7 +17,8 @@ El Ghaoui (Theorem 2.2) under rectangular uncertainty. For a fixed policy it tre
 (Lemma 4.2, Theorem 4.3 and Corollary 4.4) and extends it to two one-transition updates:
 projected TD in value space and ordinary TD(0) in parameter space. It gives counterexamples
 and corrected sampled results for Corollary 3.6 and Theorem 3.9, including bounded
-stopped episodes with every-visit or restart traces. In Section 4.2 it checks
+stopped episodes with every-visit or restart traces. Both trace rules can fail even
+with zero mismatch and full visitation. In Section 4.2 it checks
 a corrected directional form of Lemma 4.5 and examines the formulas used in Theorem 4.6
 and Corollary 4.7, including failures of attraction to the projected equilibria. For
 affine targets it proves two-timescale convergence of corrected linear GTD2 and TDC.
@@ -69,14 +70,19 @@ reach an unstable equilibrium from zero. Result numbers refer to arXiv v2.
   the direction of a mean update. The [divergent example](#thm-reinforcement-learning-model-mismatch-trace-divergence)
   passes that test with positive weights. The geometric sum starting at lag zero is
   $1/(1-\vartheta\lambda)$, not $\vartheta\lambda/(1-\vartheta\lambda)$. The latter counts
-  only the tail. For [forward batches](#thm-reinforcement-learning-model-mismatch-sampled-forward)
-  normalize by the initial weight and bound differences of the nonlinear Bellman map.
+  only the tail. This is **not just a normalization error**. On a
+  [three-state cycle](#thm-reinforcement-learning-model-mismatch-cycle-failure), both
+  geometric rules have no limit even with exact probability rows, a unit of fresh
+  weight per state per episode and Robbins–Monro steps. The test passes for every
+  finite $\rho$. [Shorter traces](#thm-reinforcement-learning-model-mismatch-cycle-recovery)
+  restore convergence without changing anything else.
 - **Proof of Theorem 3.9.** The sampled TD error at a fixed point is zero in
   [conditional mean](#lem-reinforcement-learning-model-mismatch-episode-fixed), not
   pathwise. In the first noise rewrite remove the extra discount before the realized
   sum. Keep $z_m(i)$ in the cost sum defining $b_t$ and bound differences directly:
   the support term in $A_t$ need not be additive. Global step conditions alone do not
-  ensure divergent effective steps for every state. The [stopped-episode replacement](#thm-reinforcement-learning-model-mismatch-episode-limit)
+  ensure divergent effective steps for every state. For [forward batches](#thm-reinforcement-learning-model-mismatch-sampled-forward)
+  normalize by the initial weight. The [stopped-episode replacement](#thm-reinforcement-learning-model-mismatch-episode-limit)
   uses the actual simulator law, counts only fresh trace mass for the clock and pairs
   each carried subtraction with the preceding transition.
 - **After Assumption 4.1.** Domination of every transition probability is sufficient,
@@ -1382,10 +1388,21 @@ mismatch is at most $\beta$, then one can take $L=1-\lambda+\beta$.
 ```
 
 After subtracting $\lambda p_s$, the true row is nonnegative with mass $1-\lambda$;
-for each proxy row, add its discrepancy from a nearby true row. In particular $\lambda=0$ recovers the
-usual test $\vartheta(1+\beta)<1$. At positive $\lambda$ even **zero mismatch**
-does not by itself imply domination: the true set may already include rows that
-assign zero mass to a nominally possible transition.
+for each proxy row, add its discrepancy from a nearby true row. In particular
+$\lambda=0$ recovers the usual test $\vartheta(1+\beta)<1$. For positive $\lambda$,
+even **zero mismatch** does not imply domination: the true set may already include
+rows that assign zero mass to a nominally possible transition.
+
+```{prf:lemma} A fallback without domination
+:label: lem-reinforcement-learning-model-mismatch-short-overlap
+:nonumber:
+
+With discrepancy at most $\beta$ and $\lambda\ge0$, one can always use
+$L=1+\beta+\lambda$. Thus $\vartheta(1+\beta+2\lambda)<1$ suffices for the overlap test.
+```
+
+This follows by the triangle inequality. Whenever the one-step test holds strictly,
+this fallback allows some positive trace length, independently of the episode horizon.
 
 ```{prf:theorem} One-step limit and bias under overlap
 :label: thm-reinforcement-learning-model-mismatch-overlap-solution
@@ -1506,6 +1523,36 @@ For zero proxy offsets, the same sampling, coverage and step conditions give alm
 convergence to $v_\pi$ for both rules, every $0\le\lambda\le1$ and every discount below one.
 ```
 
+### One simulation from each state
+
+The paper also describes a simulation for coordinate $i$ as starting at $i$. We can
+use a different trajectory for each coordinate in a synchronous update. A single
+finite random seed can encode the tuple of trajectories, including any dependence
+between them. Each path must still have its own prescribed conditional transitions
+given its own prefix.
+
+```{prf:theorem} Adaptive batches of paths
+:label: thm-reinforcement-learning-model-mismatch-batch-adaptive
+:nonumber:
+
+Use the [adaptive episode hypotheses](#thm-reinforcement-learning-model-mismatch-episode-limit)
+with one plan per coordinate, all driven by the same seed with the specified conditional
+law. For $i$, take the increment and expected fresh mass from plan $i$ alone. The same
+almost-sure limit and bias bound hold.
+```
+
+```{prf:theorem} Every-visit and restart TD from prescribed starts
+:label: thm-reinforcement-learning-model-mismatch-batch-starts
+:nonumber:
+
+Take a fixed finite batch law sampled conditionally each round, with path $i$ starting
+at $i$ and containing at least one transition. Use either geometric rule, a common
+frozen table and Robbins–Monro steps. Under the overlap and mismatch hypotheses,
+the synchronous batch recursion converges almost surely to $v$ with the same bias bound.
+```
+
+The first visit alone gives $D_i\ge1$. No recurrence assumption is needed here.
+
 ### A stopped robust example
 
 Take two states with uniform nominal rows, costs $(1,0)$ and discount $9/10$. Each true
@@ -1530,6 +1577,139 @@ On $(0,1,0)$ even restart carries $27/40$ for state zero.
 With independent episodes and harmonic steps, either rule converges almost surely to
 $(53/8,45/8)$ from any deterministic table.
 ```
+
+## Why exact uncertainty is not enough for geometric traces
+
+The first [divergence example](#thm-reinforcement-learning-model-mismatch-trace-divergence)
+uses a signed proxy. Could correcting the geometric sum and requiring a unit initial
+weight salvage Theorem 3.9 for **exact** row sets? The following example rules this out.
+All rows are probabilities, the robust Bellman map is a contraction and there is no
+sampling noise. The instability comes from the trace itself.
+
+### A three-state cycle
+
+One action cycles deterministically through $0,1,2,0$. Each episode ends at the
+return to zero. Costs are $(1,0,0)$ and $\vartheta=90/91$. At state $i$ both true
+and proxy uncertainty allow every convex combination of the nominal jump to $i+1$
+(modulo three) and a jump to state zero. Write $\lambda=273/275$ and
+$q=\vartheta\lambda=54/55$.
+
+```{prf:example} The two tests separate
+:label: ex-reinforcement-learning-model-mismatch-cycle-data
+:nonumber:
+
+Here $\beta=0$ and $v_\pi=(91,90,90)$. Every state is visited before stopping.
+The printed test $\vartheta(1+\rho\beta)<1$ holds for **every** real $\rho$,
+but there is no $L$ satisfying the overlap test at this $\lambda$.
+```
+
+In fact the jump from zero back to zero has disjoint support from the nominal jump,
+so $L\ge1+\lambda$. The one-step residual on the realized path is
+$$
+ \delta_i(x)=\mathbf1_{i=0}+\frac{90}{91}\max(x_0,x_{i+1})-x_i.
+$$
+
+```{prf:lemma} The actual geometric increment
+:label: lem-reinforcement-learning-model-mismatch-cycle-increment
+:nonumber:
+
+For both every-visit and restart TD the increment before multiplication by the step is
+$$
+ g(x)=\big(\delta_0+q\delta_1+q^2\delta_2,\ \delta_1+q\delta_2,\ \delta_2\big).
+$$
+```
+
+There is no repeated pre-stop visit on which the rules could differ. Start at the zero
+table and use $x_{n+1}=x_n+\gamma_n g(x_n)$ with $\gamma_n=2/(2n+3)$. This is a shifted
+harmonic sequence, with all steps in $(0,1]$.
+
+```{prf:theorem} Both sampling conventions give the same run
+:label: thm-reinforcement-learning-model-mismatch-cycle-starts
+:nonumber:
+
+Instead of sharing the full cycle, start coordinate $i$ at $i$ and stop at the next
+arrival at zero, after $3-i$ transitions. For either rule and **every** nonnegative
+trace parameter, this synchronous batch gives exactly the same sequence of tables.
+```
+
+### A growing quadratic near the solution
+
+Define two scalar coordinates and a quadratic function of them:
+$$
+ \begin{aligned}
+ Y(x)&=5x_0-4x_1-x_2-5,\\
+ Z(x)&=5+(625x_0-770x_1+91x_2)/847,\\
+ E(x)&=Z(x)^2-hY(x)Z(x)+kY(x)^2,\qquad h=10/121,\quad k=5/77.
+ \end{aligned}
+$$
+Both coordinates vanish at $v_\pi$. Since $k>h^2/4$, completing the square gives
+$E>0$ whenever $Y\ne0$. Local expansion alone would not exclude a run landing
+exactly on the exceptional line $Y=Z=0$. The choice of clock excludes this on **every**
+finite prefix, including steps where the maximizing row changes.
+
+```{prf:lemma} A parity obstruction from zero
+:label: lem-reinforcement-learning-model-mismatch-cycle-transverse
+:nonumber:
+
+For both geometric methods $Y(x_n)\ne0$ for every $n$.
+```
+
+Rationals with odd denominator are closed under sums, differences, products and
+maxima. All coefficients in $g$ are of this form. Since $\gamma_n/2=1/(2n+3)$,
+induction shows that each $x_{n,i}/2$ also has odd denominator. If $Y(x_n)=0$,
+so would $5/2$.
+
+```{prf:theorem} Exact expansion inside the half-unit ball
+:label: thm-reinforcement-learning-model-mismatch-cycle-expansion
+:nonumber:
+
+Whenever $\|x_n-v_\pi\|_\infty<1/2$,
+$$
+ E(x_{n+1})=(1+h\gamma_n+k\gamma_n^2)E(x_n).
+$$
+```
+
+In this ball zero is a worst successor at every state. Substitution gives
+$Y^+=Y+\gamma_n Z$ and $Z^+=Z+\gamma_n(hZ-kY)$, which imply the identity.
+Only the current table must lie in the ball, not the next one.
+
+```{prf:theorem} Infinitely many errors of at least one half
+:label: thm-reinforcement-learning-model-mismatch-cycle-separation
+:nonumber:
+
+For either rule $\|x_n-v_\pi\|_\infty\ge1/2$ infinitely often.
+```
+
+Otherwise, from some $N$ onward, $E$ would grow by at least $h\gamma_n E(x_N)$ at
+each step. The steps have infinite sum, whereas $E$ is bounded on the closed ball.
+
+```{prf:theorem} No limit at zero mismatch
+:label: thm-reinforcement-learning-model-mismatch-cycle-failure
+:nonumber:
+
+Both geometric TD recursions have **no limit**, despite Robbins–Monro steps, a unit
+of fresh eligibility at every coordinate on every episode, $\beta=0$ and satisfaction
+of the printed test.
+```
+
+Indeed, convergence to any $w$ would require $g(w)=0$. Otherwise continuity leaves
+some coordinate moving in one direction by at least a positive multiple of $\gamma_n$
+eventually. The triangular formula for $g$ forces all three one-step residuals to
+vanish, so $w=v_\pi$, which the separation theorem excludes. This does not claim that
+the norm tends to infinity.
+
+```{prf:theorem} Repair on the same cycle
+:label: thm-reinforcement-learning-model-mismatch-cycle-recovery
+:nonumber:
+
+Keeping the model, initial table, stopping rule and clock unchanged, both methods
+converge to $(91,90,90)$ for every $0\le\lambda<1/180$.
+```
+
+The [fallback test](#lem-reinforcement-learning-model-mismatch-short-overlap) here
+reduces to $(90/91)(1+2\lambda)<1$. This is a sufficient interval, not a sharp
+transition between convergence and failure. In contrast, the [nominal result](#cor-reinforcement-learning-model-mismatch-nominal-episode)
+covers the whole interval $[0,1]$: zero offsets are stronger than zero mismatch.
 
 ## Weighted policy evaluation with linear features
 
@@ -2931,7 +3111,11 @@ the true value, which is positive in both states.
   allows dependence across lags. The [stopped-episode theorem](#thm-reinforcement-learning-model-mismatch-episode-limit)
   instead uses [cancellation across consecutive transitions](#thm-reinforcement-learning-model-mismatch-episode-cancel).
   It covers [both trace rules](#thm-reinforcement-learning-model-mismatch-geometric-limit),
-  including [all nominal trace parameters](#cor-reinforcement-learning-model-mismatch-nominal-episode).
+  including [all nominal trace parameters](#cor-reinforcement-learning-model-mismatch-nominal-episode)
+  and [simulations from each state](#thm-reinforcement-learning-model-mismatch-batch-starts).
+  The [exact cycle](#thm-reinforcement-learning-model-mismatch-cycle-failure) shows why
+  even geometric eligibility at zero mismatch needs care: there is no limit for long
+  traces, but [shortening them works](#thm-reinforcement-learning-model-mismatch-cycle-recovery).
   These are replacements, not proofs of the original claims.
 - The [weighted estimate](#thm-reinforcement-learning-model-mismatch-weighted) uses
   $\alpha+\vartheta\|d\|_\xi$ instead of $\sqrt{2(\alpha^2+\vartheta^2 B^2)}$ and only needs
@@ -2991,8 +3175,8 @@ expected return. We distinguish its first-action table from the learned proxy ta
 Sampled training results use explicit conditional laws, a deterministic start and
 deterministic step sequences. Tabular Q-learning and SARSA use either synchronous
 updates or a single predictably selected pair with steps indexed by its own visit count.
-Stopped TD uses one trajectory for all coordinates. Its within-episode weights are
-chosen before the next transition; the stopping rule may use the current state.
+Stopped TD uses one trajectory for all coordinates or a batch of coordinate-specific
+paths. Its weights are chosen before the next transition; stopping may use the current state.
 Both linear TD variants use one state-successor pair. The projected value update uses exact weighted
 evaluation vectors; the ordinary parameter update uses only the sampled feature and TD error.
 The [independent construction](#thm-reinforcement-learning-model-mismatch-product-law)
@@ -3009,7 +3193,9 @@ Theorem 3.3 and the deterministic claims of Remarks 3.4–3.5 with the correctio
 For Corollary 3.6 and Theorem 3.9 it checks counterexamples and replacement almost-sure
 results for fixed exploration, finite forward traces and predictable traces on bounded
 stopped paths. The latter freeze the table per episode and require overlap and divergent
-effective clocks. The tabular Q-learning and SARSA extensions cover predictable
+effective clocks. The exact geometric counterexample applies to a shared rollout and
+synchronous simulations from each state, not sequential updates of just the initial
+state. The tabular Q-learning and SARSA extensions cover predictable
 one-pair updates with local clocks, including an explicit
 exploratory trajectory on a communicating model. They do not address stale tables,
 training regret, unbounded stopping times or arbitrary eligibility processes.

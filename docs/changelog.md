@@ -14,7 +14,10 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 - [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
   proves almost-sure convergence for bounded stopped TD episodes, including every-visit
-  and restart traces, under an overlap test on the transition rows. The
+  and restart traces, under an overlap test on the transition rows. In a
+  [three-state example](reinforcement-learning-model-mismatch/index.md#thm-reinforcement-learning-model-mismatch-cycle-failure)
+  both methods fail even with zero mismatch and full visitation. Shortening the
+  trace restores convergence without changing the model or the steps. The
   [core](reinforcement-learning-core/index.md#thm-reinforcement-learning-core-adaptive)
   allows adaptive observation laws and coordinate steps with no positive lower bound.
 

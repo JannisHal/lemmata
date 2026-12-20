@@ -18,18 +18,18 @@ note: >-
   projected nonlinear methods, with a counterexample to stable-set attraction.
 abstract: >-
   For rectangular uncertainty in finite discounted models a stationary saddle attains
-  the minimax expected cost even with full state history. For signed proxy rows a
-  directed discrepancy $\beta$ gives the contraction modulus $\vartheta(1+\beta)$.
-  The proxy fixed point dominates the true table even without proxy monotonicity.
-  Its greedy policies lose at most the sup-norm table error. Under conditional simulator
-  laws and Robbins–Monro steps, Q-learning converges almost surely, synchronously or with
-  local clocks and infinite visits. Switching among late greedy actions preserves the
-  bound on fresh trajectories. Fixed exploration on a communicating model ensures infinite
-  visits. On the same trajectory, Q-learning can recover the optimum while SARSA selects
-  a strictly worse policy at zero mismatch. At discount $1/4$ the worst-case policy error
-  is linear in exploration. TD can diverge despite the printed test. A row overlap condition
-  gives almost-sure convergence for bounded stopped episodes with every-visit or restart
-  traces and divergent effective clocks. For weighted projection, a bound on total incoming
+  the minimax expected cost even with full state history. For signed proxy rows assume
+  $\vartheta(1+\beta)<1$ with directed discrepancy $\beta$. The proxy
+  fixed point dominates the true table; greedy policies lose at most the sup-norm error.
+  Under conditional simulator laws and Robbins–Monro steps, Q-learning converges almost
+  surely, synchronously or with local clocks and infinite visits. Switching among late
+  greedy actions preserves the bound on fresh trajectories. On the same trajectory with
+  fixed exploration in a communicating model, Q-learning can recover the optimum while
+  SARSA selects a worse policy at zero mismatch. At discount $1/4$ the worst-case policy error
+  is linear in exploration. Even with exact probability rows and full visitation, both
+  geometric TD trace rules can fail to converge. Shorter traces repair the example.
+  Row overlap and divergent effective clocks give almost-sure convergence on bounded
+  stopped episodes. For weighted projection, a bound on total incoming
   mass suffices. Under row domination the sharp exact-model Bellman coefficient is
   $\sqrt{\vartheta\alpha}$. With fresh transition pairs, ordinary linear TD converges
   almost surely to the nearest parameter representing the projected solution, even for
@@ -342,6 +342,10 @@ exports:
     kind: theorem
     page: index.md
     label: thm-reinforcement-learning-model-mismatch-true-overlap
+  - name: Lemmata.RLModelMismatch.Uncertainty.overlap_of_mismatch
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-short-overlap
   - name: Lemmata.RLModelMismatch.Uncertainty.overlap_solution
     kind: theorem
     page: index.md
@@ -378,6 +382,14 @@ exports:
     kind: theorem
     page: index.md
     label: cor-reinforcement-learning-model-mismatch-nominal-episode
+  - name: Lemmata.RLModelMismatch.Episode.adaptive_rows
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-batch-adaptive
+  - name: Lemmata.RLModelMismatch.Rollout.from_starts
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-batch-starts
   - name: Lemmata.RLModelMismatch.StoppedExample.weights
     kind: theorem
     page: index.md
@@ -386,6 +398,38 @@ exports:
     kind: theorem
     page: index.md
     label: ex-reinforcement-learning-model-mismatch-stopped-limit
+  - name: Lemmata.RLModelMismatch.ExactTrace.data
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-cycle-data
+  - name: Lemmata.RLModelMismatch.ExactTrace.increment
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-cycle-increment
+  - name: Lemmata.RLModelMismatch.ExactTrace.same_run
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-cycle-starts
+  - name: Lemmata.RLModelMismatch.ExactTrace.transverse
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-cycle-transverse
+  - name: Lemmata.RLModelMismatch.ExactTrace.expansion
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-cycle-expansion
+  - name: Lemmata.RLModelMismatch.ExactTrace.separation
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-cycle-separation
+  - name: Lemmata.RLModelMismatch.ExactTrace.failure
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-cycle-failure
+  - name: Lemmata.RLModelMismatch.ExactTrace.recovery
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-cycle-recovery
   - name: Lemmata.RLModelMismatch.Exploration.discrepancy_le_iff
     kind: theorem
     page: index.md

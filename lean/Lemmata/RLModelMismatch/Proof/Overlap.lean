@@ -46,6 +46,21 @@ theorem overlap_of_domination {β : ℝ} (hnear : C.MismatchBound β)
   rw [show (1-r) • p+u = ((1-r) • p+v)+(u-v) by abel]
   exact (rowL1_add_le ..).trans (add_le_add he.le hd)
 
+/-- Without any domination information one can still use a small positive trace
+parameter whenever the one-step mismatch test holds strictly. -/
+theorem overlap_of_mismatch {β : ℝ} (hr : 0 ≤ r) (hnear : C.MismatchBound β) :
+    C.Overlap π r (1+β+r) := by
+  intro i u hu
+  let p := M.nominal (i,π i)
+  have he : rowL1 (p+u) ≤ 1+β := (C.trueOffsets (i,π i)).translate_proxy_mass _ _
+    (C.true_prob _) (hnear _) ⟨u,hu,rfl⟩
+  have hp : rowL1 (r • p) = r := by
+    simp only [rowL1,Pi.smul_apply,smul_eq_mul,abs_mul,abs_of_nonneg hr,← Finset.mul_sum]
+    rw [show (∑ j, |p j|) = 1 from rowL1_eq_one (M.nominal_prob _),mul_one]
+  change rowL1 ((1-r) • p + u) ≤ _
+  rw [show (1-r) • p + u = (p+u) + -(r • p) by rw [sub_smul,one_smul]; abel]
+  exact (rowL1_add_le ..).trans (add_le_add he ((rowL1_neg _).trans hp).le)
+
 def remainder (r : ℝ) (x : StateValues S) (s : S) := M.cost (s,π s) + M.discount *
   ((1-r) * rowDot (M.nominal (s,π s)) x + (C.proxyOffsets (s,π s)).support x)
 

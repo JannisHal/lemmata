@@ -97,6 +97,33 @@ variable {Ω D : Type*} [MeasurableSpace J] [MeasurableSingletonClass J] [mΩ : 
   {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℕ mΩ} {X : ℕ → Ω → J}
   {a : ℕ → ℝ} {q : ℕ → Ω → D} {step : ℕ → D → J → D}
 
+/-- Coordinate-specific episodes driven by one finite random seed. Its conditional
+law can encode a joint law of paths and change with the entire pre-episode state. -/
+theorem adaptive_rows [Fintype A] (π : S → A) (plan : ℕ → D → S → Episode M π J r)
+    {p : ℕ → D → J → ℝ} (hp : ∀ n x, IsProbabilityRow (p n x))
+    (hlaw : ∀ n x i, (plan n x i).p = p n x)
+    (u : D → StateValues S) (hq : SampleRun X q step) (hs : SampleRun.AdaptiveLaw μ ℱ p q X)
+    (ha : RobbinsMonro a) (he : ∀ n x i j, u (step n x j) i = u x i + a n * (plan n x i).increment C (u x) i j)
+    {B : ℝ} (hB : 0 ≤ B) (hb : ∀ n x i k j, (plan n x i).total k j ≤ B)
+    (hv : ∀ᵐ ω ∂μ, ∀ i, Tendsto (fun n => ∑ t ∈ Finset.range n, a t * (plan t (q t ω) i).mass i) atTop atTop)
+    (h : C.Overlap π r L) (hr : 0 ≤ r) (hL : 0 ≤ L) (hk : M.discount*(L+r) < 1)
+    {β : ℝ} (hβ : 0 ≤ β) (hnear : C.MismatchBound β) : (
+    let T := M.bellmanPolicy C.proxyOffsets π
+    let k := min (M.discount*(L+r)) (M.discount*(1+β))
+    ∃ v, IsFixedPt T v ∧ (∀ w, IsFixedPt T w → w = v) ∧
+      ‖v-C.policyValue π‖ ≤ M.discount*β*‖C.policyValue π‖/(1-k) ∧
+      ∀ᵐ ω ∂μ, Tendsto (fun n => u (q n ω)) atTop (𝓝 v)) := by
+  obtain ⟨v,hv',hu,hbias⟩ := C.overlap_solution π h hr hL hk hβ hnear
+  have hd := M.discount_nonneg
+  refine ⟨v,hv',hu,hbias,hq.adaptive_limit hs hp u v
+    (fun n x i => (plan n x i).increment C (u x) i) (fun n x i => (plan n x i).mass i) ha (by positivity) hk
+    (L := B * (‖M.bellmanPolicy C.proxyOffsets π 0‖ + M.discount*(L+r+2)+1)) (by positivity)
+    (fun n x i => (plan n x i).mass_bounds (hb n x i) i)
+    (fun n x i => (plan n x i).growth C h hr hL (hb n x i) (u x) i) ?_ he hv⟩
+  intro n x i
+  have ht := (plan n x i).contraction C h hk (u x) v i
+  rwa [(plan n x i).fixed C hv',sub_zero,hlaw] at ht
+
 /-- The episode plan and its sampling law can be chosen from the entire pre-episode
 state. All coordinates use the same path and the table is frozen throughout it. -/
 theorem adaptive_limit [Fintype A] (π : S → A) (plan : ℕ → D → Episode M π J r)
@@ -112,16 +139,8 @@ theorem adaptive_limit [Fintype A] (π : S → A) (plan : ℕ → D → Episode 
     ∃ v, IsFixedPt T v ∧ (∀ w, IsFixedPt T w → w = v) ∧
       ‖v-C.policyValue π‖ ≤ M.discount*β*‖C.policyValue π‖/(1-k) ∧
       ∀ᵐ ω ∂μ, Tendsto (fun n => u (q n ω)) atTop (𝓝 v)) := by
-  obtain ⟨v,hv',hu,hbias⟩ := C.overlap_solution π h hr hL hk hβ hnear
-  have hd := M.discount_nonneg
-  refine ⟨v,hv',hu,hbias,hq.adaptive_limit hs (fun n x => (plan n x).prob) u v
-    (fun n x => (plan n x).increment C (u x)) (fun n x => (plan n x).mass) ha (by positivity) hk
-    (L := B * (‖M.bellmanPolicy C.proxyOffsets π 0‖ + M.discount*(L+r+2)+1)) (by positivity)
-    (fun n x => (plan n x).mass_bounds (hb n x))
-    (fun n x => (plan n x).growth C h hr hL (hb n x) (u x)) ?_ he hv⟩
-  intro n x i
-  have ht := (plan n x).contraction C h hk (u x) v i
-  rwa [(plan n x).fixed C hv',sub_zero] at ht
+  exact adaptive_rows C π (fun n x _ => plan n x) (fun n x => (plan n x).prob)
+    (fun _ _ _ => rfl) u hq hs ha he hB (fun n x _ => hb n x) hv h hr hL hk hβ hnear
 
 end
 end Lemmata.RLModelMismatch.Episode

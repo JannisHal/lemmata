@@ -3711,7 +3711,9 @@ public import Lemmata.RLModelMismatch.Proof.Deployment
 public import Lemmata.RLModelMismatch.Proof.Directions
 public import Lemmata.RLModelMismatch.Proof.DriftLimit
 public import Lemmata.RLModelMismatch.Proof.Episode
+public import Lemmata.RLModelMismatch.Proof.EpisodeBatch
 public import Lemmata.RLModelMismatch.Proof.EpisodeLimit
+public import Lemmata.RLModelMismatch.Proof.ExactTrace
 public import Lemmata.RLModelMismatch.Proof.Example
 public import Lemmata.RLModelMismatch.Proof.ExplorationLoss
 public import Lemmata.RLModelMismatch.Proof.FiniteSampling
@@ -3758,6 +3760,9 @@ public import Lemmata.RLModelMismatch.Proof.StoppedExample
 public import Lemmata.RLModelMismatch.Proof.TDCFailure
 public import Lemmata.RLModelMismatch.Proof.Trace
 public import Lemmata.RLModelMismatch.Proof.TraceExample
+public import Lemmata.RLModelMismatch.Proof.TraceInstability
+public import Lemmata.RLModelMismatch.Proof.TraceParity
+public import Lemmata.RLModelMismatch.Proof.TraceRepair
 public import Lemmata.RLModelMismatch.Proof.Trap
 public import Lemmata.RLModelMismatch.Proof.TrapLimit
 public import Lemmata.RLModelMismatch.Proof.TrapRun
