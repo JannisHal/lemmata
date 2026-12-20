@@ -3662,6 +3662,7 @@ public import Lemmata.PlanarSteinerXC.TwoTerminal
 public import Lemmata.RLModelMismatch.Defs
 public import Lemmata.RLModelMismatch.Main
 public import Lemmata.RLModelMismatch.Proof.AffineDrift
+public import Lemmata.RLModelMismatch.Proof.AsyncPath
 public import Lemmata.RLModelMismatch.Proof.Bellman
 public import Lemmata.RLModelMismatch.Proof.Columns
 public import Lemmata.RLModelMismatch.Proof.Coupled
@@ -3678,12 +3679,15 @@ public import Lemmata.RLModelMismatch.Proof.LinearTD
 public import Lemmata.RLModelMismatch.Proof.Martingale
 public import Lemmata.RLModelMismatch.Proof.Nominal
 public import Lemmata.RLModelMismatch.Proof.Nonlinear
+public import Lemmata.RLModelMismatch.Proof.Online
+public import Lemmata.RLModelMismatch.Proof.OnlineLoss
 public import Lemmata.RLModelMismatch.Proof.Pathwise
 public import Lemmata.RLModelMismatch.Proof.Policy
 public import Lemmata.RLModelMismatch.Proof.Process
 public import Lemmata.RLModelMismatch.Proof.Projected
 public import Lemmata.RLModelMismatch.Proof.ProjectedExample
 public import Lemmata.RLModelMismatch.Proof.ProjectedSample
+public import Lemmata.RLModelMismatch.Proof.Recurrence
 public import Lemmata.RLModelMismatch.Proof.Responses
 public import Lemmata.RLModelMismatch.Proof.Rows
 public import Lemmata.RLModelMismatch.Proof.SampledQ
@@ -3691,8 +3695,11 @@ public import Lemmata.RLModelMismatch.Proof.SampledSarsa
 public import Lemmata.RLModelMismatch.Proof.SampledTrace
 public import Lemmata.RLModelMismatch.Proof.Sampling
 public import Lemmata.RLModelMismatch.Proof.Sarsa
+public import Lemmata.RLModelMismatch.Proof.SparseClock
 public import Lemmata.RLModelMismatch.Proof.Trace
 public import Lemmata.RLModelMismatch.Proof.TraceExample
+public import Lemmata.RLModelMismatch.Proof.Visit
+public import Lemmata.RLModelMismatch.Proof.VisitQ
 public import Lemmata.RLModelMismatch.Proof.Weighted
 public import Lemmata.RM59.Compute
 public import Lemmata.RM59.Compute.BinaryValues

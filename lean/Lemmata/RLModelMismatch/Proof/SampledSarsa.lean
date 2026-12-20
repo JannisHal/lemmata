@@ -107,6 +107,31 @@ variable {M : Simulator S A} (C : Uncertainty M)
   [MeasurableSpace A] [MeasurableSingletonClass A]
   {X : ℕ → Ω → S × A → S × Bool × A} {a : ℕ → ℝ}
 
+omit [IsProbabilityMeasure μ] [MeasurableSpace S] [MeasurableSingletonClass S]
+  [MeasurableSpace A] [MeasurableSingletonClass A] in
+/-- The correction for fixed exploration is independent of the update schedule. -/
+lemma sarsa_limit_of_oracle (q : ℕ → Ω → QTable S A) {δ : ℝ} (hd : 0 ≤ δ)
+    {β : ℝ} (hβ : 0 ≤ β) (hnear : C.MismatchBound β) (hk : M.discount * (1 + β + 2 * δ) < 1)
+    (hlimit : ∀ v, (∀ x, ‖M.sarsaMean C.proxyOffsets δ x - v‖ ≤
+      M.discount * (1 + β + 2 * δ) * ‖x - v‖) → ∀ᵐ ω ∂μ, Tendsto (fun n => q n ω) atTop (𝓝 v)) : (
+    let e := M.discount * (β + 2 * δ) * ‖C.robustQ‖ / (1 - M.discount * (1 + β + 2 * δ))
+    ∃ v, IsFixedPt (M.sarsaMean C.proxyOffsets δ) v ∧ ‖v - C.robustQ‖ ≤ e ∧
+      ∀ᵐ ω ∂μ, Tendsto (fun n => q n ω) atTop (𝓝 v) ∧
+        ∀ᶠ n in atTop, ∀ π, IsGreedy π (q n ω) → IsGreedy π v ∧
+          ‖C.policyQ π - C.robustQ‖ ≤ M.discount * e) := by
+  obtain ⟨v, hv, _, _, hpolicy⟩ := C.sarsa_mean_policy_limit hβ hnear hd hk
+  have hl (q : QTable S A) : ‖M.sarsaMean C.proxyOffsets δ q - v‖ ≤
+      M.discount * (1 + β + 2 * δ) * ‖q - v‖ := by
+    have h := (C.sarsa_contraction hβ hnear hd hk).2.dist_le_mul q v
+    rw [hv.eq, dist_eq_norm, dist_eq_norm] at h
+    exact h
+  have ht := hlimit v hl
+  refine ⟨v, hv, (C.sarsa_bias hβ hnear hd hk hv).2, ?_⟩
+  filter_upwards [ht] with ω hw
+  refine ⟨hw, ?_⟩
+  filter_upwards [eventually_greedy_limit hw] with n hn
+  exact fun π hπ => ⟨hn π hπ, hpolicy π (hn π hπ)⟩
+
 /-- Corrected sampled Corollary 3.6 with fixed exploration. The limiting table
 is the exploratory fixed point, not the proxy optimum in general. -/
 theorem sampled_sarsa_limit {δ : ℝ} (hd : 0 ≤ δ) (hd₁ : δ ≤ 1)
@@ -119,19 +144,9 @@ theorem sampled_sarsa_limit {δ : ℝ} (hd : 0 ≤ δ) (hd₁ : δ ≤ 1)
       ∀ᵐ ω ∂μ, Tendsto (fun n => q n ω) atTop (𝓝 v) ∧
         ∀ᶠ n in atTop, ∀ π, IsGreedy π (q n ω) → IsGreedy π v ∧
           ‖C.policyQ π - C.robustQ‖ ≤ M.discount * e) := by
-  obtain ⟨v, hv, _, _, hpolicy⟩ := C.sarsa_mean_policy_limit hβ hnear hd hk
-  have hl (q : QTable S A) : ‖M.sarsaMean C.proxyOffsets δ q - v‖ ≤
-      M.discount * (1 + β + 2 * δ) * ‖q - v‖ := by
-    have h := (C.sarsa_contraction hβ hnear hd hk).2.dist_le_mul q v
-    rw [hv.eq, dist_eq_norm, dist_eq_norm] at h
-    exact h
-  have ht := (M.sarsaOracle C.proxyOffsets hd hd₁).ae_run_limit a q₀ hX ha v
-    (mul_nonneg M.discount_nonneg (by positivity)) hk hl
-  refine ⟨v, hv, (C.sarsa_bias hβ hnear hd hk hv).2, ?_⟩
-  filter_upwards [ht] with ω hw
-  refine ⟨hw, ?_⟩
-  filter_upwards [eventually_greedy_limit hw] with n hn
-  exact fun π hπ => ⟨hn π hπ, hpolicy π (hn π hπ)⟩
+  apply C.sarsa_limit_of_oracle ((M.sarsaOracle C.proxyOffsets hd hd₁).run a q₀ X) hd hβ hnear hk
+  exact fun v => (M.sarsaOracle C.proxyOffsets hd hd₁).ae_run_limit a q₀ hX ha v
+    (mul_nonneg M.discount_nonneg (by positivity)) hk
 
 end Uncertainty
 

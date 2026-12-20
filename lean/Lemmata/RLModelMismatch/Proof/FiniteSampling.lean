@@ -10,7 +10,7 @@ open MeasureTheory Filter Function
 open scoped Topology
 noncomputable section
 
-/-- Deterministic synchronous relaxation steps. -/
+/-- Deterministic relaxation steps, on the global clock or one row's visit clock. -/
 structure RobbinsMonro (a : ℕ → ℝ) : Prop where
   nonneg : ∀ n, 0 ≤ a n
   divergent : Tendsto (fun n => ∑ i ∈ Finset.range n, a i) atTop atTop
@@ -42,52 +42,57 @@ structure RowSampling (μ : Measure Ω) (ℱ : Filtration ℕ mΩ) (p : I → J 
   law : ∀ n i j, μ[Set.indicator {ω | X n ω i = j} (fun _ => (1 : ℝ)) | ℱ n] =ᵐ[μ]
     fun _ => p i j
 
-namespace RowSampling
-variable {ℱ : Filtration ℕ mΩ} {p : I → J → ℝ} {X : ℕ → Ω → I → J}
-    (hX : RowSampling μ ℱ p X)
-include hX
-
-omit [Fintype I] in
-/-- Conditional averaging of an arbitrary bounded history-dependent table. -/
-lemma sample_centered (n : ℕ) (i : I) (f : J → Ω → ℝ) {C : ℝ}
+/-- Conditional centering for a finite observation with a possibly random law. -/
+lemma sample_centered_predictable (ℱ : Filtration ℕ mΩ) (n : ℕ) {X : Ω → J} {p : Ω → J → ℝ}
+    (hX : Measurable[ℱ (n+1)] X)
+    (hlaw : ∀ j, μ[Set.indicator {ω | X ω = j} (fun _ => (1 : ℝ)) | ℱ n] =ᵐ[μ] fun ω => p ω j)
+    (f : J → Ω → ℝ) {C : ℝ}
     (hm : ∀ j, StronglyMeasurable[ℱ n] (f j)) (hb : ∀ j ω, |f j ω| ≤ C)
-    (hz : ∀ ω, ∑ j, p i j * f j ω = 0) :
-    StronglyMeasurable[ℱ (n+1)] (fun ω => f (X n ω i) ω) ∧
-      μ[fun ω => f (X n ω i) ω | ℱ n] =ᵐ[μ] 0 := by
-  let D := fun j => Set.indicator {ω | X n ω i = j} (fun _ => (1 : ℝ))
+    (hz : ∀ ω, ∑ j, p ω j * f j ω = 0) :
+    StronglyMeasurable[ℱ (n+1)] (fun ω => f (X ω) ω) ∧
+      μ[fun ω => f (X ω) ω | ℱ n] =ᵐ[μ] 0 := by
+  let D := fun j => Set.indicator {ω | X ω = j} (fun _ => (1 : ℝ))
   have hd (j) : StronglyMeasurable[ℱ (n+1)] (D j) :=
-    stronglyMeasurable_const.indicator ((hX.observed n i) (measurableSet_singleton j))
+    stronglyMeasurable_const.indicator (hX (measurableSet_singleton j))
   have hi (j) : Integrable (D j) μ := (integrable_const (1 : ℝ)).indicator
-    (ℱ.le _ _ ((hX.observed n i) (measurableSet_singleton j)))
+    (ℱ.le _ _ (hX (measurableSet_singleton j)))
   have hp (j) : StronglyMeasurable[ℱ (n+1)] (f j * D j) :=
     ((hm j).mono (ℱ.mono n.le_succ)).mul (hd j)
   have hpi (j) : Integrable (f j * D j) μ := by
     apply Integrable.of_bound ((hp j).mono (ℱ.le _)).aestronglyMeasurable C
     apply Eventually.of_forall
     intro ω
-    by_cases h : X n ω i = j
+    by_cases h : X ω = j
     · simpa [D, h, Real.norm_eq_abs] using hb j ω
     · simpa [D, h] using (abs_nonneg _).trans (hb j ω)
-  have he : (fun ω => f (X n ω i) ω) = ∑ j, f j * D j := by
+  have he : (fun ω => f (X ω) ω) = ∑ j, f j * D j := by
     classical
     funext ω
     simp [Finset.sum_apply, D, Set.indicator, eq_comm]
   rw [he]
   refine ⟨Finset.stronglyMeasurable_sum _ fun j _ => hp j, ?_⟩
   apply (condExp_finsetSum (fun j _ => hpi j) (ℱ n)).trans
-  have hterm : ∀ᵐ ω ∂μ, ∀ j, μ[f j * D j | ℱ n] ω = p i j * f j ω := by
+  have hterm : ∀ᵐ ω ∂μ, ∀ j, μ[f j * D j | ℱ n] ω = p ω j * f j ω := by
     apply ae_all_iff.mpr
     intro j
-    filter_upwards [condExp_mul_of_stronglyMeasurable_left (hm j) (hpi j) (hi j), hX.law n i j]
+    filter_upwards [condExp_mul_of_stronglyMeasurable_left (hm j) (hpi j) (hi j), hlaw j]
       with ω h₁ h₂
-    rw [h₁, Pi.mul_apply, show μ[D j | ℱ n] ω = p i j from h₂, mul_comm]
+    rw [h₁, Pi.mul_apply, show μ[D j | ℱ n] ω = p ω j from h₂, mul_comm]
   filter_upwards [hterm] with ω hw
   simp only [Finset.sum_apply, hw, hz, Pi.zero_apply]
 
-end RowSampling
+omit [Fintype I] in
+/-- Conditional averaging of an arbitrary bounded history-dependent table. -/
+lemma RowSampling.sample_centered {ℱ : Filtration ℕ mΩ} {p : I → J → ℝ} {X : ℕ → Ω → I → J}
+    (hX : RowSampling μ ℱ p X) (n : ℕ) (i : I) (f : J → Ω → ℝ) {C : ℝ}
+    (hm : ∀ j, StronglyMeasurable[ℱ n] (f j)) (hb : ∀ j ω, |f j ω| ≤ C)
+    (hz : ∀ ω, ∑ j, p i j * f j ω = 0) :
+    StronglyMeasurable[ℱ (n+1)] (fun ω => f (X n ω i) ω) ∧
+      μ[fun ω => f (X n ω i) ω | ℱ n] =ᵐ[μ] 0 :=
+  sample_centered_predictable ℱ n (p := fun _ => p i) (hX.observed n i) (hX.law n i) f hm hb hz
 
-/-- A synchronous finite observation model. The same pre-step table is used for
-all coordinates. The observation law is supplied separately. -/
+/-- A finite observation model. Both synchronous and one-row updates evaluate
+the target at the pre-step table. The observation law is supplied separately. -/
 structure FiniteOracle (I J : Type*) [Fintype I] [Fintype J] where
   p : I → J → ℝ
   prob : ∀ i, IsProbabilityRow (p i)

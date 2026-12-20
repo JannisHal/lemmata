@@ -10,13 +10,15 @@ numbering:
 :::{note}
 This entry formalizes results of *Reinforcement Learning under Model Mismatch* by Aurko Roy,
 Huan Xu, and Sebastian Pokutta [@roy2017reinforcement]: Lemma 3.2, Theorem 3.3 for synchronous
-simulator samples, and the deterministic content of Remarks 3.4–3.5. It also proves the
-trajectory minimax result credited there to Arnab Nilim and Laurent El Ghaoui (Theorem 2.2)
-under rectangular uncertainty. For a fixed policy it treats weighted projection
+simulator samples, and the deterministic content of Remarks 3.4–3.5. It extends tabular
+learning to one state-action pair at a time, including a single exploratory trajectory.
+It also proves the trajectory minimax result credited there to Arnab Nilim and Laurent
+El Ghaoui (Theorem 2.2) under rectangular uncertainty. For a fixed policy it treats weighted projection
 (Lemma 4.2, Theorem 4.3 and Corollary 4.4) and extends it to two one-transition updates:
-projected TD in value space and ordinary TD(0) in parameter space. It gives counterexamples and corrected sampled results for Corollary 3.6 and Theorem 3.9. In
-Section 4.2 it checks a corrected directional form of Lemma 4.5 and examines the formulas
-used in Theorem 4.6 and Corollary 4.7. Result numbers refer to arXiv v2.
+projected TD in value space and ordinary TD(0) in parameter space. It gives counterexamples
+and corrected sampled results for Corollary 3.6 and Theorem 3.9. In Section 4.2 it checks
+a corrected directional form of Lemma 4.5 and examines the formulas used in Theorem 4.6
+and Corollary 4.7. Result numbers refer to arXiv v2.
 :::
 
 :::{admonition} Errata
@@ -54,8 +56,10 @@ used in Theorem 4.6 and Corollary 4.7. Result numbers refer to arXiv v2.
   the stated optimum on any path. The [almost-sure shift](#ex-reinforcement-learning-model-mismatch-sampled-shift)
   does not require that particular coupling. The one-state example preserves the cheapest
   action, but a [two-state instance with independent draws](#cor-reinforcement-learning-model-mismatch-independent-loss)
-  eventually selects a strictly suboptimal policy almost surely. Thus both the exact table
-  claim and the zero-mismatch policy guarantee fail.
+  eventually selects a strictly suboptimal policy almost surely. The same loss occurs
+  [along a single exploratory trajectory](#thm-reinforcement-learning-model-mismatch-online-separation)
+  where Q-learning recovers the optimum. Thus both the exact table claim and the
+  zero-mismatch policy guarantee fail.
 - **Theorem 3.9.** Scaling every eligibility weight changes the printed test without changing
   the direction of a mean update. The [divergent example](#thm-reinforcement-learning-model-mismatch-trace-divergence)
   passes that test with positive weights. The geometric sum starting at lag zero is
@@ -956,6 +960,273 @@ Thus the dependence on fixed exploration is linear in the worst case, up to cons
 The example varies the stay cost with $\delta$; it does not assert a positive loss for
 all small exploration rates on a single fixed instance.
 
+## Learning one state-action pair at a time
+
+The synchronous theorem uses one observation **per row** at each step. What if only
+one row is visited? The answer depends both on how its sample is drawn and on which
+clock sets its step size.
+
+Let $I_n$ be the row selected at step $n$ and $X_n$ its observation. `VisitSampling`
+requires $I_n$ to be known at $\mathcal F_n$, $X_n$ to be observed by $\mathcal F_{n+1}$,
+and
+$$
+ \Pr(X_n=j\mid\mathcal F_n)=p_{I_n}(j)\quad\text{almost surely}.
+$$
+The row can be chosen using the full past. There is no need to observe other rows.
+
+```{prf:lemma} Selecting a row before seeing its draw
+:label: lem-reinforcement-learning-model-mismatch-selected
+:nonumber:
+
+Given `RowSampling` and such a choice $I_n$, the selected observation $X_{n,I_n}$
+satisfies `VisitSampling`. No independence between rows is necessary.
+```
+
+### Why the clock matters
+
+Let $N_n(i)$ count visits to row $i$ strictly before step $n$. Give each row its own
+deterministic Robbins–Monro sequence $a_{i,m}$ and write
+$d_{n,i}=\mathbf 1_{\{I_n=i\}}a_{i,N_n(i)}$.
+
+```{prf:lemma} Local step sums
+:label: lem-reinforcement-learning-model-mismatch-visit-sum
+:nonumber:
+
+For every path, every $n,i$ and every $f$ with $f(0)=0$,
+$$
+ \sum_{t<n}f(d_{t,i})=\sum_{m<N_n(i)} f(a_{i,m}).
+$$
+```
+
+Take $f(x)=x$ and $f(x)=x^2$. If every row is visited infinitely often, each receives
+infinite total step length but finite total squared step length. Merely having both
+sum conditions on a **global** step sequence does not give the first conclusion.
+
+```{prf:example} Infinite visits do not rescue a global harmonic clock
+:label: ex-reinforcement-learning-model-mismatch-global-clock
+:nonumber:
+
+In the one-state self-loop with costs $(0,1)$, discount $1/2$ and no uncertainty,
+start Q-learning at zero. Visit the costly action at times $4,8,16,\ldots$ and the free
+action otherwise. Use $1/(n+1)$ at global step $n$. Both actions are visited infinitely
+often, but the costly entry stays at most $1/2$. The tables cannot tend to $(0,1)$.
+```
+
+The free entry stays zero. At each visit to the costly action its increase is at most
+$1/(n+1)$. If $D$ is the next scheduled visit, the proof keeps the costly entry plus
+$2/D$ at most $1/2$: doubling $D$ frees enough for the next increase. This is a
+limitation of a possible asynchronous extension, not of the synchronous theorem.
+
+### Convergence with local steps
+
+```{prf:lemma} A bound on the realized sum of squares
+:label: lem-reinforcement-learning-model-mismatch-square-series
+:nonumber:
+
+For real $\mathcal F_{n+1}$-measurable increments $z_n$ centered given $\mathcal F_n$,
+suppose $\sum_{t<n} z_t^2\le C$ for every $n$ on every path, with deterministic $C$.
+Then $\sum_n z_n$ converges almost surely.
+```
+
+The second moment of each partial sum equals the expectation of the sum of squares.
+This version does not need a square-summable deterministic bound indexed by global time:
+the first large step of a rarely selected row might occur arbitrarily late.
+
+```{prf:theorem} Pathwise contraction with separate clocks
+:label: thm-reinforcement-learning-model-mismatch-async-noise
+:nonumber:
+
+For finite tables suppose $0\le d_{n,i}\le1$, $\sum_n d_{n,i}=\infty$ for every $i$,
+$m_n$ converges, $B_0>0$, $B_0\ge\|e_0\|_\infty$ and
+$B_{n+1}=\max(B_n,\|e_{n+1}\|_\infty)$. If $0\le k<1$,
+$\|w_n\|_\infty\le k\|e_n\|_\infty$ and
+$$
+ e_{n+1,i}=(1-d_{n,i})e_{n,i}+d_{n,i}w_{n,i}+B_n(m_{n+1,i}-m_{n,i}),
+$$
+then $e_n\to0$.
+```
+
+Set $u_n=e_n/B_n$, $t_n=\lim m-m_n$, $y_n=u_n+t_n$ and $r_n=B_n/B_{n+1}$.
+The coefficient of $y_{n,i}$ in the next step is $1-c_{n,i}=r_n(1-d_{n,i})$.
+Since $c_{n,i}\ge d_{n,i}$, each new clock still has divergent sum. For every $\epsilon>0$,
+eventually
+$$
+ |y_{n+1,i}|\le (1-c_{n,i})|y_{n,i}|+c_{n,i}(k\|u_n\|_\infty+\epsilon).
+$$
+An eventual bound $R$ on $\|u_n\|_\infty$ therefore gives an eventual bound arbitrarily
+close to $kR$: apply scalar relaxed descent to the positive part of
+$|y_{n,i}|-(kR+\epsilon)$, then use finiteness of the rows and $t_n\to0$. Start at
+$R=1$ and repeat. Once $\|u_n\|_\infty$ stays below one, the running maximum cannot grow.
+
+```{prf:theorem} Almost-sure convergence under predictable visits
+:label: thm-reinforcement-learning-model-mismatch-visit-oracle
+:nonumber:
+
+Use the finite targets, row means $F$ and centered growth bound from the
+[synchronous result](#thm-reinforcement-learning-model-mismatch-oracle). At each step
+update only $I_n$, relaxing toward its sampled target by its local step. Assume
+`VisitSampling`, local Robbins–Monro steps and $N_n(i)\to\infty$ almost surely for each
+row. If $\|F(q)-v\|_\infty\le k\|q-v\|_\infty$ for all $q$ and $0\le k<1$, then
+$q_n\to v$ almost surely from any deterministic starting table.
+```
+
+The current row, previous visits and previous observations determine the pre-step table,
+counts and running scale. For each row the normalized noise is conditionally centered
+and its absolute value is at most $2Ld_{n,i}$. Its squared increments thus sum to at most
+$4L^2\sum_m a_{i,m}^2$. Apply the series lemma, then the pathwise theorem after the
+finite prefix where some local steps might exceed one. Neither a bounded gap between
+visits nor a positive limiting frequency is assumed.
+
+```{prf:lemma} The one-row Q-update
+:label: lem-reinforcement-learning-model-mismatch-visit-step
+:nonumber:
+
+The run starts at $Q_0$ and applies the sampled Q-update to row $i=I_n$ with successor
+$X_n$ and step $a_{i,N_n(i)}$. Every other entry is unchanged.
+```
+
+```{prf:theorem} Asynchronous extension of Theorem 3.3
+:label: thm-reinforcement-learning-model-mismatch-visit-q
+:nonumber:
+
+Under the visit and step assumptions above with nominal successor rows and
+$k=\vartheta(1+b)<1$, the tables converge almost surely to $\widehat Q$. The table
+error is at most $E=\vartheta b\|Q^\star\|_\infty/(1-k)$. Eventually every greedy
+selector is greedy at the limit and has true value error at most $E$ and true Q-error
+at most $\vartheta E$.
+```
+
+```{prf:theorem} Asynchronous SARSA with fixed exploration
+:label: thm-reinforcement-learning-model-mismatch-visit-sarsa
+:nonumber:
+
+With the conditional triple law at the visited row, local steps, infinite visits and
+$k_\delta<1$, the one-row SARSA update converges almost surely to the fixed point of
+$F_\delta$. Its error is at most $E_\delta$. Eventually every greedy selector is greedy
+at the limit and has true Q-error at most $\vartheta E_\delta$.
+```
+
+### When does one trajectory visit all pairs?
+
+Call the nominal model **communicating** if no nonempty proper subset of states is closed
+under every action. Thus the union of the positive-probability transition graphs is
+strongly connected. A fixed policy need not have this property.
+
+```{prf:lemma} Observations at recurrent rows
+:label: lem-reinforcement-learning-model-mismatch-recurrent
+:nonumber:
+
+Under `VisitSampling`, if $p_i(j)>0$, then almost surely on paths visiting $i$ infinitely
+often, the event $I_n=i, X_n=j$ occurs infinitely often.
+```
+
+The conditional probability of this event given the past is
+$\mathbf 1_{\{I_n=i\}}p_i(j)$. On the paths in question these probabilities have
+divergent sum. Apply Lévy's conditional Borel–Cantelli lemma.
+
+```{prf:theorem} Fixed exploration guarantees visits
+:label: thm-reinforcement-learning-model-mismatch-exploration-visits
+:nonumber:
+
+Suppose the nominal model is communicating and the conditional triples have
+$\delta>0$. Whenever the coin calls for exploration, use the sampled successor and
+proposed action as the next pair. Then every pair is visited infinitely often almost
+surely. The nonexploring choices are unrestricted by this visitation theorem.
+```
+
+Some pair recurs because there are finitely many. At every positive-probability
+successor of a recurrent pair, every proposed action recurs by the lemma. The set of
+states at which **all** actions recur is thus nonempty and closed under every action.
+
+### Q-learning and SARSA on the same path
+
+Use the [product law](#thm-reinforcement-learning-model-mismatch-product-law) on
+triples indexed by time and pair. Start with any pair and table. At step $n$ read only
+the triple $(j,c,a)$ for the current pair. The next pair is $(j,a)$ on exploration
+and otherwise $(j,a')$ for a minimizer $a'$ in the **pre-update SARSA table** $R_n$.
+Train a second table $Q_n$ by Q-learning on the same transitions. It does not choose
+the actions. Both use the same local clocks.
+
+```{prf:lemma} The sampled next action is the next action taken
+:label: lem-reinforcement-learning-model-mismatch-online-step
+:nonumber:
+
+The SARSA recursion starts at the specified pair and table and follows the rule above.
+Only $i=I_n$ is updated, with sampled target
+$$
+ c_i+\vartheta\big(\sigma_{\widehat U_i}(V_{R_n})+R_n(I_{n+1})\big).
+$$
+This holds even on a self-loop. The support still uses the greedy minimum.
+```
+
+```{prf:theorem} Sampling and coverage along the generated path
+:label: thm-reinforcement-learning-model-mismatch-online-sampling
+:nonumber:
+
+For a communicating model and $0<\delta\le1$, the selected triples have the required
+conditional law and their state components have the nominal conditional law. Almost
+surely every pair is visited infinitely often.
+```
+
+The feedback recursion depends only on strictly earlier draws when choosing $I_n$.
+This verifies predictability rather than assuming it of the generated trajectory.
+
+```{prf:theorem} Off-policy Q-learning along this trajectory
+:label: thm-reinforcement-learning-model-mismatch-online-q
+:nonumber:
+
+Under these conditions and local Robbins–Monro steps, $k<1$ suffices for almost-sure
+convergence of $Q_n$ to $\widehat Q$ and the eventual value and Q-error guarantees
+$E,\vartheta E$ for all its greedy selectors. No test on $k_\delta$ is needed.
+```
+
+```{prf:theorem} On-policy SARSA along this trajectory
+:label: thm-reinforcement-learning-model-mismatch-online-sarsa
+:nonumber:
+
+Under the same sampling and step conditions, if $k_\delta<1$, then $R_n$ converges
+almost surely to the exploratory fixed point. Its error is at most $E_\delta$ and
+eventually every greedy selector has true Q-error at most $\vartheta E_\delta$.
+```
+
+These are results about the learned tables and their greedy policies, not a bound on
+the cost incurred while exploring.
+
+### Strict policy reversal despite complete visitation
+
+Modify the [two-state instance](#ex-reinforcement-learning-model-mismatch-exploration-gap)
+by sending **both** actions at state one back to zero. Keep the discount $1/4$, costs
+$(0,\delta/16)$ and $(0,1)$, and exact rows. For $0<\delta\le1$ put
+$$
+ u=\frac{\delta(2+\delta)}{12(8+\delta)},\qquad w=\frac{u+\delta/2}{4}.
+$$
+
+```{prf:example} A communicating counterexample
+:label: ex-reinforcement-learning-model-mismatch-return-gap
+:nonumber:
+
+The model is communicating, $\beta=0$ and $Q^\star$ is the cost table of norm one.
+The exploratory fixed point is
+$$
+ R=\begin{pmatrix} w & \delta/16+u \\ u & 1+u\end{pmatrix}.
+$$
+Its only greedy policy stays at zero and takes the free action at one. Its value loss at
+zero is $\delta/12$ and its true Q-error is $\delta/48$.
+```
+
+Indeed $w-(\delta/16+u)=3\delta/(8(8+\delta))>0$. The free action at one now has
+positive policy value $\delta/48$ because it leads back to the costly decision.
+
+```{prf:theorem} Opposite greedy choices from the same data
+:label: thm-reinforcement-learning-model-mismatch-online-separation
+:nonumber:
+
+From **any** initial pair, start both tables at zero and take local steps $1/(m+1)$.
+Almost surely $Q_n\to Q^\star$ and $R_n\to R$. Eventually every Q-learning greedy
+selector exits at zero and has exactly optimal first-action table, whereas every SARSA
+greedy selector stays there and incurs the stated losses.
+```
+
 ## Temporal differences and trace normalization
 
 ```{prf:example} Passing the printed TD test with positive drift
@@ -1826,6 +2097,13 @@ $t=0$ for every fast weight. Yet the derivative of $(t-(1/2+t/2))^2$ there is $-
   $1/4$ and zero mismatch the relative Q-loss can reach $\delta/48$; the
   [uniform upper bound](#thm-reinforcement-learning-model-mismatch-exploration-upper) is
   $\delta/2$. This gives the worst-case order in $\delta$ with bounded costs.
+- The [one-row convergence theorem](#thm-reinforcement-learning-model-mismatch-visit-oracle)
+  permits adaptive, arbitrarily sparse visits with local steps. A
+  [global harmonic clock](#ex-reinforcement-learning-model-mismatch-global-clock) can fail.
+  On communicating models [fixed exploration ensures visits](#thm-reinforcement-learning-model-mismatch-exploration-visits).
+  The [same-path comparison](#thm-reinforcement-learning-model-mismatch-online-separation)
+  separates the Q-learning and SARSA policies even when both learn from a single
+  trajectory that covers every pair.
 - The [TD counterexample](#thm-reinforcement-learning-model-mismatch-trace-divergence) uses
   positive trace weights. The [finite forward guarantee](#thm-reinforcement-learning-model-mismatch-forward-limit)
   gives a scale-invariant sufficient test and a bias bound independent of the normalized
@@ -1872,8 +2150,9 @@ The trajectory game explicitly assumes rectangular true rows and deterministic s
 with public memory. The stationary Bellman evaluation equals the attained worst-case
 expected return. We distinguish its first-action table from the learned proxy table.
 Sampled training results use explicit conditional laws, a deterministic start and
-deterministic steps. Tabular simulation updates all rows synchronously. Both linear
-TD variants use one state-successor pair. The projected value update uses exact weighted
+deterministic step sequences. Tabular Q-learning and SARSA use either synchronous
+updates or a single predictably selected pair with steps indexed by its own visit count.
+Both linear TD variants use one state-successor pair. The projected value update uses exact weighted
 evaluation vectors; the ordinary parameter update uses only the sampled feature and TD error.
 The [independent construction](#thm-reinforcement-learning-model-mismatch-product-law)
 is one realization, not an independence assumption. For SARSA, deployment means taking
@@ -1882,19 +2161,20 @@ a greedy action without the training coin.
 ## Coverage
 
 The entry checks the cited Theorem 2.2 for rectangular uncertainty, not arbitrary coupled
-matrices or randomized strategies. It checks Lemma 3.2, synchronous sampled Theorem 3.3
-and the deterministic claims of Remarks 3.4–3.5 with the corrections above. For
-Corollary 3.6 and Theorem 3.9 it checks
-counterexamples and replacement almost-sure results for fixed exploration and finite
-forward traces. The SARSA counterexamples distinguish a shifted table from a strictly
-worse greedy policy, and include a concrete run with independent draws. The results do
-not cover asynchronous visitation, arbitrary random stopping or general eligibility
-processes. Lemma 4.2, Theorem 4.3 and Corollary 4.4 cover deterministic projection for
-a fixed policy. The sampled extensions cover the stated value-space update and ordinary
+matrices or randomized game strategies. It checks Lemma 3.2, synchronous sampled
+Theorem 3.3 and the deterministic claims of Remarks 3.4–3.5 with the corrections above.
+For Corollary 3.6 and Theorem 3.9 it checks counterexamples and replacement almost-sure
+results for fixed exploration and finite forward traces. The tabular Q-learning and SARSA
+extensions cover predictable one-pair updates with local clocks, including an explicit
+exploratory trajectory on a communicating model. They do not address stale tables,
+training regret, arbitrary random stopping or general eligibility processes.
+
+Lemma 4.2, Theorem 4.3 and Corollary 4.4 cover deterministic projection for a fixed
+policy. The sampled extensions cover the stated value-space update and ordinary
 linear TD(0) with fresh conditional pairs, not sampled LSTD, LSPE, a general Markov-chain
 sampling theorem or an outer policy-improvement loop. Section 4.2 covers a corrected
-directional Lemma 4.5, finite-law
-mean identities and explicit checks of the printed formulas. It does not formalize the
+directional Lemma 4.5, finite-law mean identities and explicit checks of the printed
+formulas. It does not formalize the
 projected ODE, two-timescale convergence in Theorem 4.6 or Corollary 4.7, or convergence
 to local minima. Executable simulators, oracle costs and experiments are also outside
 this coverage.

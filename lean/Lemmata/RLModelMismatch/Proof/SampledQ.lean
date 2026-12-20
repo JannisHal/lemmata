@@ -65,12 +65,12 @@ variable {M : Simulator S A} (C : Uncertainty M)
   {ℱ : Filtration ℕ mΩ} [MeasurableSpace S] [MeasurableSingletonClass S]
   {X : ℕ → Ω → S × A → S} {a : ℕ → ℝ}
 
-/-- Theorem 3.3, synchronous samples with the correct conditional row laws.
-The true policy guarantee applies to *all* greedy choices after a finite random time. -/
-theorem sampled_q_limit (hX : RowSampling μ ℱ M.nominal X) (ha : RobbinsMonro a)
-    (q₀ : QTable S A) {β : ℝ} (hβ : 0 ≤ β) (hnear : C.MismatchBound β)
-    (hk : M.discount * (1 + β) < 1) : (
-    let q := (M.qOracle C.proxyOffsets).run a q₀ X
+omit [IsProbabilityMeasure μ] [MeasurableSpace S] [MeasurableSingletonClass S] in
+/-- The same contraction and policy comparison apply to either sampling schedule. -/
+lemma q_limit_of_oracle (q : ℕ → Ω → QTable S A) {β : ℝ} (hβ : 0 ≤ β)
+    (hnear : C.MismatchBound β) (hk : M.discount * (1 + β) < 1)
+    (hlimit : ∀ v, (∀ x, ‖M.bellmanQ C.proxyOffsets x - v‖ ≤ M.discount * (1 + β) * ‖x - v‖) →
+      ∀ᵐ ω ∂μ, Tendsto (fun n => q n ω) atTop (𝓝 v)) : (
     let v := C.proxyQ hβ hnear hk
     let e := M.discount * β * ‖C.robustQ‖ / (1 - M.discount * (1 + β))
     ‖v - C.robustQ‖ ≤ e ∧ ∀ᵐ ω ∂μ, Tendsto (fun n => q n ω) atTop (𝓝 v) ∧
@@ -85,8 +85,7 @@ theorem sampled_q_limit (hX : RowSampling μ ℱ M.nominal X) (ha : RobbinsMonro
     have h := (C.proxy_q_contracting hβ hnear hk).2.dist_le_mul q v
     rw [show M.bellmanQ C.proxyOffsets v = v from hv, dist_eq_norm, dist_eq_norm] at h
     exact h
-  have ht := (M.qOracle C.proxyOffsets).ae_run_limit a q₀ hX ha v
-    (mul_nonneg M.discount_nonneg (by positivity)) hk hl
+  have ht := hlimit v hl
   refine ⟨he, ?_⟩
   filter_upwards [ht] with ω hw
   refine ⟨hw, ?_⟩
@@ -95,6 +94,22 @@ theorem sampled_q_limit (hX : RowSampling μ ℱ M.nominal X) (ha : RobbinsMonro
   have hg := hn π hπ
   obtain ⟨_, _, hval, hq⟩ := C.proxy_policy_guarantee hβ hnear hk C.robustQ_fixed hv hg
   exact ⟨hg, hval.trans he, hq⟩
+
+/-- Theorem 3.3, synchronous samples with the correct conditional row laws.
+The true policy guarantee applies to *all* greedy choices after a finite random time. -/
+theorem sampled_q_limit (hX : RowSampling μ ℱ M.nominal X) (ha : RobbinsMonro a)
+    (q₀ : QTable S A) {β : ℝ} (hβ : 0 ≤ β) (hnear : C.MismatchBound β)
+    (hk : M.discount * (1 + β) < 1) : (
+    let q := (M.qOracle C.proxyOffsets).run a q₀ X
+    let v := C.proxyQ hβ hnear hk
+    let e := M.discount * β * ‖C.robustQ‖ / (1 - M.discount * (1 + β))
+    ‖v - C.robustQ‖ ≤ e ∧ ∀ᵐ ω ∂μ, Tendsto (fun n => q n ω) atTop (𝓝 v) ∧
+      ∀ᶠ n in atTop, ∀ π, IsGreedy π (q n ω) → IsGreedy π v ∧
+        ‖C.policyValue π - greedyValues C.robustQ‖ ≤ e ∧
+        ‖C.policyQ π - C.robustQ‖ ≤ M.discount * e) := by
+  apply C.q_limit_of_oracle ((M.qOracle C.proxyOffsets).run a q₀ X) hβ hnear hk
+  exact fun v => (M.qOracle C.proxyOffsets).ae_run_limit a q₀ hX ha v
+    (mul_nonneg M.discount_nonneg (by positivity)) hk
 
 /-- With no mismatch the tables converge to the true optimum and every sufficiently
 late greedy policy has exactly optimal value, even if the policies keep changing. -/

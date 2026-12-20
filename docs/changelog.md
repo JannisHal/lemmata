@@ -13,6 +13,13 @@ Newest first. Add an item in the same pull request as the change it describes.
 ## 2026-12-20
 
 - [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  extends sampled Q-learning and corrected SARSA to one visited pair at a time.
+  Local step sizes work even with arbitrarily sparse visits; a global harmonic clock
+  can fail. On a communicating model, fixed exploration guarantees all visits. With
+  zero mismatch and the same training trajectory, Q-learning can recover the optimum
+  while SARSA eventually selects a strictly worse policy almost surely.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
   proves almost-sure convergence of ordinary linear TD(0) with fresh pairs, even for
   redundant features. The limit is the closest parameter to the initialization among
   those representing the projected solution. A two-state family attains the residual

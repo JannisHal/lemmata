@@ -6,11 +6,12 @@ cross_lists: [stat.ML]
 arxiv: "1706.04711"
 note: >-
   Formalizes the trajectory minimax theorem cited as Theorem 2.2 in @roy2017reinforcement
-  under rectangular uncertainty, Lemma 3.2, synchronous sampled Theorem 3.3, the
+  under rectangular uncertainty, Lemma 3.2, sampled Theorem 3.3, the
   deterministic conclusions of Remarks 3.4–3.5, and the weighted projection results
   of Lemma 4.2, Theorem 4.3 and Corollary 4.4. Extends these to projected and ordinary
-  linear TD(0), including rank-deficient features. Gives counterexamples and replacement
-  sampled guarantees for Corollary 3.6 and Theorem 3.9, a corrected directional Lemma 4.5,
+  linear TD(0), including rank-deficient features. Extends tabular learning to single
+  trajectories. Gives counterexamples and replacement sampled guarantees for Corollary 3.6
+  and Theorem 3.9, a corrected directional Lemma 4.5,
   and checks on the losses and updates of Section 4.2.
 abstract: >-
   In a finite discounted model with separately selectable transition rows, a stationary
@@ -21,10 +22,12 @@ abstract: >-
   dominates the true table even when the proxy map is not monotone. Its greedy policies
   lose at most the sup-norm table error in true value and at most $\vartheta$ times that
   error in their true first-action tables. Under conditional simulator laws and
-  Robbins–Monro steps, synchronous sampled Q-learning converges almost surely. Switching
-  among sufficiently late greedy actions on fresh trajectories preserves the value bound.
-  Fixed exploration in sampled SARSA can select a strictly suboptimal policy at zero
-  mismatch, with worst-case policy error linear in exploration at discount $1/4$.
+  Robbins–Monro steps, Q-learning converges almost surely, synchronously or one row
+  at a time with local clocks and infinite visits. Switching among late greedy actions
+  on fresh trajectories preserves the value bound. Fixed exploration on a communicating
+  model ensures infinite visits. On the same trajectory, Q-learning can recover the
+  optimum while SARSA selects a strictly worse policy at zero mismatch. At discount
+  $1/4$ the worst-case policy error is linear in exploration.
   A trace example diverges despite the printed test; sampled finite forward traces admit
   a scale-invariant sufficient condition. For weighted projection, a bound on total incoming
   mass suffices. Under row domination the sharp exact-model Bellman coefficient is
@@ -290,6 +293,74 @@ exports:
     kind: theorem
     page: index.md
     label: thm-reinforcement-learning-model-mismatch-exploration-upper
+  - name: Lemmata.RLModelMismatch.RowSampling.select
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-selected
+  - name: Lemmata.RLModelMismatch.visit_sum
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-visit-sum
+  - name: Lemmata.RLModelMismatch.SparseClock.global_failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-global-clock
+  - name: Lemmata.RLModelMismatch.centered_square_limit
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-square-series
+  - name: Lemmata.RLModelMismatch.async_noise_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-async-noise
+  - name: Lemmata.RLModelMismatch.FiniteOracle.ae_visit_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-visit-oracle
+  - name: Lemmata.RLModelMismatch.Uncertainty.visit_q_step
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-visit-step
+  - name: Lemmata.RLModelMismatch.Uncertainty.visit_q_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-visit-q
+  - name: Lemmata.RLModelMismatch.Uncertainty.visit_sarsa_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-visit-sarsa
+  - name: Lemmata.RLModelMismatch.VisitSampling.recurrent
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-recurrent
+  - name: Lemmata.RLModelMismatch.Simulator.exploration_visits
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-exploration-visits
+  - name: Lemmata.RLModelMismatch.Simulator.online_step
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-online-step
+  - name: Lemmata.RLModelMismatch.Simulator.online_sampling
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-online-sampling
+  - name: Lemmata.RLModelMismatch.Uncertainty.online_q_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-online-q
+  - name: Lemmata.RLModelMismatch.Uncertainty.online_sarsa_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-online-sarsa
+  - name: Lemmata.RLModelMismatch.OnlineLoss.policy_gap
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-return-gap
+  - name: Lemmata.RLModelMismatch.OnlineLoss.online_separation
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-online-separation
   - name: Lemmata.RLModelMismatch.TraceExample.printed_test
     kind: theorem
     page: index.md
