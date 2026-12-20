@@ -18,7 +18,8 @@ El Ghaoui (Theorem 2.2) under rectangular uncertainty. For a fixed policy it tre
 projected TD in value space and ordinary TD(0) in parameter space. It gives counterexamples
 and corrected sampled results for Corollary 3.6 and Theorem 3.9. In Section 4.2 it checks
 a corrected directional form of Lemma 4.5 and examines the formulas used in Theorem 4.6
-and Corollary 4.7. Result numbers refer to arXiv v2.
+and Corollary 4.7, including explicit failures of attraction to the projected equilibria.
+Result numbers refer to arXiv v2.
 :::
 
 :::{admonition} Errata
@@ -98,12 +99,23 @@ and Corollary 4.7. Result numbers refer to arXiv v2.
   The proof drops its variation; a [linear feature example](#ex-reinforcement-learning-model-mismatch-kink)
   already gives a nondifferentiable loss. Even with no uncertainty the nonlinear GTD2
   update [can freeze](#ex-reinforcement-learning-model-mismatch-frozen) away from stationarity
-  for the literal (119).
+  for the literal (119). In fact it stays [away from all projected equilibria](#ex-reinforcement-learning-model-mismatch-gtd-failure).
+- **Projected field (127)–(128).** Use a right limit and the feasible cone, not a
+  two-sided derivative or just the boundary tangent space. Even an interval gives
+  [different one-sided limits](#ex-reinforcement-learning-model-mismatch-boundary) and
+  a [discontinuous projected field](#ex-reinforcement-learning-model-mismatch-jump).
 - **Corollary 4.7.** In (115) discount the next feature; in (126) multiply it by the
   fitted weight pairing. Both omissions matter in a [one-state example](#ex-reinforcement-learning-model-mismatch-updates).
   The [corrected mean directions](#thm-reinforcement-learning-model-mismatch-directions)
-  retain both factors.
+  retain both factors. The [printed iterations](#ex-reinforcement-learning-model-mismatch-missing-factors)
+  need not approach even the set of all equilibria. For linear TDC (116) the
+  [counterexample using (108)](#ex-reinforcement-learning-model-mismatch-tdc-failure)
+  depends on omitting the discount on the support. Use (48) instead.
 :::
+
+The [reinforcement learning core](../reinforcement-learning-core/index.md) gives the general
+sampling, trajectory and approximation results used below. Links in the text lead to their
+checked statements; the uncertainty model, applications and counterexamples live here.
 
 ## Finite transition rows and their support values
 
@@ -376,50 +388,38 @@ $p_h$ and deterministic update $D(h,j)$. In the game $D((s,k),j)=(j,b(s,k))$. Us
 one draw for each time and possible information state. At step $n$ only the draw indexed
 by $H_n$ is used. Write $Pv(h)=\sum_j p_h(j)v(D(h,j))$.
 
-```{prf:lemma} The row selected by the realized history
-:label: lem-reinforcement-learning-model-mismatch-path
-:nonumber:
-
+(lem-reinforcement-learning-model-mismatch-path)=
+**[The row selected by the realized history](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-path).**
 For bounded $v$, the conditional expectation of $v(H_{n+1})-Pv(H_n)$ given all draws
 strictly before step $n$ is zero almost surely.
-```
 
 Indeed $H_n$ is already known. On each event $H_n=i$ use the conditional law for the
 fixed row $i$. There are only countably many such events.
 
-```{prf:theorem} Integrability and expected discounted cost
-:label: thm-reinforcement-learning-model-mismatch-discounted
-:nonumber:
-
+(thm-reinforcement-learning-model-mismatch-discounted)=
+**[Integrability and expected discounted cost](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-discounted).**
 If $|g|\le G$, the infinite discounted return is integrable. Its expectation satisfies
 $$
  J(h)=\mathbb E_h\!\left[\sum_{n\ge0}\vartheta^n g(H_n)\right]
      =\sum_{n\ge0}\vartheta^n\mathbb E_h[g(H_n)],\qquad
  |J(h)|\le G/(1-\vartheta).
 $$
-```
 
-```{prf:theorem} Performance difference for a bounded potential
-:label: thm-reinforcement-learning-model-mismatch-performance
-:nonumber:
-
+(thm-reinforcement-learning-model-mismatch-performance)=
+**[Performance difference for a bounded potential](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-performance).**
 For bounded $g,v$,
 $$
  J(h)-v(h)=\lim_{N\to\infty}\sum_{n=0}^{N-1}\vartheta^n
  \mathbb E_h\!\left[g(H_n)+\vartheta Pv(H_n)-v(H_n)\right].
 $$
-```
 
 Replacing the expected continuation by the expected next potential makes the sum
 telescope. The terminal term has absolute value at most $\vartheta^N\sup_i|v(i)|$.
 
-```{prf:corollary} Comparing the whole return
-:label: cor-reinforcement-learning-model-mismatch-payoff-order
-:nonumber:
-
+(cor-reinforcement-learning-model-mismatch-payoff-order)=
+**[Comparing the whole return](../reinforcement-learning-core/index.md#cor-reinforcement-learning-core-payoff-order).**
 Under the same boundedness hypotheses, $g+\vartheta Pv\le v$ implies $J\le v$.
 Reversing the one-step inequality gives $v\le J$.
-```
 
 ### Nonstationary continuation and stationary evaluations
 
@@ -604,14 +604,11 @@ The coordinates can be dependent. We start from a deterministic table and use de
 Robbins–Monro steps $a_n\ge0$, $\sum_n a_n=\infty$, $\sum_n a_n^2<\infty$. The last condition
 ensures $a_n\le1$ eventually; no upper bound is imposed on the initial steps.
 
-```{prf:theorem} Realizing the sampling law
-:label: thm-reinforcement-learning-model-mismatch-product-law
-:nonumber:
-
+(thm-reinforcement-learning-model-mismatch-product-law)=
+**[Realizing the sampling law](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-product-law).**
 For any given finite observation laws $p_i$, take the product probability measure over
 all time-coordinate pairs $(n,i)$ and let $\mathcal F_n$ reveal precisely the draws before
 $n$. The coordinate observations are independent and satisfy `RowSampling`.
-```
 
 This is one construction of a valid process. The convergence results below need only
 the conditional marginals, not this particular construction.
@@ -627,13 +624,10 @@ $$
 where all targets use the **same** pre-sample table $Q_n$.
 ```
 
-```{prf:lemma} Eventual inclusion of the greedy sets
-:label: lem-reinforcement-learning-model-mismatch-greedy-limit
-:nonumber:
-
+(lem-reinforcement-learning-model-mismatch-greedy-limit)=
+**[Eventual inclusion of the greedy sets](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-greedy-limit).**
 If tables converge to $u$, then beyond some index every policy greedy for the current
 table is greedy for $u$.
-```
 
 Each strict comparison at the limit eventually holds along the sequence. There are only
 finitely many such comparisons, so one index works for all selectors.
@@ -703,22 +697,16 @@ $$
 $$
 This scale is used in the proof, not in the update.
 
-```{prf:lemma} Adaptation and integrability of the run
-:label: lem-reinforcement-learning-model-mismatch-history
-:nonumber:
-
+(lem-reinforcement-learning-model-mismatch-history)=
+**[Adaptation and integrability of the run](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-history).**
 For each finite $n$, any real statistic of $(q_n,B_n)$ is $\mathcal F_n$-measurable and
 integrable. It factors through the finite set of length-$n$ observation histories.
-```
 
-```{prf:lemma} Convergence of a centered series
-:label: lem-reinforcement-learning-model-mismatch-series
-:nonumber:
-
+(lem-reinforcement-learning-model-mismatch-series)=
+**[Convergence of a centered series](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-series).**
 Suppose $z_n$ is real, $\mathcal F_{n+1}$-measurable and conditionally centered given
 $\mathcal F_n$. If $|z_n|\le c_n$ with $\sum_n c_n^2<\infty$, then $\sum_n z_n$ converges
 almost surely.
-```
 
 The cross term with the previous partial sum has expectation zero. The partial sums
 therefore have second moments bounded by $\sum_n c_n^2$, hence bounded first moments,
@@ -729,9 +717,8 @@ $$
 Conditional centering follows by summing over the finite possible observations, pulling
 the pre-step coefficients out of the conditional expectation. Let $m_n=\sum_{j<n}z_j$.
 
-```{prf:theorem} Pathwise convergence with normalized noise
-:label: thm-reinforcement-learning-model-mismatch-normalized
-:nonumber:
+(thm-reinforcement-learning-model-mismatch-normalized)=
+**[Pathwise convergence with normalized noise](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-normalized).**
 
 In a real normed space, suppose $m_n$ converges, $B_n>0$,
 $B_{n+1}=\max(B_n,\|e_{n+1}\|)$ and
@@ -739,7 +726,6 @@ $$
  e_{n+1}=(1-a_n)e_n+a_n w_n+B_n(m_{n+1}-m_n),\qquad \|w_n\|\le k\|e_n\|,
 $$
 where $0\le k<1$. If $0\le a_n\le1$ and $\sum_n a_n=\infty$, then $e_n\to0$.
-```
 
 Write $r_n=B_n/B_{n+1}$ and add the tail $\lim m-m_n$ to $e_n/B_n$. In the resulting
 recursion the noise increments cancel. The coefficient on the previous norm is at most
@@ -747,27 +733,21 @@ $r_n(1-(1-k)a_n)$, and the remaining terms are bounded by one minus that coeffic
 times a quantity tending to zero. Thus $e_n/B_n\to0$. A strict increase of $B_n$ would
 make the normalized norm one, so $B_n$ must eventually be constant.
 
-```{prf:theorem} Almost-sure convergence of a finite sampled contraction
-:label: thm-reinforcement-learning-model-mismatch-oracle
-:nonumber:
-
+(thm-reinforcement-learning-model-mismatch-oracle)=
+**[Almost-sure convergence of a finite sampled contraction](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-oracle).**
 Under the conditional row laws, Robbins–Monro steps and centered growth bound, suppose
 $\|F(q)-v\|_\infty\le k\|q-v\|_\infty$ for all $q$, with $0\le k<1$. Then
 $q_n\to v$ almost surely from any deterministic initial table.
-```
 
 Only contraction toward $v$ is needed. Apply the pathwise result after the finite prefix
 where steps might exceed one. For Q-learning take $F=\widehat B$ and $v=\widehat Q$;
 the centered bound above supplies the growth condition.
 
-```{prf:theorem} Changing the norm of contraction
-:label: thm-reinforcement-learning-model-mismatch-equivalent
-:nonumber:
-
+(thm-reinforcement-learning-model-mismatch-equivalent)=
+**[Changing the norm of contraction](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-equivalent).**
 With the same sampling, steps and growth hypotheses, it suffices to have
 $\|L(F(q)-v)\|\le k\|L(q-v)\|$ for all $q$, where $L$ is a continuous linear
 isomorphism with continuous inverse. The iterates still converge to $v$ almost surely.
-```
 
 Apply $L$ to the error recursion and the convergent noise series. The scale $B_n$
 remains in the original coordinates and is nondecreasing. After proving
@@ -974,13 +954,10 @@ $$
 $$
 The row can be chosen using the full past. There is no need to observe other rows.
 
-```{prf:lemma} Selecting a row before seeing its draw
-:label: lem-reinforcement-learning-model-mismatch-selected
-:nonumber:
-
+(lem-reinforcement-learning-model-mismatch-selected)=
+**[Selecting a row before seeing its draw](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-selected).**
 Given `RowSampling` and such a choice $I_n$, the selected observation $X_{n,I_n}$
 satisfies `VisitSampling`. No independence between rows is necessary.
-```
 
 ### Why the clock matters
 
@@ -988,15 +965,12 @@ Let $N_n(i)$ count visits to row $i$ strictly before step $n$. Give each row its
 deterministic Robbins–Monro sequence $a_{i,m}$ and write
 $d_{n,i}=\mathbf 1_{\{I_n=i\}}a_{i,N_n(i)}$.
 
-```{prf:lemma} Local step sums
-:label: lem-reinforcement-learning-model-mismatch-visit-sum
-:nonumber:
-
+(lem-reinforcement-learning-model-mismatch-visit-sum)=
+**[Local step sums](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-visit-sum).**
 For every path, every $n,i$ and every $f$ with $f(0)=0$,
 $$
  \sum_{t<n}f(d_{t,i})=\sum_{m<N_n(i)} f(a_{i,m}).
 $$
-```
 
 Take $f(x)=x$ and $f(x)=x^2$. If every row is visited infinitely often, each receives
 infinite total step length but finite total squared step length. Merely having both
@@ -1019,22 +993,18 @@ limitation of a possible asynchronous extension, not of the synchronous theorem.
 
 ### Convergence with local steps
 
-```{prf:lemma} A bound on the realized sum of squares
-:label: lem-reinforcement-learning-model-mismatch-square-series
-:nonumber:
-
+(lem-reinforcement-learning-model-mismatch-square-series)=
+**[A bound on the realized sum of squares](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-square-series).**
 For real $\mathcal F_{n+1}$-measurable increments $z_n$ centered given $\mathcal F_n$,
 suppose $\sum_{t<n} z_t^2\le C$ for every $n$ on every path, with deterministic $C$.
 Then $\sum_n z_n$ converges almost surely.
-```
 
 The second moment of each partial sum equals the expectation of the sum of squares.
 This version does not need a square-summable deterministic bound indexed by global time:
 the first large step of a rarely selected row might occur arbitrarily late.
 
-```{prf:theorem} Pathwise contraction with separate clocks
-:label: thm-reinforcement-learning-model-mismatch-async-noise
-:nonumber:
+(thm-reinforcement-learning-model-mismatch-async-noise)=
+**[Pathwise contraction with separate clocks](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-async-noise).**
 
 For finite tables suppose $0\le d_{n,i}\le1$, $\sum_n d_{n,i}=\infty$ for every $i$,
 $m_n$ converges, $B_0>0$, $B_0\ge\|e_0\|_\infty$ and
@@ -1044,7 +1014,6 @@ $$
  e_{n+1,i}=(1-d_{n,i})e_{n,i}+d_{n,i}w_{n,i}+B_n(m_{n+1,i}-m_{n,i}),
 $$
 then $e_n\to0$.
-```
 
 Set $u_n=e_n/B_n$, $t_n=\lim m-m_n$, $y_n=u_n+t_n$ and $r_n=B_n/B_{n+1}$.
 The coefficient of $y_{n,i}$ in the next step is $1-c_{n,i}=r_n(1-d_{n,i})$.
@@ -1058,17 +1027,14 @@ close to $kR$: apply scalar relaxed descent to the positive part of
 $|y_{n,i}|-(kR+\epsilon)$, then use finiteness of the rows and $t_n\to0$. Start at
 $R=1$ and repeat. Once $\|u_n\|_\infty$ stays below one, the running maximum cannot grow.
 
-```{prf:theorem} Almost-sure convergence under predictable visits
-:label: thm-reinforcement-learning-model-mismatch-visit-oracle
-:nonumber:
-
+(thm-reinforcement-learning-model-mismatch-visit-oracle)=
+**[Almost-sure convergence under predictable visits](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-visit-oracle).**
 Use the finite targets, row means $F$ and centered growth bound from the
 [synchronous result](#thm-reinforcement-learning-model-mismatch-oracle). At each step
 update only $I_n$, relaxing toward its sampled target by its local step. Assume
 `VisitSampling`, local Robbins–Monro steps and $N_n(i)\to\infty$ almost surely for each
 row. If $\|F(q)-v\|_\infty\le k\|q-v\|_\infty$ for all $q$ and $0\le k<1$, then
 $q_n\to v$ almost surely from any deterministic starting table.
-```
 
 The current row, previous visits and previous observations determine the pre-step table,
 counts and running scale. For each row the normalized noise is conditionally centered
@@ -1112,13 +1078,10 @@ Call the nominal model **communicating** if no nonempty proper subset of states 
 under every action. Thus the union of the positive-probability transition graphs is
 strongly connected. A fixed policy need not have this property.
 
-```{prf:lemma} Observations at recurrent rows
-:label: lem-reinforcement-learning-model-mismatch-recurrent
-:nonumber:
-
+(lem-reinforcement-learning-model-mismatch-recurrent)=
+**[Observations at recurrent rows](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-recurrent).**
 Under `VisitSampling`, if $p_i(j)>0$, then almost surely on paths visiting $i$ infinitely
 often, the event $I_n=i, X_n=j$ occurs infinitely often.
-```
 
 The conditional probability of this event given the past is
 $\mathbf 1_{\{I_n=i\}}p_i(j)$. On the paths in question these probabilities have
@@ -1330,20 +1293,14 @@ probability vector $\xi$, and put $\xi_{\min}=\min_i\xi_i$. The true and proxy e
 maps $T,\widehat T$ use action $\pi(i)$ in each state, with no minimization over actions.
 All discrepancies in this section use the weighted norm, not the tabular $\ell_1$ distance.
 
-```{prf:lemma} Weighted coordinates
-:label: lem-reinforcement-learning-model-mismatch-norm
-:nonumber:
-
+(lem-reinforcement-learning-model-mismatch-norm)=
+**[Weighted coordinates](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-norm).**
 Scaling coordinate $i$ by $\sqrt{\xi_i}$ gives a Euclidean representation of the norm:
 $\|x\|_\xi^2=\sum_i\xi_i x_i^2$.
-```
 
-```{prf:lemma} Signed pairing in the weighted norm
-:label: lem-reinforcement-learning-model-mismatch-pairing
-:nonumber:
-
+(lem-reinforcement-learning-model-mismatch-pairing)=
+**[Signed pairing in the weighted norm](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-pairing).**
 $|u^\top v|\le (\|u\|_\xi/\xi_{\min})\|v\|_\xi$ for any two real vectors.
-```
 
 Bound $\xi_{\min}|u^\top v|$ by $\sum_j\xi_j|u_j||v_j|$ and apply Cauchy–Schwarz.
 
@@ -1486,12 +1443,9 @@ matrix. Write $\Pi$ for the weighted orthogonal projection onto $K$. In the scal
 this is ordinary orthogonal projection onto the scaled subspace. No choice of a full-rank
 feature matrix or inverse Gram matrix is required.
 
-```{prf:lemma} Nonexpansive projection
-:label: lem-reinforcement-learning-model-mismatch-nonexpansive
-:nonumber:
-
+(lem-reinforcement-learning-model-mismatch-nonexpansive)=
+**[Nonexpansive projection](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-nonexpansive).**
 $\|\Pi v-\Pi w\|_\xi\le\|v-w\|_\xi$.
-```
 
 ```{prf:example} A missing exploration edge
 :label: ex-reinforcement-learning-model-mismatch-missing-edge
@@ -1513,15 +1467,12 @@ Under the weighted Bellman hypotheses with $k<1$, $\Pi\widehat T$ has a unique f
 $u\in K$. The iteration $x_{n+1}=\Pi\widehat T x_n$ converges to $u$ from every initial value.
 ```
 
-```{prf:lemma} Orthogonal decomposition
-:label: lem-reinforcement-learning-model-mismatch-split
-:nonumber:
-
+(lem-reinforcement-learning-model-mismatch-split)=
+**[Orthogonal decomposition](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-split).**
 For arbitrary $v,t$, including $v\notin K$,
 $$
  \|v-\Pi t\|_\xi^2=\|\Pi(t-v)\|_\xi^2+\|v-\Pi v\|_\xi^2.
 $$
-```
 
 ```{prf:theorem} Separating approximation and model error
 :label: thm-reinforcement-learning-model-mismatch-projected-error
@@ -1601,12 +1552,9 @@ Robbins–Monro steps as before. The first state has the reference weights, but 
 successor comes from the **nominal row of the evaluated action**, not necessarily the
 exploration kernel. Write $e_i$ for the coordinate vector and set $g_i=\Pi(e_i/\xi_i)$.
 
-```{prf:lemma} Representing state evaluation
-:label: lem-reinforcement-learning-model-mismatch-impulse
-:nonumber:
-
+(lem-reinforcement-learning-model-mismatch-impulse)=
+**[Representing state evaluation](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-impulse).**
 $g_i\in K$ and $\langle g_i,x\rangle_\xi=x_i$ for every $x\in K$.
-```
 
 For a transition $z=(i,j)$ write
 $$
@@ -1777,29 +1725,23 @@ The first inner product is at most $-(1-k)\|\Phi(\theta-v)\|_\xi^2$ by the mean
 identity and Cauchy–Schwarz. On $U$ the scaled feature map is injective, so its inverse
 on its image is bounded. This is where the proof avoids assuming full column rank.
 
-```{prf:lemma} A contractive auxiliary step
-:label: lem-reinforcement-learning-model-mismatch-drift-step
-:nonumber:
-
+(lem-reinforcement-learning-model-mismatch-drift-step)=
+**[A contractive auxiliary step](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-drift-step).**
 For $m>0$ and real $L$ one can choose $\eta>0$ and $0\le q<1$ so that
 $\langle h,y\rangle\le-m\|h\|^2$ and $\|y\|\le L\|h\|$ imply
 $\|h+\eta y\|\le q\|h\|$.
-```
 
 Expand the squared norm and take $\eta=m/(1+m^2+L^2)$ and $q=\sqrt{1-\eta m}$.
 The auxiliary step is used only in the proof.
 
-```{prf:theorem} Sampled drift on an invariant affine space
-:label: thm-reinforcement-learning-model-mismatch-affine
-:nonumber:
-
+(thm-reinforcement-learning-model-mismatch-affine)=
+**[Sampled drift on an invariant affine space](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-affine).**
 In finite-dimensional $H$, let $x_0\in v+U$ be deterministic, $U$ a linear subspace,
 and $x_{n+1}=x_n+a_nY(x_n,Z_n)$. Let the observations have a fixed conditional law on
 a finite set given the past, revealed by the next step. Suppose $Y(x,z)\in U$ and its
 mean $f(x)$ satisfies the two drift inequalities above on $v+U$. If
 $\|Y(x,z)-f(x)\|\le C(1+\|x-v\|)$ for all $x,z$, then with Robbins–Monro steps
 $x_n\to v$ almost surely.
-```
 
 For the proof, project the displacement onto $U$ before forming the auxiliary target.
 This extends the contraction toward zero to the whole space without changing the actual
@@ -1927,14 +1869,11 @@ The last term vanishes for a linear architecture but need not vanish for a nonli
 In square-root-weighted coordinates write $B=\Xi^{1/2}\Phi$ and $R=\Xi^{1/2}r$.
 Here $B^*$ denotes the adjoint, and $P$ projects onto the range of $B$.
 
-```{prf:theorem} The moment formula represents the projected residual
-:label: thm-reinforcement-learning-model-mismatch-moment
-:nonumber:
-
+(thm-reinforcement-learning-model-mismatch-moment)=
+**[The moment formula represents the projected residual](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-moment).**
 In finite-dimensional real inner product spaces, if $W=B^*B$ is invertible, put
 $w=W^{-1}B^*R$. Then $Ww=B^*R$, $PR=Bw$, and
 $J=\|PR\|^2=\langle B^*R,w\rangle$. This is (120).
-```
 
 ```{prf:example} The two displayed losses disagree
 :label: ex-reinforcement-learning-model-mismatch-losses
@@ -1991,10 +1930,8 @@ The left and right derivatives are $-1$ and $\vartheta-1$. There is no model mis
 
 ### A corrected derivative and the two mean updates
 
-```{prf:theorem} Moving subspaces without a feature basis
-:label: thm-reinforcement-learning-model-mismatch-moving
-:nonumber:
-
+(thm-reinforcement-learning-model-mismatch-moving)=
+**[Moving subspaces without a feature basis](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-moving).**
 Let $P_s$ project onto a varying subspace $K_s$ in a finite-dimensional real inner product
 space. Suppose $R(s)$, $P_s R(s)$ and a curve $g(s)\in K_s$ are differentiable at $t$,
 with $g(t)=P_t R(t)$. Then, evaluating the right side at $t$,
@@ -2002,19 +1939,15 @@ $$
  \frac{d}{ds}\|P_sR(s)\|^2\bigg|_{s=t}
  = 2\big(\langle R',g\rangle+\langle R-g,g'\rangle\big).
 $$
-```
 
 Differentiate $\langle R(s)-P_sR(s),g(s)\rangle=0$ to eliminate the derivative of the fit.
 
-```{prf:theorem} Directional form of the corrected Lemma 4.5
-:label: thm-reinforcement-learning-model-mismatch-feature
-:nonumber:
-
+(thm-reinforcement-learning-model-mismatch-feature)=
+**[Directional form of the corrected Lemma 4.5](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-feature).**
 Along a parameter line, assume $R(s)$ and $B(s)$ are differentiable at $t$ and
 $B(s)^*B(s)$ is invertible in a neighborhood of $t$. The derivative formula above holds
 for $K_s=\operatorname{range} B(s)$ and $g(s)=B(s)w$, keeping
 $w=(B(t)^*B(t))^{-1}B(t)^*R(t)$ **fixed** while differentiating.
-```
 
 Differentiability of the projected residual now follows from the moment formula and
 local inversion. The term $g'$ differentiates the features; for a Jacobian these are the
@@ -2055,6 +1988,125 @@ In a one-state self-loop with cost and discount $1/2$, no uncertainty and $v(t)=
 linear GTD2 direction in (115) and the nonlinear TDC direction in (126) both vanish at
 $t=0$ for every fast weight. Yet the derivative of $(t-(1/2+t/2))^2$ there is $-1/2$.
 ```
+
+## Projected directions and the printed convergence claims
+
+Theorem 4.6 invokes convergence to a set of *stable* equilibria. For counterexamples it
+can suffice to separate the iterates from **every** equilibrium, without deciding which
+ones are stable. For a differentiable scalar loss $J$ on an interval $C$ use the
+[one-sided velocity](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-velocity)
+with $v=-J'/2$. An equilibrium is a feasible point where that velocity vanishes, or equivalently
+where $J'(x)(y-x)\ge0$ for every $y\in C$ by the
+[stationarity test](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-stationary).
+
+```{prf:example} A boundary is not a two-sided derivative
+:label: ex-reinforcement-learning-model-mismatch-boundary
+:nonumber:
+
+For nearest-point clipping onto $[0,1]$ at $x=1$ and $v=1$, the projected quotient
+has right limit zero and left limit one, so the two-sided limit does not exist.
+For $v=-1$ its right limit is $-1$: the inward velocity is not removed.
+```
+
+```{prf:example} A continuous field can acquire a jump
+:label: ex-reinforcement-learning-model-mismatch-jump
+:nonumber:
+
+Project the constant field $1$ onto $[0,1]$ using the right quotient. The resulting
+field is $1$ on $(0,1)$ and zero at $1$, and is not continuous there relative to the interval.
+```
+
+```{prf:lemma} Excluding a neighborhood of equilibria
+:label: lem-reinforcement-learning-model-mismatch-gap-test
+:nonumber:
+
+If $x$ is interior and the derivative is continuous and nonzero there, some $\varepsilon>0$
+separates $x$ from every equilibrium. Indeed, both directions are feasible at nearby
+interior points, so stationarity there requires zero derivative.
+```
+
+### Why the objective and both factors matter
+
+Use the [two-state loss example](#ex-reinforcement-learning-model-mismatch-losses) and
+project the slow parameter onto $[-2,2]$. In each recursion below $a_n,b_n$ denote slow
+and fast steps, respectively. All the failures hold for arbitrary steps, hence also for the
+[separated power sequences](../reinforcement-learning-core/index.md#lem-reinforcement-learning-core-powers).
+
+```{prf:lemma} Regularity of the example
+:label: lem-reinforcement-learning-model-mismatch-regular
+:nonumber:
+
+The derivatives of the two state values are $2t,1$. The feature column has Euclidean
+Lipschitz constant $2$ and the Gram scalar is at least $1/2$ everywhere.
+```
+
+```{prf:example} Nonlinear GTD2 versus the literal loss (119)
+:label: ex-reinforcement-learning-model-mismatch-gtd-failure
+:nonumber:
+
+The loss in (119) is continuously differentiable in this example. Starting from $(0,0)$,
+(124)–(125) stay there for every state-successor sequence. There exists $\varepsilon>0$
+such that the slow iterate stays at least $\varepsilon$ from every projected equilibrium
+of that loss at all times.
+```
+
+At zero the moment loss (120) is already zero. This argument therefore does **not**
+refute convergence for the projected residual.
+
+```{prf:example} Linear GTD2 (115) and nonlinear TDC (126)
+:label: ex-reinforcement-learning-model-mismatch-missing-factors
+:nonumber:
+
+In the [one-state example](#ex-reinforcement-learning-model-mismatch-updates), start the slow
+parameter at zero with arbitrary fast weight. For each of the two printed recursions, the
+slow parameter stays zero for all time and is uniformly separated from every equilibrium
+of $J(t)=(t-(1/2+t/2))^2$ on $[-2,2]$.
+```
+
+### Linear TDC: two different TD errors
+
+In (116), the answer depends on which definition of $\widetilde d$ is used. Take two
+states with costs $(1/2,0)$, discount $1/4$, and a policy whose nominal successor is always
+state $1$ (states numbered $0,1$). The other action uses uniform rows. Use uniform
+reference weights, $v_t=(t,0)$, $C=[1/4,5/4]$ and common exact offsets
+$U=\{(u,-u):0\le u\le1/2\}$.
+
+```{prf:lemma} A common exact uncertainty set
+:label: lem-reinforcement-learning-model-mismatch-tdc-data
+:nonumber:
+
+The offsets form a convex set, $\beta=0$, and domination holds for every policy with
+$\alpha=1/2$. The feature column $(1,0)$ spans the chosen space and has Gram scalar $1/2$.
+```
+
+```{prf:lemma} The actual projected error
+:label: lem-reinforcement-learning-model-mismatch-tdc-loss
+:nonumber:
+
+For $t>0$ the offset support has derivative $1/2$, and the weighted projected loss satisfies
+$$
+ J(t)=\tfrac12(1/2-7t/8)^2,\qquad J'(t)=\tfrac{49}{64}(t-4/7).
+$$
+```
+
+```{prf:lemma} Including both endpoints
+:label: lem-reinforcement-learning-model-mismatch-tdc-equilibrium
+:nonumber:
+
+On $[1/4,5/4]$ the unique projected equilibrium is $4/7$.
+```
+
+```{prf:example} Linear TDC (116) with the local definition (108)
+:label: ex-reinforcement-learning-model-mismatch-tdc-failure
+:nonumber:
+
+Using $\widetilde d=c+\vartheta v_t(j)+\sigma_U(v_t)-v_t(i)$ and starting at $(1,0)$,
+the iterates remain $(1,0)$ for every sequence of sampled states with the specified
+successor. They stay exactly $3/7$ from the equilibrium. The loss is $9/128$ instead of zero.
+```
+
+At state zero (108) gives $1/2+1/2-1=0$. In contrast, (48) discounts the support and
+gives $1/2+1/8-1=-3/8$. The example is not a counterexample to (116) with (48).
 
 :::{admonition} Stronger than the paper
 :class: tip
@@ -2142,6 +2194,9 @@ $t=0$ for every fast weight. Yet the derivative of $(t-(1/2+t/2))^2$ there is $-
   differentiable. The [active-row identity](#lem-reinforcement-learning-model-mismatch-active)
   allows ties, and the [mean directions](#thm-reinforcement-learning-model-mismatch-directions)
   allow state-dependent laws and dependent estimates of the error and target derivative.
+- The [one-sided velocity theorem](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-velocity)
+  works on convex sets without assuming smooth boundary. The [stationarity test](../reinforcement-learning-core/index.md#thm-reinforcement-learning-core-stationary)
+  suffices to separate the printed iterations from **all** equilibria in the examples.
 :::
 
 **Differences from the paper.** Nonempty compact row sets make attainment explicit. The
@@ -2174,9 +2229,10 @@ policy. The sampled extensions cover the stated value-space update and ordinary
 linear TD(0) with fresh conditional pairs, not sampled LSTD, LSPE, a general Markov-chain
 sampling theorem or an outer policy-improvement loop. Section 4.2 covers a corrected
 directional Lemma 4.5, finite-law mean identities and explicit checks of the printed
-formulas. It does not formalize the
-projected ODE, two-timescale convergence in Theorem 4.6 or Corollary 4.7, or convergence
-to local minima. Executable simulators, oracle costs and experiments are also outside
+formulas. For Theorem 4.6 and Corollary 4.7 it covers right projected velocities,
+stationarity and the indicated failures of the printed objectives or updates. It does
+not establish existence of projected ODE solutions, convergence of corrected two-timescale
+iterations, stability of equilibria or convergence to local minima. Executable simulators, oracle costs and experiments are also outside
 this coverage.
 
 ## Lean statements

@@ -10,74 +10,7 @@ open scoped Topology Classical
 noncomputable section
 
 namespace FiniteOracle
-variable {I J : Type*} [Fintype I] [Fintype J] (O : FiniteOracle I J)
-  (a : I → ℕ → ℝ) (q₀ : I → ℝ) (i₀ : I) (next : (I → ℝ) → I → J → I)
-
-/-- Each step reads just the current row. The next row may depend on the
-observation and the entire pre-update table. -/
-def feedback : ℕ → (ℕ × I → J) → I × (I → ℕ) × (I → ℝ)
-  | 0, _ => (i₀, fun _ => 0, q₀)
-  | n+1, ω =>
-    let (i,c,q) := feedback n ω
-    let j := ω (n,i)
-    (next q i j, fun r => if i = r then c r + 1 else c r,
-      fun r => if i = r then (1 - a r (c r)) * q r + a r (c r) * O.target q r j else q r)
-
-def row (n : ℕ) (ω : ℕ × I → J) := (O.feedback a q₀ i₀ next n ω).1
-
-def draw (n : ℕ) (ω : ℕ × I → J) := ω (n,O.row a q₀ i₀ next n ω)
-
-lemma feedback_eq (n : ℕ) (ω : ℕ × I → J) :
-    (O.feedback a q₀ i₀ next n ω).2 = (visits (O.row a q₀ i₀ next) n ω,
-      O.visitRun a q₀ (O.row a q₀ i₀ next) (O.draw a q₀ i₀ next) n ω) := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    have hc := congrArg Prod.fst ih
-    have hq := congrArg Prod.snd ih
-    dsimp only at hc hq
-    have hr : (O.feedback a q₀ i₀ next n ω).1 = O.row a q₀ i₀ next n ω := rfl
-    apply Prod.ext
-    · funext i; simp only [feedback, visits, hc, hr]
-    · funext i
-      by_cases h : O.row a q₀ i₀ next n ω = i <;>
-        simp [feedback, visitRun, visitStep, hc, hq, draw, hr, h]
-
-lemma row_next (n : ℕ) (ω : ℕ × I → J) :
-    O.row a q₀ i₀ next (n+1) ω = next
-      (O.visitRun a q₀ (O.row a q₀ i₀ next) (O.draw a q₀ i₀ next) n ω)
-      (O.row a q₀ i₀ next n ω) (O.draw a q₀ i₀ next n ω) := by
-  simp only [row, feedback, feedback_eq, draw]
-
-variable [MeasurableSpace J] [MeasurableSingletonClass J]
-  [MeasurableSpace I] [MeasurableSingletonClass I]
-
-/-- Feedback is predictable under the product law, so its selected samples have
-exactly the conditional distribution used in the convergence theorem. -/
-theorem feedback_sampling : VisitSampling (productLaw O.p O.prob) (pastDraws I J) O.p
-    (O.row a q₀ i₀ next) (O.draw a q₀ i₀ next) := by
-  have h := (product_sampling O.p O.prob).2
-  apply h.select
-  intro n
-  let past := fun m (ω : ℕ × I → J) (t : Fin m) (i : I) => ω (t,i)
-  have he (m : ℕ) (ω ω') (hp : past m ω = past m ω') :
-      O.feedback a q₀ i₀ next m ω = O.feedback a q₀ i₀ next m ω' := by
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      have h₀ : past m ω = past m ω' := funext fun t => congrFun hp t.castSucc
-      have h₁ (i : I) : ω (m,i) = ω' (m,i) := congrFun (congrFun hp (Fin.last m)) i
-      simp only [feedback, ih h₀, h₁]
-  have hm : Measurable[pastDraws I J n] (past n) := by
-    refine @Measurable.of_eval _ _ _ (pastDraws I J n) _ _ fun t => ?_
-    refine @Measurable.of_eval _ _ _ (pastDraws I J n) _ _ fun i => ?_
-    exact (h.observed t i).mono ((pastDraws I J).mono t.isLt) le_rfl
-  have hf : (O.row a q₀ i₀ next n).FactorsThrough (past n) :=
-    fun _ _ ht => congrArg Prod.fst (he n _ _ ht)
-  have : Nonempty I := ⟨i₀⟩
-  obtain ⟨G,hG⟩ := (factorsThrough_iff _).mp hf
-  rw [hG]; exact (measurable_of_finite G).comp hm
-
+export Lemmata.RL.FiniteOracle (feedback row draw feedback_eq row_next feedback_sampling)
 end FiniteOracle
 
 namespace Simulator

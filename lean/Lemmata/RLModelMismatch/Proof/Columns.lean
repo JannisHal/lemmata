@@ -142,7 +142,7 @@ theorem column_lipschitz (hr : 0 ≤ r) (hc : E.ColumnBound C π r)
       refine ⟨p,hp,?_⟩
       rw [Pi.sub_apply, abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr h)]
       rw [rowDot_sub_right, abs_sub_comm, ← rowDot_sub_right,
-        show E.wNorm (w - v) = E.wNorm (v - w) by rw [← neg_sub v w, wNorm, map_neg, norm_neg, wNorm]] at he
+        show E.wNorm (w - v) = E.wNorm (v - w) by rw [← neg_sub v w, RL.Weights.wNorm, map_neg, norm_neg, RL.Weights.wNorm]] at he
       exact he
   choose P hp he using hrow
   apply le_trans (E.wNorm_mono (y := (fun i => M.discount * |rowDot (P i) (v-w)|) +

@@ -9,41 +9,7 @@ namespace Lemmata.RLModelMismatch
 open Function Filter
 open scoped Topology
 
-section Order
-
-variable {I : Type*} [Fintype I] {F : (I → ℝ) → (I → ℝ)} {k : NNReal}
-
-private lemma fixed_le_of_map_le (hc : ContractingWith k F) (hm : Monotone F)
-    {x z : I → ℝ} (hx : F x ≤ x) (hz : IsFixedPt F z) : z ≤ x := by
-  have hiter : ∀ n : ℕ, (F^[n] x) ≤ x := by
-    intro n
-    induction n with
-    | zero => exact le_rfl
-    | succ n ih =>
-      rw [iterate_succ_apply']
-      exact (hm ih).trans hx
-  have ht : Tendsto (fun n => F^[n] x) atTop (𝓝 z) := by
-    rw [hc.fixedPoint_unique hz]
-    exact hc.tendsto_iterate_fixedPoint x
-  intro i
-  exact le_of_tendsto (tendsto_pi_nhds.mp ht i) (Eventually.of_forall fun n => hiter n i)
-
-private lemma le_fixed_of_le_map (hc : ContractingWith k F) (hm : Monotone F)
-    {x z : I → ℝ} (hx : x ≤ F x) (hz : IsFixedPt F z) : x ≤ z := by
-  have hiter : ∀ n : ℕ, x ≤ (F^[n] x) := by
-    intro n
-    induction n with
-    | zero => exact le_rfl
-    | succ n ih =>
-      rw [iterate_succ_apply']
-      exact hx.trans (hm ih)
-  have ht : Tendsto (fun n => F^[n] x) atTop (𝓝 z) := by
-    rw [hc.fixedPoint_unique hz]
-    exact hc.tendsto_iterate_fixedPoint x
-  intro i
-  exact ge_of_tendsto (tendsto_pi_nhds.mp ht i) (Eventually.of_forall fun n => hiter n i)
-
-end Order
+open Lemmata.RL (fixed_le_of_map_le)
 
 namespace Uncertainty
 
@@ -63,13 +29,8 @@ theorem true_q_le_proxy {β : ℝ} (hβ : 0 ≤ β) (hnear : C.MismatchBound β)
 
 omit [Nonempty A] in
 lemma true_policy_contracting (π : S → A) :
-    ContractingWith (⟨M.discount, M.discount_nonneg⟩ : NNReal) (M.bellmanPolicy C.trueOffsets π) := by
-  refine ⟨M.discount_lt_one, LipschitzWith.of_dist_le_mul fun v w => ?_⟩
-  rw [dist_eq_norm, dist_eq_norm]
-  change ‖M.bellmanPolicy C.trueOffsets π v - M.bellmanPolicy C.trueOffsets π w‖ ≤
-    M.discount * ‖v - w‖
-  simpa only [mul_one] using M.bellmanPolicy_lipschitz C.trueOffsets (show 0 ≤ (1 : ℝ) by norm_num)
-    C.true_mass π v w
+    ContractingWith (⟨M.discount, M.discount_nonneg⟩ : NNReal) (M.bellmanPolicy C.trueOffsets π) :=
+  C.trueBackup.evaluation_contracts π
 
 /-- The stationary policy's value as the fixed point of its true robust Bellman map. -/
 noncomputable def policyValue (π : S → A) : StateValues S :=
@@ -95,13 +56,7 @@ theorem greedy_policy_value {q : QTable S A} (hq : IsFixedPt (M.bellmanQ C.trueO
 /-- The minimum values from a true Q-fixed point are no larger than the robust evaluation
 fixed point of any stationary policy. -/
 theorem optimal_le_policy_value {q : QTable S A} (hq : IsFixedPt (M.bellmanQ C.trueOffsets) q)
-    (π : S → A) : greedyValues q ≤ C.policyValue π := by
-  apply le_fixed_of_le_map (C.true_policy_contracting π) (C.true_policy_mono π) _
-    (C.policyValue_fixed π)
-  intro s
-  change greedyValues q s ≤ M.bellmanQ C.trueOffsets q (s, π s)
-  rw [hq.eq]
-  exact greedyValues_le q s (π s)
+    (π : S → A) : greedyValues q ≤ C.policyValue π := C.trueBackup.optimal_le hq π
 
 /-- A policy greedy for an upper approximation to the true Q-table has a value-loss bound
 with a single copy of the sup-norm Q error. This is a policy comparison, not the paper's
@@ -143,12 +98,7 @@ theorem supersolution_policy_sandwich {q u : QTable S A}
     (hq : IsFixedPt (M.bellmanQ C.trueOffsets) q) (hu : M.bellmanQ C.trueOffsets u ≤ u)
     {π : S → A} (hπ : IsGreedy π u) :
     (greedyValues q ≤ C.policyValue π ∧ C.policyValue π ≤ greedyValues u) ∧
-    (q ≤ C.policyQ π ∧ C.policyQ π ≤ u) := by
-  have hv : C.policyValue π ≤ greedyValues u :=
-    fixed_le_of_map_le (C.true_policy_contracting π) (C.true_policy_mono π)
-      (fun s => (hu (s, π s)).trans (hπ s).le) (C.policyValue_fixed π)
-  have hlo := C.optimal_le_policy_value hq π
-  exact ⟨⟨hlo, hv⟩, hq.eq.ge.trans (C.true_rows_mono hlo), (C.true_rows_mono hv).trans hu⟩
+    (q ≤ C.policyQ π ∧ C.policyQ π ≤ u) := C.trueBackup.sandwich hq hu hπ
 
 /-- The state value loses at most one copy of the supersolution error. Taking a
 prescribed action first discounts the remaining policy error once more. -/

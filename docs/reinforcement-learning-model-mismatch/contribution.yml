@@ -3,6 +3,7 @@ id: reinforcement-learning-model-mismatch
 lean_namespace: Lemmata.RLModelMismatch
 subject: cs.LG
 cross_lists: [stat.ML]
+topics: [reinforcement-learning]
 arxiv: "1706.04711"
 note: >-
   Formalizes the trajectory minimax theorem cited as Theorem 2.2 in @roy2017reinforcement
@@ -12,7 +13,7 @@ note: >-
   linear TD(0), including rank-deficient features. Extends tabular learning to single
   trajectories. Gives counterexamples and replacement sampled guarantees for Corollary 3.6
   and Theorem 3.9, a corrected directional Lemma 4.5,
-  and checks on the losses and updates of Section 4.2.
+  and projected-equilibrium counterexamples for the formulas of Section 4.2.
 abstract: >-
   In a finite discounted model with separately selectable transition rows, a stationary
   saddle gives the minimax expected cost even for policies using the full state history.
@@ -114,22 +115,6 @@ exports:
     kind: theorem
     page: index.md
     label: ex-reinforcement-learning-model-mismatch-safe-row
-  - name: Lemmata.RLModelMismatch.Process.path_centered
-    kind: theorem
-    page: index.md
-    label: lem-reinforcement-learning-model-mismatch-path
-  - name: Lemmata.RLModelMismatch.Process.discounted_cost
-    kind: theorem
-    page: index.md
-    label: thm-reinforcement-learning-model-mismatch-discounted
-  - name: Lemmata.RLModelMismatch.Process.performance_difference
-    kind: theorem
-    page: index.md
-    label: thm-reinforcement-learning-model-mismatch-performance
-  - name: Lemmata.RLModelMismatch.Process.payoff_comparison
-    kind: theorem
-    page: index.md
-    label: cor-reinforcement-learning-model-mismatch-payoff-order
   - name: Lemmata.RLModelMismatch.Uncertainty.game_recursion
     kind: theorem
     page: index.md
@@ -190,18 +175,10 @@ exports:
     kind: theorem
     page: index.md
     label: lem-reinforcement-learning-model-mismatch-centered-target
-  - name: Lemmata.RLModelMismatch.product_sampling
-    kind: theorem
-    page: index.md
-    label: thm-reinforcement-learning-model-mismatch-product-law
   - name: Lemmata.RLModelMismatch.Simulator.sampled_q_step
     kind: theorem
     page: index.md
     label: lem-reinforcement-learning-model-mismatch-sampled-step
-  - name: Lemmata.RLModelMismatch.eventually_greedy_limit
-    kind: theorem
-    page: index.md
-    label: lem-reinforcement-learning-model-mismatch-greedy-limit
   - name: Lemmata.RLModelMismatch.Uncertainty.sampled_q_limit
     kind: theorem
     page: index.md
@@ -218,26 +195,6 @@ exports:
     kind: theorem
     page: index.md
     label: cor-reinforcement-learning-model-mismatch-deployment
-  - name: Lemmata.RLModelMismatch.FiniteOracle.history_statistic
-    kind: theorem
-    page: index.md
-    label: lem-reinforcement-learning-model-mismatch-history
-  - name: Lemmata.RLModelMismatch.centered_series_limit
-    kind: theorem
-    page: index.md
-    label: lem-reinforcement-learning-model-mismatch-series
-  - name: Lemmata.RLModelMismatch.normalized_noise_limit
-    kind: theorem
-    page: index.md
-    label: thm-reinforcement-learning-model-mismatch-normalized
-  - name: Lemmata.RLModelMismatch.FiniteOracle.ae_run_limit
-    kind: theorem
-    page: index.md
-    label: thm-reinforcement-learning-model-mismatch-oracle
-  - name: Lemmata.RLModelMismatch.FiniteOracle.ae_run_limit_equiv
-    kind: theorem
-    page: index.md
-    label: thm-reinforcement-learning-model-mismatch-equivalent
   - name: Lemmata.RLModelMismatch.SignedExample.signed_proxy_example
     kind: theorem
     page: index.md
@@ -294,30 +251,10 @@ exports:
     kind: theorem
     page: index.md
     label: thm-reinforcement-learning-model-mismatch-exploration-upper
-  - name: Lemmata.RLModelMismatch.RowSampling.select
-    kind: theorem
-    page: index.md
-    label: lem-reinforcement-learning-model-mismatch-selected
-  - name: Lemmata.RLModelMismatch.visit_sum
-    kind: theorem
-    page: index.md
-    label: lem-reinforcement-learning-model-mismatch-visit-sum
   - name: Lemmata.RLModelMismatch.SparseClock.global_failure
     kind: theorem
     page: index.md
     label: ex-reinforcement-learning-model-mismatch-global-clock
-  - name: Lemmata.RLModelMismatch.centered_square_limit
-    kind: theorem
-    page: index.md
-    label: lem-reinforcement-learning-model-mismatch-square-series
-  - name: Lemmata.RLModelMismatch.async_noise_limit
-    kind: theorem
-    page: index.md
-    label: thm-reinforcement-learning-model-mismatch-async-noise
-  - name: Lemmata.RLModelMismatch.FiniteOracle.ae_visit_limit
-    kind: theorem
-    page: index.md
-    label: thm-reinforcement-learning-model-mismatch-visit-oracle
   - name: Lemmata.RLModelMismatch.Uncertainty.visit_q_step
     kind: theorem
     page: index.md
@@ -330,10 +267,6 @@ exports:
     kind: theorem
     page: index.md
     label: thm-reinforcement-learning-model-mismatch-visit-sarsa
-  - name: Lemmata.RLModelMismatch.VisitSampling.recurrent
-    kind: theorem
-    page: index.md
-    label: lem-reinforcement-learning-model-mismatch-recurrent
   - name: Lemmata.RLModelMismatch.Simulator.exploration_visits
     kind: theorem
     page: index.md
@@ -390,14 +323,6 @@ exports:
     kind: theorem
     page: index.md
     label: cor-reinforcement-learning-model-mismatch-td-zero
-  - name: Lemmata.RLModelMismatch.Exploration.wNorm_sq
-    kind: theorem
-    page: index.md
-    label: lem-reinforcement-learning-model-mismatch-norm
-  - name: Lemmata.RLModelMismatch.Exploration.weighted_pairing
-    kind: theorem
-    page: index.md
-    label: lem-reinforcement-learning-model-mismatch-pairing
   - name: Lemmata.RLModelMismatch.Exploration.discrepancy_le_iff
     kind: theorem
     page: index.md
@@ -442,10 +367,6 @@ exports:
     kind: theorem
     page: index.md
     label: ex-reinforcement-learning-model-mismatch-sharp
-  - name: Lemmata.RLModelMismatch.Exploration.project_nonexpansive
-    kind: theorem
-    page: index.md
-    label: lem-reinforcement-learning-model-mismatch-nonexpansive
   - name: Lemmata.RLModelMismatch.ProjectedExample.domination_not_necessary
     kind: theorem
     page: index.md
@@ -454,10 +375,6 @@ exports:
     kind: theorem
     page: index.md
     label: thm-reinforcement-learning-model-mismatch-projected-iteration
-  - name: Lemmata.RLModelMismatch.Exploration.projection_loss_split
-    kind: theorem
-    page: index.md
-    label: lem-reinforcement-learning-model-mismatch-split
   - name: Lemmata.RLModelMismatch.Exploration.projected_error
     kind: theorem
     page: index.md
@@ -482,10 +399,6 @@ exports:
     kind: theorem
     page: index.md
     label: cor-reinforcement-learning-model-mismatch-exact-error
-  - name: Lemmata.RLModelMismatch.Exploration.projected_impulse
-    kind: theorem
-    page: index.md
-    label: lem-reinforcement-learning-model-mismatch-impulse
   - name: Lemmata.RLModelMismatch.Exploration.tdRun_step
     kind: theorem
     page: index.md
@@ -530,14 +443,6 @@ exports:
     kind: theorem
     page: index.md
     label: lem-reinforcement-learning-model-mismatch-linear-drift
-  - name: Lemmata.RLModelMismatch.drift_relaxation
-    kind: theorem
-    page: index.md
-    label: lem-reinforcement-learning-model-mismatch-drift-step
-  - name: Lemmata.RLModelMismatch.ae_affine_drift
-    kind: theorem
-    page: index.md
-    label: thm-reinforcement-learning-model-mismatch-affine
   - name: Lemmata.RLModelMismatch.Exploration.linearTD_error
     kind: theorem
     page: index.md
@@ -574,10 +479,6 @@ exports:
     kind: theorem
     page: index.md
     label: ex-reinforcement-learning-model-mismatch-on-policy
-  - name: Lemmata.RLModelMismatch.moment_projection
-    kind: theorem
-    page: index.md
-    label: thm-reinforcement-learning-model-mismatch-moment
   - name: Lemmata.RLModelMismatch.NonlinearExample.losses
     kind: theorem
     page: index.md
@@ -598,14 +499,6 @@ exports:
     kind: theorem
     page: index.md
     label: ex-reinforcement-learning-model-mismatch-kink
-  - name: Lemmata.RLModelMismatch.residual_loss_derivative
-    kind: theorem
-    page: index.md
-    label: thm-reinforcement-learning-model-mismatch-moving
-  - name: Lemmata.RLModelMismatch.feature_loss_derivative
-    kind: theorem
-    page: index.md
-    label: thm-reinforcement-learning-model-mismatch-feature
   - name: Lemmata.RLModelMismatch.Exploration.corrected_directions
     kind: theorem
     page: index.md
@@ -614,3 +507,43 @@ exports:
     kind: theorem
     page: index.md
     label: ex-reinforcement-learning-model-mismatch-updates
+  - name: Lemmata.RLModelMismatch.ProjectedFlow.boundary_velocity
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-boundary
+  - name: Lemmata.RLModelMismatch.ProjectedFlow.velocity_jump
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-jump
+  - name: Lemmata.RLModelMismatch.ProjectedFlow.equilibrium_gap
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-gap-test
+  - name: Lemmata.RLModelMismatch.NonlinearExample.gtd_regular
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-regular
+  - name: Lemmata.RLModelMismatch.NonlinearExample.gtd_failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-gtd-failure
+  - name: Lemmata.RLModelMismatch.NonlinearExample.printed_failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-missing-factors
+  - name: Lemmata.RLModelMismatch.TDCExample.assumptions
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-tdc-data
+  - name: Lemmata.RLModelMismatch.TDCExample.loss_formula
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-tdc-loss
+  - name: Lemmata.RLModelMismatch.TDCExample.equilibrium_iff
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-tdc-equilibrium
+  - name: Lemmata.RLModelMismatch.TDCExample.tdc_failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-tdc-failure

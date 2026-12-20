@@ -7,34 +7,12 @@ public import Lemmata.RLModelMismatch.Proof.Projected
 @[expose] public section
 
 namespace Lemmata.RLModelMismatch.Exploration
-open MeasureTheory Function Filter
+open MeasureTheory Function Filter Lemmata.RL.Weights
 open scoped Topology Classical RealInnerProductSpace
 noncomputable section
 
 variable {S A : Type*} [Fintype S] (E : Exploration S) (K : Submodule ℝ (StateValues S))
   {M : Simulator S A} (C : Uncertainty M) (π : S → A)
-
-def projector : StateValues S →ₗ[ℝ] StateValues S where
-  toFun := E.project K
-  map_add' := by intros; simp only [project, map_add]
-  map_smul' := by intros; simp only [project, map_smul, RingHom.id_apply]
-
-lemma projector_fixed {x : StateValues S} (hx : x ∈ K) : E.projector K x = x := by
-  have hy : E.scale x ∈ K.map E.scale.toLinearMap := ⟨x,hx,rfl⟩
-  change E.scale.symm ((K.map E.scale.toLinearMap).starProjection (E.scale x)) = _
-  rw [Submodule.starProjection_eq_self_iff.mpr hy, LinearEquiv.symm_apply_apply]
-
-def impulse (i : S) : StateValues S := fun s => if i = s then (E.weight i)⁻¹ else 0
-
-/-- The projected impulse represents evaluation in the feature space. -/
-theorem projected_impulse (i : S) : E.project K (E.impulse i) ∈ K ∧
-    ∀ x ∈ K, ⟪E.scale (E.project K (E.impulse i)), E.scale x⟫ = x i := by
-  refine ⟨E.project_mem _ _, fun x hx => ?_⟩
-  have he := (K.map E.scale.toLinearMap).starProjection_inner_eq_zero
-    (E.scale (E.impulse i)) (E.scale x) ⟨x,hx,rfl⟩
-  rw [inner_sub_left, sub_eq_zero] at he
-  rw [project, LinearEquiv.apply_symm_apply, ← he, E.scale_inner]
-  simp [impulse, ite_mul, mul_ite, ← mul_assoc, (E.pos i).ne']
 
 /-- Sample the state from the positive weights and its successor from the nominal
 row of the evaluated action, not the exploration transition kernel. -/

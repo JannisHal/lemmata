@@ -82,13 +82,13 @@ lemma project (x : StateValues (Fin 2)) :
   let y := fun _ : Fin 2 => p.val * x 0 + (1 - p.val) * x 1
   let L := K.map (iid p).scale.toLinearMap
   apply (iid p).scale.injective
-  rw [Exploration.project, LinearEquiv.apply_symm_apply]
+  rw [RL.Weights.project, LinearEquiv.apply_symm_apply]
   change L.starProjection ((iid p).scale x) = (iid p).scale y
   apply Submodule.eq_starProjection_of_mem_of_inner_eq_zero
   · exact ⟨y,⟨rep _, rep_value _⟩,rfl⟩
   · rintro _ ⟨_,⟨θ,rfl⟩,rfl⟩
     change ⟪(iid p).scale x - (iid p).scale y, (iid p).scale (features φ θ)⟫ = 0
-    rw [← map_sub, Exploration.scale_inner, Fin.sum_univ_two, constant θ 1]
+    rw [← map_sub, RL.Weights.scale_inner, Fin.sum_univ_two, constant θ 1]
     norm_num [iid, weights, two, y]; ring
 
 lemma F_value (x : StateValues (Fin 2)) : F p x = fun _ => 2 - p.val + x 0 / 2 := by
@@ -105,8 +105,8 @@ theorem restricted_contraction :
   constructor
   · intro hp
     refine ⟨two 1 0, ?_⟩
-    rw [← sq_lt_sq₀ ((iid p).wNorm_nonneg _) ((iid p).wNorm_nonneg _), Exploration.wNorm_sq,
-      Exploration.wNorm_sq, F_value, F_value]
+    rw [← sq_lt_sq₀ ((iid p).wNorm_nonneg _) ((iid p).wNorm_nonneg _), RL.Weights.wNorm_sq,
+      RL.Weights.wNorm_sq, F_value, F_value]
     norm_num [iid, weights, two, Fin.sum_univ_two]; linarith
   · rintro _ ⟨x,rfl⟩ _ ⟨y,rfl⟩
     have he : F p (features φ x) - F p (features φ y) =
@@ -114,7 +114,7 @@ theorem restricted_contraction :
       rw [F_value, F_value]; funext i
       rw [Pi.sub_apply, Pi.smul_apply, Pi.sub_apply, constant x i, constant y i, smul_eq_mul]
       ring
-    rw [he, Exploration.wNorm_smul _ (by norm_num : (0:ℝ) ≤ 1/2)]
+    rw [he, RL.Weights.wNorm_smul _ (by norm_num : (0:ℝ) ≤ 1/2)]
 
 /-- Nonunique coefficients, a unique projected value, and nonzero error even
 without model mismatch. -/
@@ -155,11 +155,11 @@ theorem error_ratio : (
   intro v u e r
   have he : e ^ 2 = 1 - p.val := by
     unfold e u v
-    rw [Exploration.wNorm_sq, rep_value, (solutions p).1]
+    rw [RL.Weights.wNorm_sq, rep_value, (solutions p).1]
     norm_num [iid, weights, two, level, Fin.sum_univ_two]; ring
   have hr : r ^ 2 = p.val * (1 - p.val) := by
     unfold r v
-    rw [Exploration.wNorm_sq, project, (solutions p).1]
+    rw [RL.Weights.wNorm_sq, project, (solutions p).1]
     norm_num [iid, weights, two, Fin.sum_univ_two]; ring
   have hp := p.property.1
   have hr₀ : 0 < r := by
@@ -184,7 +184,7 @@ theorem residual_equality : (
       unfold z v; rw [F_value, project, (solutions p).1]; funext i
       norm_num [two]; ring
     unfold s
-    rw [h, Exploration.wNorm_const _ (div_nonneg (sub_nonneg.mpr p.property.2.le) (by norm_num))]
+    rw [h, RL.Weights.wNorm_const _ (div_nonneg (sub_nonneg.mpr p.property.2.le) (by norm_num))]
   refine ⟨hs,?_⟩
   unfold u z v
   rw [hs, (error_ratio p).1, (error_ratio p).2.1]; ring

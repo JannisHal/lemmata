@@ -11,15 +11,6 @@ noncomputable section
 namespace Exploration
 variable {S : Type*} [Fintype S] (E : Exploration S)
 
-lemma scale_inner (x y : StateValues S) :
-    ⟪E.scale x, E.scale y⟫ = ∑ i, E.weight i * (x i * y i) := by
-  rw [PiLp.inner_apply]
-  apply Finset.sum_congr rfl
-  intro i _
-  change ⟪Real.sqrt (E.weight i) * x i, Real.sqrt (E.weight i) * y i⟫ = _
-  change Real.sqrt (E.weight i) * y i * (Real.sqrt (E.weight i) * x i) = _
-  linear_combination x i * y i * Real.sq_sqrt (E.pos i).le
-
 /-- Finite-law identities for the corrected nonlinear GTD2 and TDC directions.
 `r` is the mean residual, `dv` the current feature in a parameter direction, `z`
 the derivative of the discounted target, `g` the fitted residual, and `dg` the
@@ -33,7 +24,7 @@ theorem corrected_directions (K : Submodule ℝ (StateValues S)) (r dv z g dg : 
     (∑ i, E.weight i * ∑ j, P i j * ((dv i - b i j) * g i - (d i j - g i) * dg i)) = L ∧
     (∑ i, E.weight i * ∑ j, P i j * (d i j * dv i - b i j * g i - (d i j - g i) * dg i)) = L) := by
   have ho : ⟪E.scale (r - g), E.scale dv⟫ = 0 := by
-    rw [map_sub, ← hfit, project, LinearEquiv.apply_symm_apply]
+    rw [map_sub, ← hfit, RL.Weights.project, LinearEquiv.apply_symm_apply]
     exact Submodule.starProjection_inner_eq_zero _ _ ⟨dv, htan, rfl⟩
   rw [E.scale_inner] at ho
   have hm (i : S) (x y u : ℝ) :

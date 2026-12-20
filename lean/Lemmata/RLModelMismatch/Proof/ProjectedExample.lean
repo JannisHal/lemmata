@@ -51,7 +51,7 @@ lemma row_bounds (move : Bool) : (reference move).RowBounds (exact move) policy 
   intro i
   apply ((reference move).discrepancy_le_iff _ _ _).mpr
   intro y hy
-  exact ⟨y,hy, by simp [Exploration.wNorm]⟩
+  exact ⟨y,hy, by simp [RL.Weights.wNorm]⟩
 
 lemma columns (move : Bool) : (reference move).ColumnBound (exact move) policy (1/2) := by
   intro P hp j
@@ -75,7 +75,7 @@ theorem domination_not_necessary :
     norm_num [reference, simulator, policy, nominal, two] at he
   · intro K x y
     apply ((reference true).project_nonexpansive K _ _).trans
-    simpa [Exploration.wNorm] using (reference true).column_lipschitz (by norm_num : (0:ℝ) ≤ 1/2)
+    simpa [RL.Weights.wNorm] using (reference true).column_lipschitz (by norm_num : (0:ℝ) ≤ 1/2)
       (columns true) (row_bounds true) x y
 
 /-- The geometric-mean coefficient is optimal even without mismatch. All rows
@@ -132,7 +132,7 @@ theorem geometric_sharp {d α : ℝ} (hd : 0 < d) (hlt : d < α) (ha : α < 1) :
     · exact mul_le_mul_of_nonneg_right hlt.le (hp j).le
   · intro i
     apply (E.discrepancy_le_iff _ _ _).mpr
-    exact fun y hy => ⟨y,hy,by simp [Exploration.wNorm]⟩
+    exact fun y hy => ⟨y,hy,by simp [RL.Weights.wNorm]⟩
   · exact lt_of_le_of_ne (E.wNorm_nonneg _) (fun he => by
       rw [← he, zero_pow (by decide)] at hx; exact h₀.ne hx)
   · have he : M.bellmanPolicy C.proxyOffsets policy (two 1 0) -
@@ -198,7 +198,7 @@ theorem negative_bound : (
   · change skew.project ⊤ (model.bellmanPolicy confidence.proxyOffsets π u) = u
     rw [hu]; exact skew.projector_fixed ⊤ (by simp)
   · have hv₀ : 0 < skew.wNorm v := by
-      rw [hv, Exploration.wNorm, norm_pos_iff, ne_eq, map_eq_zero_iff _ skew.scale.injective]
+      rw [hv, RL.Weights.wNorm, norm_pos_iff, ne_eq, map_eq_zero_iff _ skew.scale.injective]
       intro hz
       have he := hg trueTable 0
       rw [hz] at he
@@ -249,7 +249,7 @@ theorem stationary_failure (a : ℕ → ℝ) (s : Fin 2) :
       have he : E.project ⊤ (E.impulse s) = E.impulse s := E.projector_fixed ⊤ (by simp)
       change x (n+1) j = 0
       rw [show x (n+1) = _ from (hs.2 n).2, Pi.add_apply, Pi.smul_apply]
-      simpa only [stuck, he, Exploration.impulse, hne, ite_false, smul_eq_mul, mul_zero,
+      simpa only [stuck, he, RL.Weights.impulse, hne, ite_false, smul_eq_mul, mul_zero,
         add_zero] using ih
   intro ht
   have he := tendsto_nhds_unique (tendsto_pi_nhds.mp ht j)

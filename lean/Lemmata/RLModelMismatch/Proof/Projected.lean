@@ -6,46 +6,11 @@ public import Lemmata.RLModelMismatch.Proof.Columns
 
 namespace Lemmata.RLModelMismatch.Exploration
 
-open Function Filter
+open Function Filter Lemmata.RL.Weights
 open scoped Topology
 noncomputable section
 
 variable {S A : Type*} [Fintype S] (E : Exploration S)
-
-/-- Contraction in weighted coordinates gives a unique fixed point and convergence
-in the original finite-dimensional topology, not merely in a formal seminorm. -/
-theorem weighted_iteration (F : StateValues S → StateValues S) {k : ℝ}
-    (hk : 0 ≤ k) (hk₁ : k < 1)
-    (hl : ∀ v w, E.wNorm (F v - F w) ≤ k * E.wNorm (v - w)) :
-    ∃ v, IsFixedPt F v ∧ (∀ w, IsFixedPt F w → w = v) ∧
-      ∀ x, Tendsto (fun n => F^[n] x) atTop (𝓝 v) := by
-  let G := fun x => E.scale (F (E.scale.symm x))
-  have hg : ContractingWith (⟨k, hk⟩ : NNReal) G := by
-    refine ⟨hk₁, LipschitzWith.of_dist_le_mul fun x y => ?_⟩
-    rw [dist_eq_norm, dist_eq_norm]
-    change ‖E.scale _ - E.scale _‖ ≤ k * ‖x - y‖
-    simpa only [wNorm, map_sub, LinearEquiv.apply_symm_apply] using hl (E.scale.symm x) (E.scale.symm y)
-  let z := hg.fixedPoint G
-  have hz : G z = z := hg.fixedPoint_isFixedPt
-  refine ⟨E.scale.symm z, ?_, ?_, ?_⟩
-  · apply E.scale.injective
-    rw [LinearEquiv.apply_symm_apply]
-    exact hz
-  · intro w hw
-    have hw' : IsFixedPt G (E.scale w) := by
-      simp only [IsFixedPt, G, LinearEquiv.symm_apply_apply, hw.eq]
-    rw [← show E.scale w = z from hg.fixedPoint_unique hw', LinearEquiv.symm_apply_apply]
-  · intro x
-    have hc : Continuous E.scale.symm := E.scale.symm.toLinearMap.continuous_of_finiteDimensional
-    have ht := (hc.tendsto z).comp (hg.tendsto_iterate_fixedPoint (E.scale x))
-    have he : ∀ n : ℕ, E.scale.symm (G^[n] (E.scale x)) = F^[n] x := by
-      intro n
-      induction n with
-      | zero => exact E.scale.symm_apply_apply _
-      | succ n ih =>
-        rw [iterate_succ_apply', iterate_succ_apply', ← ih]
-        exact E.scale.symm_apply_apply _
-    simpa only [Function.comp_def, he] using ht
 
 variable {M : Simulator S A} (C : Uncertainty M) (π : S → A)
 

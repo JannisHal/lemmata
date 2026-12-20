@@ -12,6 +12,17 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-20
 
+- **New entry:** [Reinforcement learning: the core](reinforcement-learning-core/index.md)
+  proves ordinary Q-learning convergence, with all pairs or one visited pair at a time,
+  and optimality of every sufficiently late greedy policy for expected trajectory costs.
+  The core collects the general sampling, trajectory and approximation results developed
+  for the model mismatch entry. The latter now uses the core and links to the moved proofs.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  corrects the projected direction in (127) and gives examples where printed updates
+  stay away from all projected equilibria. For linear TDC the distinction between the
+  TD errors in (48) and (108) matters.
+
 - [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
   extends sampled Q-learning and corrected SARSA to one visited pair at a time.
   Local step sizes work even with arbitrarily sparse visits; a global harmonic clock

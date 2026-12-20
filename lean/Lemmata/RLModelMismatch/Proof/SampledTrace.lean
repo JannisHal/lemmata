@@ -1,6 +1,7 @@
 module
 
 public import Lemmata.RLModelMismatch.Proof.FiniteSampling
+public import Lemmata.RLModelMismatch.Proof.Trace
 
 @[expose] public section
 

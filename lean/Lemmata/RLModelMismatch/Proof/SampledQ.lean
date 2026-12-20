@@ -2,6 +2,7 @@ module
 
 public import Lemmata.RLModelMismatch.Proof.FiniteSampling
 public import Lemmata.RLModelMismatch.Proof.Sampling
+public import Lemmata.RLModelMismatch.Proof.Policy
 
 @[expose] public section
 
@@ -12,29 +13,7 @@ noncomputable section
 
 variable {S A : Type*} [Fintype S] [Fintype A] [Nonempty A]
 
-/-- In a finite model, eventually *every* greedy selector of a converging sequence
-is greedy at its limit. Ties at the limit need not be broken consistently. -/
-theorem eventually_greedy_limit {q : ℕ → QTable S A} {u : QTable S A}
-    (hq : Tendsto q atTop (𝓝 u)) :
-    ∀ᶠ n in atTop, ∀ π, IsGreedy π (q n) → IsGreedy π u := by
-  have h : ∀ᶠ n in atTop, ∀ i j : S × A, u i < u j → q n i < q n j := by
-    apply eventually_all.mpr
-    intro i
-    apply eventually_all.mpr
-    intro j
-    by_cases hlt : u i < u j
-    · exact (Tendsto.eventually_lt (tendsto_pi_nhds.mp hq i)
-        (tendsto_pi_nhds.mp hq j) hlt).mono fun _ hn _ => hn
-    · exact Eventually.of_forall fun _ h' => (hlt h').elim
-  filter_upwards [h] with n hn
-  intro π hπ s
-  apply le_antisymm _ (greedyValues_le u s _)
-  obtain ⟨a, ha⟩ := exists_greedy_action u s
-  rw [← ha]
-  by_contra! hgt
-  have hlt := hn (s,a) (s,π s) hgt
-  rw [hπ s] at hlt
-  exact (greedyValues_le (q n) s a).not_gt hlt
+export Lemmata.RL (eventually_greedy_limit)
 
 namespace Simulator
 variable (M : Simulator S A) (U : S × A → RowSet S)

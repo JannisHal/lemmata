@@ -1,0 +1,585 @@
+---
+title: "Reinforcement learning: the core"
+numbering:
+  headings: false
+---
+
+```{include} ../_generated/provenance/reinforcement-learning-core.md
+```
+
+A table can converge without the greedy actions ever settling down. In a finite discounted
+model we can nevertheless prove that **every sufficiently late greedy policy is optimal**.
+The guarantee concerns expected cost on new trajectories, not the cost of exploration.
+We give two sampled proofs, one updating all state-action pairs and one visiting just one
+pair at a time. Both use a common deterministic comparison and a stochastic approximation
+argument which does not assume bounded iterates.
+
+Import `Lemmata.RL.Main` and use the namespace `Lemmata.RL`. Start with `MDP` for a
+finite model, `Backup` for a more general one-step evaluator, `Process` for an expected
+return, `FiniteOracle` for a sampled iteration, or `Weights` for approximation. The
+[model mismatch formalization](../reinforcement-learning-model-mismatch/index.md)
+uses these same interfaces for uncertain transitions. None of the results here requires
+confidence regions or a mismatch parameter.
+
+## Discounted costs and greedy choices
+
+Write $S,A$ for finite sets of states and actions, with $A$ nonempty when taking minima.
+An `MDP` supplies costs $c_i$, probability rows $p_i$ indexed by $i=(s,a)$, and discount
+$0\le\vartheta<1$. Vectors and tables use the sup norm unless specified otherwise.
+For $q:S\times A\to\mathbb R$ put $V_q(s)=\min_a q(s,a)$.
+A selector $\pi:S\to A$ is greedy for $q$ when $q(s,\pi(s))=V_q(s)$ everywhere.
+
+```{prf:lemma} Taking action minima
+:label: lem-reinforcement-learning-core-minimum
+:nonumber:
+
+$\|V_q-V_u\|_\infty\le\|q-u\|_\infty$.
+```
+
+```{prf:lemma} Eventual inclusion of the greedy sets
+:label: lem-reinforcement-learning-core-greedy-limit
+:nonumber:
+
+If tables converge to $u$, then beyond some index every policy greedy for the current
+table is greedy for $u$.
+```
+
+Indeed, all strict pairwise orderings in the limit eventually hold at once, by finiteness.
+A tie in the limit need not hold at any finite time.
+
+The ordinary backup is $R(v)_i=c_i+\vartheta p_i^\top v$. More generally a `Backup` is
+any monotone $R$ with $\|R(v)-R(w)\|_\infty\le\vartheta\|v-w\|_\infty$. Write
+$Bq=R(V_q)$ and $T_\pi v(s)=R(v)_{s,\pi(s)}$. Monotonicity matters for the order
+comparisons, not for the contraction argument.
+
+```{prf:theorem} Contraction for control
+:label: thm-reinforcement-learning-core-control
+:nonumber:
+
+$B$ is a contraction with modulus $\vartheta$.
+```
+
+```{prf:theorem} Contraction for evaluation
+:label: thm-reinforcement-learning-core-evaluation
+:nonumber:
+
+For every stationary selector $\pi$, $T_\pi$ is a contraction with modulus $\vartheta$.
+Write $v_\pi$ for its fixed point.
+```
+
+```{prf:theorem} Value iteration on tables
+:label: thm-reinforcement-learning-core-iteration
+:nonumber:
+
+There is a unique fixed point $Q^*$ of $B$. For every starting table $q$, $B^n q\to Q^*$.
+```
+
+```{prf:theorem} Greedy policies of upper solutions
+:label: thm-reinforcement-learning-core-sandwich
+:nonumber:
+
+Suppose $Bq=q$, $Bu\le u$ and $\pi$ is greedy for $u$. Then
+$$
+ V_q\le v_\pi\le V_u,\qquad q\le R(v_\pi)\le u.
+$$
+```
+
+The two inequalities $V_q\le T_\pi V_q$ and $T_\pi V_u\le V_u$ persist under iteration.
+Pass to the common limit and then apply $R$.
+
+```{prf:theorem} Stationary selectors
+:label: thm-reinforcement-learning-core-optimal
+:nonumber:
+
+Greedy selectors of $Q^*$ exist. Every stationary $\pi$ satisfies $V_{Q^*}\le v_\pi$;
+equality holds for every greedy selector of $Q^*$.
+```
+
+## Trajectories and performance differences
+
+A `Process` starts at $H_0=h$ in a countable discrete information space. At $H_n$ it
+reads a fresh observation $j$ with probability $p_{H_n}(j)$ from a finite alphabet and
+sets $H_{n+1}=b(H_n,j)$. The information may include the whole past. Draws are realized
+on a product space indexed by time and information state; only one row is read per step.
+For a potential $v$ write $Pv(h)=\sum_j p_h(j)v(b(h,j))$. Denote the stage cost by $g$.
+
+```{prf:lemma} The row selected by the realized history
+:label: lem-reinforcement-learning-core-path
+:nonumber:
+
+For bounded $v$, the conditional expectation of $v(H_{n+1})-Pv(H_n)$ given all draws
+strictly before step $n$ is zero almost surely.
+```
+
+```{prf:theorem} Integrability and expected discounted cost
+:label: thm-reinforcement-learning-core-discounted
+:nonumber:
+
+If $|g|\le G$, the infinite discounted return is integrable. Its expectation satisfies
+$$
+ J(h)=\mathbb E_h\!\left[\sum_{n\ge0}\vartheta^n g(H_n)\right]
+     =\sum_{n\ge0}\vartheta^n\mathbb E_h[g(H_n)],\qquad
+ |J(h)|\le G/(1-\vartheta).
+$$
+```
+
+```{prf:theorem} Performance difference for a bounded potential
+:label: thm-reinforcement-learning-core-performance
+:nonumber:
+
+For bounded $g,v$,
+$$
+ J(h)-v(h)=\lim_{N\to\infty}\sum_{n=0}^{N-1}\vartheta^n
+ \mathbb E_h\!\left[g(H_n)+\vartheta Pv(H_n)-v(H_n)\right].
+$$
+```
+
+The centered term has expectation zero even though the row is selected by the history.
+The remaining potential differences telescope, leaving a terminal term bounded by
+$\vartheta^N\|v\|_\infty$.
+
+```{prf:corollary} Comparing the whole return
+:label: cor-reinforcement-learning-core-payoff-order
+:nonumber:
+
+Under the same boundedness hypotheses, $g+\vartheta Pv\le v$ implies $J\le v$.
+Reversing the one-step inequality gives $v\le J$.
+```
+
+For the ordinary model, choose $H_n$ to be the state, $b(s,j)=j$, the row of $(s,\pi(s))$,
+and stage cost $c_{s,\pi(s)}$. Write $J_\pi$ for the resulting return.
+
+```{prf:theorem} The cost of following a policy
+:label: thm-reinforcement-learning-core-evaluation-return
+:nonumber:
+
+$J_\pi=v_\pi$ as functions of the initial state.
+```
+
+```{prf:theorem} Simultaneous attainment
+:label: thm-reinforcement-learning-core-optimal-return
+:nonumber:
+
+If $\pi$ is greedy for $Q^*$, $J_\pi=V_{Q^*}$ and $J_\pi\le J_\sigma$ for every stationary
+selector $\sigma$, simultaneously from all starts.
+```
+
+## Q-learning from observations
+
+In round $n$ the current table and any selected row are known at $\mathcal F_n$.
+For `RowSampling`, the next observations $X_{n,i}$ are known by $\mathcal F_{n+1}$ and
+$\Pr(X_{n,i}=j\mid\mathcal F_n)=p_i(j)$. For `VisitSampling` just one index $I_n$ is
+chosen measurably at $\mathcal F_n$, and one observation $X_n$ with conditional law
+$p_{I_n}$ is revealed by $\mathcal F_{n+1}$. These are conditional statements, not claims
+about one-time marginals. Write **Robbins–Monro steps** for a deterministic sequence
+$a_n\ge0$ with $\sum_n a_n=\infty$ and $\sum_n a_n^2<\infty$.
+
+```{prf:lemma} The one-sample target
+:label: lem-reinforcement-learning-core-target
+:nonumber:
+
+Let $Y_i(q,j)=c_i+\vartheta V_q(j)$. Then $\sum_j p_i(j)Y_i(q,j)=(Bq)_i$.
+```
+
+```{prf:theorem} Synchronous Q-learning
+:label: thm-reinforcement-learning-core-synchronous
+:nonumber:
+
+At every pair $i$ let $q_{n+1,i}=(1-a_n)q_{n,i}+a_nY_i(q_n,X_{n,i})$. Under
+`RowSampling` and Robbins–Monro steps, from any deterministic table, almost surely
+$q_n\to Q^*$ and eventually every greedy selector $\pi$ of $q_n$ satisfies
+$J_\pi=V_{Q^*}\le J_\sigma$ for every stationary $\sigma$.
+```
+
+```{prf:lemma} One-pair Q-learning
+:label: lem-reinforcement-learning-core-update
+:nonumber:
+
+Write $N_n(i)$ for the number of visits to $i$ strictly before round $n$. Starting at
+$q_0$, the selected-pair recursion leaves $i\ne I_n$ unchanged. At $i=I_n$ it gives
+$$
+ q_{n+1,i}=(1-b)q_{n,i}+b Y_i(q_n,X_n),\qquad b=a_{i,N_n(i)}.
+$$
+```
+
+```{prf:theorem} Asynchronous Q-learning
+:label: thm-reinforcement-learning-core-asynchronous
+:nonumber:
+
+Under `VisitSampling`, suppose each row has its own Robbins–Monro sequence and is
+visited infinitely often almost surely. Starting from any deterministic table, almost
+surely $q_n\to Q^*$ and eventually **every** greedy policy of $q_n$ achieves the
+optimal expected cost $V_{Q^*}$ against all stationary selectors.
+```
+
+Neither schedule needs a unique minimizing action. The one-pair guarantee imposes no
+uniform lower bound on visiting frequencies. It does require a local clock: a global
+harmonic step sequence can spend only a finite amount on a sparse subsequence.
+
+## A finite stochastic approximation argument
+
+The following results do not require a decision process. For a finite set of rows and
+a finite observation alphabet, a `FiniteOracle` has target $Y_i(q,j)$, row means
+$F_i(q)=\sum_j p_i(j)Y_i(q,j)$, and centered growth bound
+$|Y_i(q,j)-F_i(q)|\le L(1+\|q\|_\infty)$. For Q-learning, $F=B$ and the next lemma
+allows $L=2\vartheta$.
+
+```{prf:lemma} Centering a single observation
+:label: lem-reinforcement-learning-core-centered
+:nonumber:
+
+For a probability row $p$, $|v(j)-p^\top v|\le 2\|v\|_\infty$ for every $j$.
+```
+
+```{prf:theorem} Realizing the sampling law
+:label: thm-reinforcement-learning-core-product-law
+:nonumber:
+
+For any given finite observation laws $p_i$, take the product probability measure over
+all time-coordinate pairs $(n,i)$ and let $\mathcal F_n$ reveal precisely the draws before
+$n$. The coordinate observations are independent and satisfy `RowSampling`.
+```
+
+For synchronous updates use the same relaxation as above, now for an arbitrary oracle.
+For a candidate limit $v$ put $e_n=q_n-v$ and $B_n=\max(1+\|v\|,\max_{t\le n}\|e_t\|)$.
+This scale is used only in the proof.
+
+```{prf:lemma} Adaptation and integrability of the run
+:label: lem-reinforcement-learning-core-history
+:nonumber:
+
+For each finite $n$, any real statistic of $(q_n,B_n)$ is $\mathcal F_n$-measurable and
+integrable. It factors through the finite set of length-$n$ observation histories.
+```
+
+```{prf:lemma} Convergence of a centered series
+:label: lem-reinforcement-learning-core-series
+:nonumber:
+
+Suppose $z_n$ is real, $\mathcal F_{n+1}$-measurable and conditionally centered given
+$\mathcal F_n$. If $|z_n|\le c_n$ with $\sum_n c_n^2<\infty$, then $\sum_n z_n$ converges
+almost surely.
+```
+
+```{prf:theorem} Pathwise convergence with normalized noise
+:label: thm-reinforcement-learning-core-normalized
+:nonumber:
+
+In a real normed space, suppose $m_n$ converges, $B_n>0$,
+$B_{n+1}=\max(B_n,\|e_{n+1}\|)$ and
+$$
+ e_{n+1}=(1-a_n)e_n+a_n w_n+B_n(m_{n+1}-m_n),\qquad \|w_n\|\le k\|e_n\|,
+$$
+where $0\le k<1$. If $0\le a_n\le1$ and $\sum_n a_n=\infty$, then $e_n\to0$.
+```
+
+Normalize each centered increment by $B_n$. Its absolute value is at most $2La_n$,
+so the partial sums $m_n$ converge almost surely in each coordinate. In the normalized
+recursion add the tail $\lim m-m_n$ to cancel the disturbance. Contraction makes the
+normalized error vanish. A strict increase in $B_n$ would give normalized error of norm
+one, so the scale eventually stops increasing.
+
+```{prf:theorem} Almost-sure convergence of a finite sampled contraction
+:label: thm-reinforcement-learning-core-oracle
+:nonumber:
+
+Under the conditional row laws, Robbins–Monro steps and centered growth bound, suppose
+$\|F(q)-v\|_\infty\le k\|q-v\|_\infty$ for all $q$, with $0\le k<1$. Then
+$q_n\to v$ almost surely from any deterministic initial table.
+```
+
+```{prf:theorem} Changing the norm of contraction
+:label: thm-reinforcement-learning-core-equivalent
+:nonumber:
+
+With the same sampling, steps and growth hypotheses, it suffices to have
+$\|L(F(q)-v)\|\le k\|L(q-v)\|$ for all $q$, where $L$ is a continuous linear
+isomorphism with continuous inverse. The iterates still converge to $v$ almost surely.
+```
+
+### Local clocks and adaptive feedback
+
+Write $d_{n,i}=\mathbf1_{I_n=i}a_{i,N_n(i)}$ for the actual step. Choose $I_n$ before
+revealing the current observation.
+
+```{prf:lemma} Selecting a row before seeing its draw
+:label: lem-reinforcement-learning-core-selected
+:nonumber:
+
+Given `RowSampling` and such a choice $I_n$, the selected observation $X_{n,I_n}$
+satisfies `VisitSampling`. No independence between rows is necessary.
+```
+
+```{prf:lemma} A feedback process on product draws
+:label: lem-reinforcement-learning-core-feedback
+:nonumber:
+
+Starting from any fixed row and table, read the current row's product draw, update that
+entry with its local step and choose the next row by any fixed function of the pre-update
+table, row and draw. This process satisfies `VisitSampling` for the filtration of past draws.
+```
+
+```{prf:lemma} Local step sums
+:label: lem-reinforcement-learning-core-visit-sum
+:nonumber:
+
+For every path, every $n,i$ and every $f$ with $f(0)=0$,
+$$
+ \sum_{t<n}f(d_{t,i})=\sum_{m<N_n(i)} f(a_{i,m}).
+$$
+```
+
+```{prf:lemma} A bound on the realized sum of squares
+:label: lem-reinforcement-learning-core-square-series
+:nonumber:
+
+For real $\mathcal F_{n+1}$-measurable increments $z_n$ centered given $\mathcal F_n$,
+suppose $\sum_{t<n} z_t^2\le C$ for every $n$ on every path, with deterministic $C$.
+Then $\sum_n z_n$ converges almost surely.
+```
+
+For the latter result the cross terms vanish by conditional centering. The variance of
+the partial sum is therefore bounded by $C$, and martingale convergence applies. This
+argument allows the first large step at a row to occur arbitrarily late.
+
+```{prf:theorem} Pathwise contraction with separate clocks
+:label: thm-reinforcement-learning-core-async-noise
+:nonumber:
+
+For finite tables suppose $0\le d_{n,i}\le1$, $\sum_n d_{n,i}=\infty$ for every $i$,
+$m_n$ converges, $B_0>0$, $B_0\ge\|e_0\|_\infty$ and
+$B_{n+1}=\max(B_n,\|e_{n+1}\|_\infty)$. If $0\le k<1$,
+$\|w_n\|_\infty\le k\|e_n\|_\infty$ and
+$$
+ e_{n+1,i}=(1-d_{n,i})e_{n,i}+d_{n,i}w_{n,i}+B_n(m_{n+1,i}-m_{n,i}),
+$$
+then $e_n\to0$.
+```
+
+```{prf:theorem} Almost-sure convergence under predictable visits
+:label: thm-reinforcement-learning-core-visit-oracle
+:nonumber:
+
+Use the finite targets, row means $F$ and centered growth bound from the
+[synchronous result](#thm-reinforcement-learning-core-oracle). At each step
+update only $I_n$, relaxing toward its sampled target by its local step. Assume
+`VisitSampling`, local Robbins–Monro steps and $N_n(i)\to\infty$ almost surely for each
+row. If $\|F(q)-v\|_\infty\le k\|q-v\|_\infty$ for all $q$ and $0\le k<1$, then
+$q_n\to v$ almost surely from any deterministic starting table.
+```
+
+Use the clock identity first with $f(x)=x$ and then with $f(x)=x^2$. The first supplies
+divergent cumulative steps, the second the uniform bound on the realized sum of squares.
+One finite prefix suffices to discard all steps greater than one on any fully recurrent path.
+
+```{prf:lemma} Observations at recurrent rows
+:label: lem-reinforcement-learning-core-recurrent
+:nonumber:
+
+Under `VisitSampling`, if $p_i(j)>0$, then almost surely on paths visiting $i$ infinitely
+often, the event $I_n=i, X_n=j$ occurs infinitely often.
+```
+
+### Invariant affine subspaces
+
+```{prf:lemma} A contractive auxiliary step
+:label: lem-reinforcement-learning-core-drift-step
+:nonumber:
+
+For $m>0$ and real $L$ one can choose $\eta>0$ and $0\le q<1$ so that
+$\langle h,y\rangle\le-m\|h\|^2$ and $\|y\|\le L\|h\|$ imply
+$\|h+\eta y\|\le q\|h\|$.
+```
+
+```{prf:theorem} Sampled drift on an invariant affine space
+:label: thm-reinforcement-learning-core-affine
+:nonumber:
+
+In finite-dimensional $H$, let $x_0\in v+U$ be deterministic, $U$ a linear subspace,
+and $x_{n+1}=x_n+a_nY(x_n,Z_n)$. Let the observations have a fixed conditional law on
+a finite set given the past, revealed by the next step. Suppose $Y(x,z)\in U$ and its
+mean $f(x)$ satisfies the two drift inequalities above on $v+U$. If
+$\|Y(x,z)-f(x)\|\le C(1+\|x-v\|)$ for all $x,z$, then with Robbins–Monro steps
+$x_n\to v$ almost surely.
+```
+
+The inequalities are applied with $h=x-v$ and $y=f(x)$. The auxiliary step is used to
+build a contraction in the proof; it does not cap the training steps.
+
+## Weighted value approximation
+
+A `Weights` object supplies just $\xi_i>0$ with $\sum_i\xi_i=1$. No auxiliary Markov
+chain is needed. Write $\langle x,y\rangle_\xi=\sum_i\xi_i x_i y_i$ and
+$\xi_{\min}=\min_i\xi_i$ for nonempty $S$. Let $\Pi$ denote weighted orthogonal
+projection onto a linear subspace $K$.
+
+```{prf:lemma} Weighted coordinates
+:label: lem-reinforcement-learning-core-norm
+:nonumber:
+
+Scaling coordinate $i$ by $\sqrt{\xi_i}$ gives a Euclidean representation of the norm:
+$\|x\|_\xi^2=\sum_i\xi_i x_i^2$.
+```
+
+```{prf:lemma} Signed pairing in the weighted norm
+:label: lem-reinforcement-learning-core-pairing
+:nonumber:
+
+$|u^\top v|\le (\|u\|_\xi/\xi_{\min})\|v\|_\xi$ for any two real vectors.
+```
+
+```{prf:lemma} Nonexpansive projection
+:label: lem-reinforcement-learning-core-nonexpansive
+:nonumber:
+
+$\|\Pi v-\Pi w\|_\xi\le\|v-w\|_\xi$.
+```
+
+```{prf:lemma} Orthogonal decomposition
+:label: lem-reinforcement-learning-core-split
+:nonumber:
+
+For arbitrary $v,t$, including $v\notin K$,
+$$
+ \|v-\Pi t\|_\xi^2=\|\Pi(t-v)\|_\xi^2+\|v-\Pi v\|_\xi^2.
+$$
+```
+
+Put $g_i=\Pi(e_i/\xi_i)$ for the coordinate vector $e_i$.
+
+```{prf:lemma} Representing state evaluation
+:label: lem-reinforcement-learning-core-impulse
+:nonumber:
+
+$g_i\in K$ and $\langle g_i,x\rangle_\xi=x_i$ for every $x\in K$.
+```
+
+```{prf:theorem} Contraction only where values are representable
+:label: thm-reinforcement-learning-core-restricted
+:nonumber:
+
+Suppose $F$ maps all inputs into $K$ and $\|Fx-Fy\|_\xi\le k\|x-y\|_\xi$ for
+$x,y\in K$ with $0\le k<1$. Then $F$ has a unique fixed point $u\in K$, and
+$F^n x\to u$ from every starting input.
+```
+
+Apply the contraction theorem to $F\circ\Pi$. After one ordinary step, all inputs
+already lie in $K$ and projection changes nothing.
+
+```{prf:theorem} Comparing with an arbitrary value vector
+:label: thm-reinforcement-learning-core-residual
+:nonumber:
+
+Under the same assumptions, for $z=\Pi v$ and $s=\|Fz-z\|_\xi$,
+$$
+ \|u-v\|_\xi^2\le\|v-z\|_\xi^2+\left(\frac{s}{1-k}\right)^2.
+$$
+```
+
+This controls the error by a residual **on** the feature range. It does not by itself
+bound the ratio to best approximation.
+
+```{prf:theorem} Choosing parameters with redundant features
+:label: thm-reinforcement-learning-core-representative
+:nonumber:
+
+For $(\Phi\theta)_i=\langle\phi_i,\theta\rangle$ in finite-dimensional real parameter
+space and $u\in\operatorname{range}\Phi$, there is a representative $v$ with $\Phi v=u$ and
+$\theta_0-v\perp\ker\Phi$. For every $w$ with $\Phi w=u$,
+$\|\theta_0-w\|^2=\|\theta_0-v\|^2+\|v-w\|^2$.
+```
+
+### Moving feature spaces
+
+Use Euclidean coordinates, after the square-root scaling if necessary. Let $B$ be the
+feature map, $P$ the orthogonal projection onto its range and $R$ the residual vector.
+
+```{prf:theorem} The moment formula represents the projected residual
+:label: thm-reinforcement-learning-core-moment
+:nonumber:
+
+In finite-dimensional real inner product spaces, if $W=B^*B$ is invertible, put
+$w=W^{-1}B^*R$. Then $Ww=B^*R$, $PR=Bw$, and
+$J=\|PR\|^2=\langle B^*R,w\rangle$.
+```
+
+```{prf:theorem} Moving subspaces without a feature basis
+:label: thm-reinforcement-learning-core-moving
+:nonumber:
+
+Let $P_s$ project onto a varying subspace $K_s$ in a finite-dimensional real inner product
+space. Suppose $R(s)$, $P_s R(s)$ and a curve $g(s)\in K_s$ are differentiable at $t$,
+with $g(t)=P_t R(t)$. Then, evaluating the right side at $t$,
+$$
+ \frac{d}{ds}\|P_sR(s)\|^2\bigg|_{s=t}
+ = 2\big(\langle R',g\rangle+\langle R-g,g'\rangle\big).
+$$
+```
+
+```{prf:theorem} Differentiating a full-rank fit
+:label: thm-reinforcement-learning-core-feature
+:nonumber:
+
+Along a parameter line, assume $R(s)$ and $B(s)$ are differentiable at $t$ and
+$B(s)^*B(s)$ is invertible in a neighborhood of $t$. The derivative formula above holds
+for $K_s=\operatorname{range} B(s)$ and $g(s)=B(s)w$, keeping
+$w=(B(t)^*B(t))^{-1}B(t)^*R(t)$ **fixed** while differentiating.
+```
+
+Differentiate the orthogonality identity $\langle R-PR,g\rangle=0$. When the features are
+gradients, their variation contributes a Hessian term. Differentiability of a nonlinear
+target is a separate hypothesis.
+
+## Projected directions and step scales
+
+For a convex feasible set $C$ in a real Hilbert space, a nearest-point map $\Gamma$ and
+$x\in C$, let $T_C(x)$ be the closure of directions $w$ for which $x+hw\in C$ for all
+sufficiently small $h>0$.
+
+```{prf:theorem} The right projected velocity
+:label: thm-reinforcement-learning-core-velocity
+:nonumber:
+
+There is a nearest point $w$ to $v$ in $T_C(x)$ and
+$$
+ \lim_{h\downarrow0}\frac{\Gamma(x+hv)-x}{h}=w.
+$$
+```
+
+```{prf:theorem} The stationarity test
+:label: thm-reinforcement-learning-core-stationary
+:nonumber:
+
+The right projected velocity vanishes if and only if $\langle v,y-x\rangle\le0$ for every
+$y\in C$.
+```
+
+The relevant set is the feasible cone, not just the tangent space to a boundary. This
+one-sided result does not require the projected field to be continuous.
+
+```{prf:lemma} Two step sequences
+:label: lem-reinforcement-learning-core-powers
+:nonumber:
+
+For $1/2<r<1$, $a_n=1/(n+1)$ and $b_n=1/(n+1)^r$ both satisfy the Robbins–Monro
+conditions, $b_n>0$, and $a_n/b_n\to0$.
+```
+
+## Coverage
+
+These are mathematical models and almost-sure limit statements, not executable
+simulators or finite-time bounds. The table theorems use conditional observations;
+the weighted estimates do not assume those observations arise from a stationary path.
+The projected velocity and calculus statements alone imply neither convergence of a
+two-timescale iteration nor attraction to stable equilibria.
+
+## Lean statements
+
+```{literalinclude} ../../lean/Lemmata/RL/Main.lean
+:language: lean
+:start-after: -- DOCS_BEGIN_MAIN
+:end-before: -- DOCS_END_MAIN
+```
+
+```{include} ../_generated/verification/reinforcement-learning-core.md
+```

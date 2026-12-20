@@ -7,17 +7,14 @@ public import Lemmata.RLModelMismatch.Proof.ProjectedSample
 
 namespace Lemmata.RLModelMismatch
 open MeasureTheory Function Filter
+open Lemmata.RL.Weights
 open scoped RealInnerProductSpace InnerProductSpace Topology
 noncomputable section
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H]
   {S A : Type*} [Fintype S] (φ : S → H)
 
-/-- The state values of a linear architecture; redundant features are allowed. -/
-def features : H →ₗ[ℝ] StateValues S where
-  toFun θ i := ⟪φ i, θ⟫
-  map_add' _ _ := by funext i; exact inner_add_right ..
-  map_smul' _ _ := by funext i; exact real_inner_smul_right ..
+export Lemmata.RL (features closest_features)
 
 variable {M : Simulator S A} (C : Uncertainty M) (π : S → A)
 
@@ -52,16 +49,8 @@ theorem linearTD_step {Ω : Type*} (a : ℕ → ℝ) (θ₀ : H) (X : ℕ → Ω
 namespace Exploration
 variable (E : Exploration S)
 
-def design := E.scale.toLinearMap.comp (features φ)
-
-def pull := (LinearMap.adjoint (E.design φ)).comp E.scale.toLinearMap
-
 def linearDrift (θ : H) : H :=
   E.pull φ (E.projectedStep C π (features φ).range (features φ θ) - features φ θ)
-
-lemma pull_inner (x : StateValues S) (θ : H) :
-    ⟪E.pull φ x, θ⟫ = ⟪E.scale x, E.scale (features φ θ)⟫ :=
-  LinearMap.adjoint_inner_left (E.design φ) θ (E.scale x)
 
 lemma update_eq_pull (θ : H) (z : S × S) :
     linearUpdate φ C π θ z = E.pull φ
@@ -100,23 +89,6 @@ lemma linear_growth (v : H) : ∃ L : ℝ, 0 ≤ L ∧ ∀ θ z,
     rwa [← map_add, sub_add_cancel] at h
   change 1 + ‖V θ‖ ≤ _
   linarith only [hv, norm_nonneg V, norm_nonneg (θ - v), mul_nonneg (norm_nonneg (V v)) (norm_nonneg (θ-v))]
-
-/-- On the observable subspace every linear architecture is bounded below. -/
-lemma design_lower : ∃ c : ℝ, 0 < c ∧ ∀ x ∈ (features φ).kerᗮ, ‖x‖ ≤ c * ‖E.design φ x‖ := by
-  let U := (features φ).kerᗮ
-  let B := (E.design φ).domRestrict U
-  have hi : Injective B := by
-    intro x y he
-    apply Subtype.ext
-    apply sub_eq_zero.mp
-    apply Submodule.disjoint_def.mp (features φ).ker.orthogonal_disjoint _ _ (U.sub_mem x.property y.property)
-    rw [LinearMap.mem_ker, map_sub, sub_eq_zero]
-    exact E.scale.injective he
-  obtain ⟨c,hc,h⟩ := B.injective_iff_antilipschitz.mp hi
-  refine ⟨c, hc, fun x hx => ?_⟩
-  have he := h.le_mul_dist ⟨x,hx⟩ 0
-  rw [map_zero, dist_zero_right, dist_zero_right] at he
-  exact he
 
 variable {k : ℝ} {C π φ}
 
@@ -172,18 +144,9 @@ theorem restricted_projected_fixed (K : Submodule ℝ (StateValues S))
       k * E.wNorm (x - y)) :
     ∃ u ∈ K, IsFixedPt (E.projectedStep C π K) u ∧
       ∀ w, IsFixedPt (E.projectedStep C π K) w → w = u := by
-  let F := E.projectedStep C π K
-  obtain ⟨u,hu,hu',_⟩ := E.weighted_iteration (F ∘ E.project K) hk hk₁
-    (fun x y => (hl _ (E.project_mem K x) _ (E.project_mem K y)).trans
-      (mul_le_mul_of_nonneg_left (E.project_nonexpansive K x y) hk))
-  have hm : u ∈ K := hu.eq ▸ E.project_mem K (M.bellmanPolicy C.proxyOffsets π (E.project K u))
-  have hp (x) (hx : x ∈ K) : E.project K x = x := E.projector_fixed K hx
-  refine ⟨u,hm,?_,fun w hw => hu' w ?_⟩
-  · have he := hu.eq
-    rw [comp_apply, hp u hm] at he
-    exact he
-  · have hw' : w ∈ K := hw.eq ▸ E.project_mem K (M.bellmanPolicy C.proxyOffsets π w)
-    rw [IsFixedPt, comp_apply, hp w hw']; exact hw
+  obtain ⟨u,hm,hu,hu',_⟩ := E.restricted_limit K (F := E.projectedStep C π K)
+    (fun _ => E.project_mem K _) hk hk₁ hl
+  exact ⟨u,hm,hu,hu'⟩
 
 /-- Under contraction only on the feature range, control the fixed-point error
 by the residual at the projection of the comparator, not by approximation alone. -/
@@ -194,47 +157,9 @@ theorem restricted_error (K : Submodule ℝ (StateValues S)) (hk : k < 1)
     let z := E.project K v
     let s := E.wNorm (E.projectedStep C π K z - z)
     E.wNorm (u - v) ^ 2 ≤ E.wNorm (v - z) ^ 2 + (s / (1 - k)) ^ 2) := by
-  intro z s
-  let F := E.projectedStep C π K
-  have hm : u ∈ K := hu.eq ▸ E.project_mem K (M.bellmanPolicy C.proxyOffsets π u)
-  have he : E.wNorm (u-z) ≤ s / (1-k) := by
-    have hb : E.wNorm (u-z) ≤ E.wNorm (F u - F z) + s := by
-      have h := E.wNorm_add_le (F u - F z) (F z - z)
-      rw [sub_add_sub_cancel, show F u = u from hu.eq] at h
-      rw [show F u = u from hu.eq]; exact h
-    rw [le_div_iff₀ (sub_pos.mpr hk)]
-    have ht : E.wNorm (F u - F z) ≤ k * E.wNorm (u-z) := hl u hm z (E.project_mem K v)
-    linarith only [hb, ht]
-  have hs := E.projection_loss_split K v u
-  have hp : E.project K u = u := E.projector_fixed K hm
-  have hd : E.project K (u-v) = u-z := by
-    change E.projector K (u-v) = _
-    rw [map_sub, E.projector_fixed K hm]; rfl
-  rw [hp, hd, show E.wNorm (v-u) = E.wNorm (u-v) by
-    rw [← neg_sub u v, wNorm, map_neg, norm_neg, wNorm]] at hs
-  rw [hs, add_comm]
-  exact add_le_add le_rfl (pow_le_pow_left₀ (E.wNorm_nonneg _) he 2)
+  exact E.residual_bound K (F := E.projectedStep C π K) (fun _ => E.project_mem K _) hk hl hu v
 
 end Exploration
-
-omit [Fintype S] in
-/-- Orthogonal selection of the parameter representing a specified value. -/
-theorem closest_features (θ₀ : H) (u : StateValues S) (hu : u ∈ (features φ).range) :
-    ∃ v, features φ v = u ∧ θ₀ - v ∈ (features φ).kerᗮ ∧
-      ∀ w, features φ w = u → ‖θ₀-w‖ ^ 2 = ‖θ₀-v‖ ^ 2 + ‖v-w‖ ^ 2 := by
-  obtain ⟨z,rfl⟩ := hu
-  let K := (features φ).ker
-  let v := z + K.starProjection (θ₀-z)
-  have hv : features φ v = features φ z := by
-    unfold v
-    rw [map_add, LinearMap.mem_ker.mp (K.starProjection_apply_mem _), add_zero]
-  have hm : θ₀-v ∈ Kᗮ := by
-    unfold v; rw [← sub_sub]; exact Submodule.sub_starProjection_mem_orthogonal _
-  refine ⟨v,hv,hm,fun w hw => ?_⟩
-  have he : v-w ∈ K := LinearMap.mem_ker.mpr (by rw [map_sub, hv, hw, sub_self])
-  have ho := (K.mem_orthogonal' _).mp hm _ he
-  have h := norm_add_sq_real (θ₀-v) (v-w)
-  rwa [ho, mul_zero, add_zero, sub_add_sub_cancel] at h
 
 namespace Exploration
 variable (E : Exploration S) {Ω : Type*} [mΩ : MeasurableSpace Ω]

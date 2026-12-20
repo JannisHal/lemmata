@@ -67,33 +67,7 @@ lemma step_fixed {T : StateValues S → StateValues S} {v : StateValues S} (hv :
 
 end ForwardTail
 
-/-- Deterministic relaxation of a contraction, with nonsummable effective steps.
-No square-summability condition is necessary for this noiseless iteration. -/
-theorem relaxed_contraction_limit {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    {T : V → V} {v : V} {k : ℝ} (hk : 0 ≤ k) (hk₁ : k < 1)
-    (hl : ∀ x y, ‖T x - T y‖ ≤ k * ‖x - y‖) (hv : IsFixedPt T v)
-    (x : ℕ → V) (a : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n) (ha₁ : ∀ n, a n ≤ 1)
-    (hs : Tendsto (fun n => ∑ i ∈ Finset.range n, a i) atTop atTop)
-    (hstep : ∀ n, x (n + 1) = (1 - a n) • x n + a n • T (x n)) :
-    Tendsto x atTop (𝓝 v) := by
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  have hp := sub_pos.mpr hk₁
-  apply vanishes_of_relaxed_descent (a := fun n => (1 - k) * a n)
-    (fun _ => norm_nonneg _) (fun n => mul_nonneg hp.le (ha n))
-    (fun n => (mul_le_of_le_one_left (ha n) (by linarith)).trans (ha₁ n))
-  · simpa only [Finset.mul_sum] using hs.const_mul_atTop hp
-  intro ε hε
-  apply Eventually.of_forall
-  intro n
-  have hn := sub_nonneg.mpr (ha₁ n)
-  have he : x (n+1) - v = (1 - a n) • (x n - v) + a n • (T (x n) - T v) := by
-    rw [hstep, hv.eq, smul_sub, smul_sub, sub_smul, one_smul, sub_smul, one_smul]
-    abel
-  rw [he]
-  apply (norm_add_le ..).trans
-  rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hn, abs_of_nonneg (ha n)]
-  linarith only [mul_le_mul_of_nonneg_left (hl (x n) v) (ha n),
-    mul_nonneg (mul_nonneg hp.le (ha n)) hε.le]
+export Lemmata.RL (relaxed_contraction_limit)
 
 namespace Uncertainty
 variable {S A : Type*} [Fintype S] [Fintype A] {M : Simulator S A} (C : Uncertainty M)

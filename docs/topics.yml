@@ -33,6 +33,9 @@
 - id: riemannian-optimization
   title: Riemannian optimization
   description: First-order methods on Riemannian manifolds, geodesic convexity and the geometric penalties of curvature.
+- id: reinforcement-learning
+  title: Reinforcement learning
+  description: Sequential decisions, learned policies, stochastic approximation and value functions.
 - id: worked-examples
   title: Worked examples
   description: Small entries that show what an entry can contain.

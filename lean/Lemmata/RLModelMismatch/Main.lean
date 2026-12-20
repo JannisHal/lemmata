@@ -9,7 +9,7 @@ public import Lemmata.RLModelMismatch.Proof.LinearExample
 public import Lemmata.RLModelMismatch.Proof.Sarsa
 public import Lemmata.RLModelMismatch.Proof.Trace
 public import Lemmata.RLModelMismatch.Proof.TraceExample
-public import Lemmata.RLModelMismatch.Proof.Directions
+public import Lemmata.RLModelMismatch.Proof.TDCFailure
 public import Lemmata.RLModelMismatch.Proof.OnlineLoss
 public import Lemmata.RLModelMismatch.Proof.SparseClock
 public import Lemmata.RLModelMismatch.Proof.SampledTrace

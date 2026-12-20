@@ -77,7 +77,7 @@ private lemma invariant (n) : run n ((),false) = 0 ∧ 0 ≤ run n ((),true) ∧
       have hnext : deadline (n+1) = 2 * deadline n := by rw [deadline]; split <;> omega
       have hact : action n = true := decide_eq_true h
       simp only [run, hact, Bool.true_eq_false, ite_false, ite_true, hnext,
-        Simulator.sampleUpdate, Simulator.sampleTarget, hz, hg, Pi.zero_apply, model,
+        Simulator.sampleUpdate, Simulator.sampleTarget, Simulator.cost, hz, hg, Pi.zero_apply, model,
         mul_zero, add_zero, mul_one, Nat.cast_mul, Nat.cast_ofNat]
       refine ⟨ih.1, add_nonneg (mul_nonneg (sub_nonneg.mpr ha) ih.2.1) (by positivity), ?_⟩
       rw [he]
