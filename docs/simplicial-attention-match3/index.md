@@ -205,6 +205,20 @@ $$
 Since $Z > 0$, $\sigma(\log Z - s) = (1 + e^s / Z)^{-1} = Z / (Z + e^s)$.
 ```
 
+## Coverage
+
+The first five results check Section 5 and Theorem 1 (Appendix A) of @roy2025fast directly over
+$\mathbb{R}$: Sarrus' rule, $SO(3)$ invariance of the $3 \times 3$ determinant form, non-invariance
+of the elementwise trilinear form, the two-block ($d = 6$) sum-of-determinants trigonometric
+identity, and non-asymptotic $\mathsf{Match3}$ expressivity using a blank slot of logit $c$ and
+value $0$. The formalization does not check the Triton kernel, scaling-law experiments, or the
+standard-attention $\mathsf{Match3}$ lower bound cited from Sanford, Hsu, and Telgarsky.
+
+The remaining five results—$O(m)$ conjugation invariance, matrix-RoPE relative-position dependence,
+bilinear/elementwise reductions, $\mathsf{Match3}$ expressivity of the $\cos/\sin$-gated
+matrix-trace trilinear form, and equivalence of learnable attention sinks with a zero-value blank
+slot—are companion extensions not appearing in @roy2025fast.
+
 ## Lean formalization
 
 ```{literalinclude} ../../lean/Lemmata/SimplicialAttentionMatch3/Main.lean
