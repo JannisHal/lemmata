@@ -12,6 +12,12 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-21
 
+- [Reinforcement learning: the core](reinforcement-learning-core/index.md) now covers the
+  natural policy gradient method with estimated advantages or action values. With a uniform
+  error $\varepsilon$ the average gap over $T$ steps is at most the exact bound plus
+  $2\varepsilon/(1-\vartheta)^2$, where $\vartheta$ is the discount. A single step may increase
+  the cost, so the bound is for the average and not for the last policy.
+
 - Three gaps closed in the Riemannian entries.
   [Accelerated Riemannian optimization: handling constraints with a prox to bound geometric penalties [formalization]](riemannian-acceleration-prox/index.md)
   now checks Remark 19: star convexity and star smoothness at the projection suffice for the warm start,

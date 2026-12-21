@@ -493,3 +493,23 @@ exports:
     kind: theorem
     page: index.md
     label: thm-reinforcement-learning-core-sampled-pg
+  - name: Lemmata.RL.mwNorm
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-mw-norm
+  - name: Lemmata.RL.mwStep
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-mw-step
+  - name: Lemmata.RL.mwStep_shift
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-mw-shift
+  - name: Lemmata.RL.MDP.inexact_npg_rate
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-inexact-npg
+  - name: Lemmata.RL.MDP.inexact_npg_q_uniform
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-core-inexact-npg-q
