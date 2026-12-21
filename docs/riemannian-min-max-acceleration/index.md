@@ -734,6 +734,36 @@ inequalities.
 Use the exponential map for each trial, then choose a point minimizing distance on the compact
 set. This proves existence, not an implementation of the projection oracle.
 
+Projected gradient descent also implements the inexact proximal point method of
+[Convergence and trade-offs in Riemannian gradient descent and Riemannian proximal point](../riemannian-gd-proximal-point/index.md),
+which is the second half of Proposition 8 of that paper. A step of that method from $z$ with
+$\eta=1/L$ asks for a point near the minimizer $p$ of $F=f+\tfrac L2d(\cdot,z)^2$ over $X$.
+In nonpositive curvature $F$ is $L$-strongly convex and $L(1+\zeta_D)$-smooth on $X$, so
+Proposition 6 applies with condition number $(1+\zeta_D)\zeta_R$.
+
+```{prf:proposition} Projected gradient descent for the proximal problems
+:label: prop-riemannian-min-max-acceleration-prgd-implements
+:nonumber:
+
+Let the cosine inequalities and the Hessian bound hold for $[\kappa_{\min},\kappa_{\max}]$
+with $\kappa_{\max}\le0$. Let $X$ be geodesically convex, $z,p\in X$, let $D$ bound the
+distances from $z$ along the geodesics between points of $X$, and let $f$ be convex on $X$ with
+an $L$-Lipschitz gradient $g$ and $g(p)=L\log_pz$. Run projected gradient descent on $F$ with
+the gradient $g-L\log_{(\cdot)}z$, the step $1/(L(1+\zeta_D))$ and the start $z$, with trial
+displacements at most $R$. Let $0\lt C\le1/4$ and $\Delta,\beta\ge0$ with
+$C(2(1+\zeta_D)^2+2\Delta\beta)\le\Delta\beta$. If
+$N\ge(1+\zeta_D)\zeta_R\ln(2/C)$, then $d(x_N,p)\le\tfrac12d(z,p)$ and
+$\|\tfrac1Lg(x_N)-\log_{x_N}z\|^2\le\Delta\beta\,d(x_N,z)^2$, the two criteria of a step of
+the inexact proximal point method.
+```
+
+Strong convexity at $p$, where the gradient of $F$ vanishes, gives
+$\tfrac L2d(x_N,p)^2\le F(x_N)-F(p)$. Smoothness of $f$ at $p$ gives $F(z)-F(p)\le Ld(z,p)^2$.
+With the rate of Proposition 6 this gives $d(x_N,p)^2\le Cd(z,p)^2$. The criteria then follow
+as for the composite method of that entry
+([](#prop-riemannian-gd-proximal-point-composite-implements)). For a ball of radius $2R$ around $z$, $D=2R$, and
+the number of steps is $O(\zeta_R^2\log(1/C))$, the $\tilde O(\zeta_R^2)$ of the paper.
+
 ## Strongly convex Riemacon with absolute accuracy
 
 Algorithm 4 uses a fixed absolute tolerance for each proximal problem, unlike the relative

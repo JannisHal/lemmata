@@ -12,6 +12,12 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-21
 
+- [Accelerated methods for Riemannian min-max optimization ensuring bounded geometric penalties [formalization]](riemannian-min-max-acceleration/index.md)
+  proves that projected gradient descent implements the inexact proximal point method of
+  [Convergence and trade-offs in Riemannian gradient descent and Riemannian proximal point [formalization]](riemannian-gd-proximal-point/index.md)
+  in nonpositive curvature, after $(1+\zeta_D)\zeta_R\ln(2/C)$ steps. This is the second half of
+  Proposition 8 of that paper, which its coverage now lists as covered.
+
 - [Accelerated Riemannian optimization: handling constraints with a prox to bound geometric penalties [formalization]](riemannian-acceleration-prox/index.md)
   now covers the gradient methods of the appendix: the projection onto balls, metric-projected
   gradient descent, whose printed rate $1-2\mu(2-\zeta_D)/L$ fails on the real line and is

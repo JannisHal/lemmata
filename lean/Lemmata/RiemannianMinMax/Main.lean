@@ -18,6 +18,7 @@ public import Lemmata.RiemannianMinMax.Proof.Ramma.Output
 public import Lemmata.RiemannianMinMax.Proof.Ramma.Precision
 public import Lemmata.RiemannianMinMax.Proof.Ramma.SliceRates
 public import Lemmata.RiemannianMinMax.Proof.WeakMoreau
+public import Lemmata.RiemannianMinMax.Proof.PRGDProx
 
 public section
 
@@ -169,6 +170,14 @@ theorem prgd_trial_radius : PRGDTrialRadius := Proof.prgd_trial_radius_of_lipGra
 
 /-- Every finite projected run can be realized on a compact set if the exponential map exists. -/
 theorem prgd_exists : PRGDExists := Proof.prgd_run_exists
+
+/-- Projected gradient descent reaches the criteria of the inexact proximal point method of
+the entry on gradient descent and the proximal point method. -/
+theorem prgd_implements_prox : PRGDImplementsProx :=
+  fun hU hLow hH hκ _ _ _ _ _ _ _ _ _ _ _ hX hL hc hlip hz hp hD hstat _ _ _ hrun hx0 hR htrial hC
+    hC4 hΔ hβ hCK hN =>
+  prgd_implements hU hLow hH hκ hX hL hc hlip hz hp hD hstat hrun hx0 hR htrial hC hC4 hΔ hβ
+    hCK hN
 -- DOCS_END_MAIN
 
 end Lemmata.RiemannianMinMax

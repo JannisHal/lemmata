@@ -93,4 +93,29 @@ def PRGDExists : Prop :=
     {X : Set M} (g : ∀ x, T x) (η : ℝ), IsCompact X → ∀ {x₀ : M}, x₀ ∈ X → ∀ N : ℕ,
       ∃ x z : ℕ → M, x 0 = x₀ ∧ IsPRGDRun X g η N x z
 
+/-- **Projected gradient descent for the proximal problems of the inexact proximal point
+method (Proposition 8 of the entry on gradient descent and the proximal point method, second
+half).** Let the cosine inequalities and the Hessian bound hold for `[κmin, κmax]` with
+`κmax ≤ 0`. Let `X` be geodesically convex, `z, p ∈ X`, let `D` bound the distances from `z`
+along the geodesics between points of `X`, and let `f` be convex on `X` with an `L`-Lipschitz
+gradient `gf` and `gf p = L log_p z`. Run projected gradient descent on
+`F = f + (L/2) d(·, z)²` with the gradient `gf - L log_· z`, the step `1 / (L (1 + ζ_D))` and the
+start `z`, with trial displacements at most `R`. If `0 < C ≤ 1/4`,
+`C (2 (1 + ζ_D)² + 2 Δ β) ≤ Δ β` and `log(2 / C) ≤ N / ((1 + ζ_D) ζ_R)`, then
+`d(x_N, p) ≤ d(z, p)/2` and `‖(1/L) gf(x_N) - log_{x_N} z‖² ≤ Δ β d(x_N, z)²`. -/
+def PRGDImplementsProx : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] {κmin κmax : ℝ},
+    CosineUpper M κmin → CosineLower M κmax → HessianBound M κmin κmax → κmax ≤ 0 →
+    ∀ {X : Set M} {f : M → ℝ} {gf : ∀ x, T x} {L D R C Δ β : ℝ} {z p : M}, GConvexSet X →
+      0 < L → GConvexOn X f gf → GLipschitzGradOn X gf L → z ∈ X → p ∈ X →
+      (∀ a ∈ X, ∀ b ∈ X, ∀ t ∈ Set.Icc (0 : ℝ) 1, dist z (geodesic a b t) ≤ D) →
+      gf p = L • logMap p z → ∀ {x zt : ℕ → M} {N : ℕ},
+      IsPRGDRun X (fun w => gf w + L • -logMap w z) (1 / (L * (1 + zeta κmin D))) N x zt →
+      x 0 = z → 0 ≤ R → (∀ k < N, dist (x k) (zt k) ≤ R) → 0 < C → C ≤ 1 / 4 → 0 ≤ Δ →
+      0 ≤ β → C * (2 * (1 + zeta κmin D) ^ 2 + 2 * (Δ * β)) ≤ Δ * β →
+      Real.log (2 / C) ≤ N / ((1 + zeta κmin D) * zeta κmin R) →
+        dist (x N) p ≤ dist z p / 2 ∧
+          ‖(1 / L) • gf (x N) - logMap (x N) z‖ ^ 2 ≤ Δ * β * dist (x N) z ^ 2
+
 end Lemmata.RiemannianMinMax

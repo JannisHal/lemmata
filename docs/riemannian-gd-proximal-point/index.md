@@ -1198,7 +1198,9 @@ gradient gives smoothness ([core](../riemannian-optimization-core/index.md)). Th
 steps, hence of gradients of $f$ per step of the proximal point method, depends on the
 curvature and on the tolerance only. For $\kappa_{\max} \le 0$ it is $4 \ln(2/C)$. For a ball
 $X$ of radius $2R$ around $z$ that is geodesically convex, $D = 2R$; the paper states
-$\tilde O(1/\delta_{4R})$ gradient evaluations.
+$\tilde O(1/\delta_{4R})$ gradient evaluations. The second half of the proposition, with
+projected gradient descent in nonpositive curvature, is
+[](#prop-riemannian-min-max-acceleration-prgd-implements).
 
 ## The Moreau envelope
 
@@ -1582,8 +1584,11 @@ Proposition 30 on the Karcher mean, and the example of Remark 16 on the sphere o
 [Spaces of constant curvature](../constant-curvature-spaces/index.md) are covered as well, and
 so is the existence of proximal points, projections and composite steps on compact sets.
 
-Not covered: the second half of Proposition 8 (projected gradient descent on Hadamard
-manifolds) and Proposition 9 (gradient descent ascent for min-max problems), which rest on
+The second half of Proposition 8, for projected gradient descent on Hadamard manifolds, is
+proved in the entry on Riemannian min-max optimization, where that method is formalized
+([](#prop-riemannian-min-max-acceleration-prgd-implements)).
+
+Not covered: Proposition 9 (gradient descent ascent for min-max problems), which rests on
 rates proved in other papers; the existence of the minimizers in the composite method and in
 the proximal problem on sets that are not compact; Lemma 10 in positive curvature and the
 version of Danskin's theorem behind it (Proposition 31); and Proposition 19, which the paper

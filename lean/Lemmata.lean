@@ -3943,6 +3943,7 @@ public import Lemmata.RiemannianMinMax.Proof.AbsoluteTransport
 public import Lemmata.RiemannianMinMax.Proof.BestResponse
 public import Lemmata.RiemannianMinMax.Proof.Examples
 public import Lemmata.RiemannianMinMax.Proof.Gaps
+public import Lemmata.RiemannianMinMax.Proof.PRGDProx
 public import Lemmata.RiemannianMinMax.Proof.Projected
 public import Lemmata.RiemannianMinMax.Proof.ProjectedRate
 public import Lemmata.RiemannianMinMax.Proof.RABR
