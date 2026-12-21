@@ -154,18 +154,18 @@ theorem sq_dist_played_le {e : ℝ} (he : 0 ≤ e) {x q a b : M}
 
 /-- **One step with inexact updates, the optimism term bounded.** If the constant of the error
 terms and the relative precision satisfy `C + 2 η ε ≤ 1/4`, then
-`ℓ(a) - ℓ(u) ≤ η ‖g(a) - gh(a)‖² + (d(x, u)² + (Δ - 1 - μη/2) d(b, u)²) / (2η) + E Δ / 2`. -/
-theorem riod_step_norm_aux {κmin κmax : ℝ} (hU : CosineUpper M κmin)
+`ℓ(a) - ℓ(u) ≤ η ‖g(a) - gh(a)‖² + (d(x, u)² + (Δ - 1 - μηβ) d(b, u)²) / (2η) + E Δ / 2`. -/
+theorem riod_step_norm_weighted {κmin κmax : ℝ} (hU : CosineUpper M κmin)
     (hL : CosineLower M κmax) (hH : HessianBound M κmin κmax) (hκmin : κmin ≤ 0)
     (hκ : κmax ≤ 0) {X : Set M} (hX : GConvexSet X) {ℓ h : M → ℝ} {g gh : ∀ x, T x}
-    {μ L η ε Δ E : ℝ} (hη : 0 < η) (hμ : 0 ≤ μ) (hμη : μ * η ≤ 1)
+    {μ L η ε Δ E β : ℝ} (hη : 0 < η) (hμ : 0 ≤ μ) (hβ : β ≤ (1 + Δ) / (1 + 2 * Δ))
     (hℓ : StronglyGConvexOn X ℓ g μ) (hh : GConvexOn X h gh) (hlip : GLipschitzGradOn X gh L)
     {x q p a b u : M} (hstep : IsRIODStep X ℓ h η ε x q p a b) (hε : 0 ≤ ε)
     (hε4 : 2 * η * ε < 1 / 4) (hΔ : 0 < Δ) (hΔ1 : Δ ≤ 1) (hE : 0 < E) (hu : u ∈ X)
     (hC : riodConstant η L κmin (2 * η * ε) Δ E ‖gh a‖ + 2 * η * ε ≤ 1 / 4) :
     ℓ a - ℓ u ≤ η * ‖g a - gh a‖ ^ 2 +
-      1 / (2 * η) * (dist x u ^ 2 + (Δ - 1 - μ * η / 2) * dist b u ^ 2) + E * Δ / 2 := by
-  have h0 := riod_step_aux hU hL hH hκmin hκ hX hη hμ hμη hℓ hh hlip hstep hε hε4 hΔ hΔ1 hE hu
+      1 / (2 * η) * (dist x u ^ 2 + (Δ - 1 - μ * η * β) * dist b u ^ 2) + E * Δ / 2 := by
+  have h0 := riod_step_weighted hU hL hH hκmin hκ hX hη hμ hβ hℓ hh hlip hstep hε hε4 hΔ hΔ1 hE hu
   obtain ⟨hq, -, ha, -, hva, -⟩ := hstep
   have F2 := sq_dist_le_of_isProximalPoint hU hL hκ hX (hh.geodesicallyConvexOn hX) hη hq ha
     hva
@@ -198,6 +198,21 @@ theorem riod_step_norm_aux {κmin κmax : ℝ} (hU : CosineUpper M κmin)
     nlinarith [sq_nonneg (dist q b), sq_nonneg (dist q x),
       mul_nonneg he0 (sq_nonneg (dist q x))]
   linarith
+
+/-- Compatibility specialization with the original coefficient. -/
+theorem riod_step_norm_aux {κmin κmax : ℝ} (hU : CosineUpper M κmin)
+    (hL : CosineLower M κmax) (hH : HessianBound M κmin κmax) (hκmin : κmin ≤ 0)
+    (hκ : κmax ≤ 0) {X : Set M} (hX : GConvexSet X) {ℓ h : M → ℝ} {g gh : ∀ x, T x}
+    {μ L η ε Δ E : ℝ} (hη : 0 < η) (hμ : 0 ≤ μ) (_hμη : μ * η ≤ 1)
+    (hℓ : StronglyGConvexOn X ℓ g μ) (hh : GConvexOn X h gh) (hlip : GLipschitzGradOn X gh L)
+    {x q p a b u : M} (hstep : IsRIODStep X ℓ h η ε x q p a b) (hε : 0 ≤ ε)
+    (hε4 : 2 * η * ε < 1 / 4) (hΔ : 0 < Δ) (hΔ1 : Δ ≤ 1) (hE : 0 < E) (hu : u ∈ X)
+    (hC : riodConstant η L κmin (2 * η * ε) Δ E ‖gh a‖ + 2 * η * ε ≤ 1 / 4) :
+    ℓ a - ℓ u ≤ η * ‖g a - gh a‖ ^ 2 +
+      1 / (2 * η) * (dist x u ^ 2 + (Δ - 1 - μ * η / 2) * dist b u ^ 2) + E * Δ / 2 := by
+  have hβ : (1:ℝ)/2 ≤ (1 + Δ) / (1 + 2 * Δ) := by rw [le_div_iff₀ (by positivity)]; linarith
+  simpa only [mul_one_div] using riod_step_norm_weighted hU hL hH hκmin hκ hX hη hμ hβ hℓ hh hlip
+    hstep hε hε4 hΔ hΔ1 hE hu hC
 
 /-- The arithmetic of the precision: with `e = 1 / (4 m)` and `S + 2 ≤ m`,
 `e / (1 - 4 e) · S + e ≤ 1/4`. -/
@@ -265,19 +280,20 @@ theorem riodConstant_add_le {η L κ D G γ : ℝ} (hη : 0 < η) (hκ : κ ≤ 
   nlinarith [mul_le_mul_of_nonneg_left h2 (by linarith : (0 : ℝ) ≤ ((t : ℝ) + 2) ^ 2),
     mul_nonneg (sub_nonneg.mpr hN) h4]
 
-/-- **The dynamic regret of RIOD** (Theorem 7 of the paper). The bound `G t` on the gradient of
-the hint at the played point may depend on the round. -/
-theorem riod_regret_aux {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : CosineLower M κmax)
+/-- **Theorem 7, strengthened.** No restriction on `μη`. The original precision
+pays for a squared-distance term with coefficient `5μ/12` and permits a
+round-dependent bound `G t` on the gradient of the hint at the played point. -/
+theorem riod_regret_sharp {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : CosineLower M κmax)
     (hH : HessianBound M κmin κmax) (hκmin : κmin ≤ 0) (hκ : κmax ≤ 0) {X : Set M}
     (hX : GConvexSet X) {D : ℝ} (hD0 : 0 < D) (hD : ∀ y ∈ X, ∀ z ∈ X, dist y z ≤ D)
     {ℓ h : ℕ → M → ℝ} {g gh : ℕ → ∀ x, T x} {μ L η : ℝ} {G : ℕ → ℝ} (hη : 0 < η)
-    (hμ : 0 ≤ μ) (hμη : μ * η ≤ 1) (hℓ : ∀ t, StronglyGConvexOn X (ℓ t) (g t) μ)
+    (hμ : 0 ≤ μ) (hℓ : ∀ t, StronglyGConvexOn X (ℓ t) (g t) μ)
     (hh : ∀ t, GConvexOn X (h t) (gh t)) (hlip : ∀ t, GLipschitzGradOn X (gh t) L)
     {x q p a : ℕ → M}
     (hrun : IsRIODRun X ℓ h η (fun t => riodPrecision η L κmin D (G t) t) x q p a)
     (hG : ∀ t, ‖gh t (a t)‖ ≤ G t) {u : ℕ → M} (hu : ∀ t, u t ∈ X) (N : ℕ) :
     ∑ t ∈ range N, (ℓ t (a t) - ℓ t (u t)) +
-        μ / 4 * ∑ t ∈ range N, dist (x (t + 1)) (u t) ^ 2 ≤
+        5 * μ / 12 * ∑ t ∈ range N, dist (x (t + 1)) (u t) ^ 2 ≤
       (2 * D * ∑ t ∈ range (N - 1), dist (u t) (u (t + 1)) + 3 * D ^ 2) / (2 * η) +
         η * ∑ t ∈ range N, ‖g t (a t) - gh t (a t)‖ ^ 2 := by
   have hx : ∀ t, x t ∈ X := by
@@ -286,7 +302,7 @@ theorem riod_regret_aux {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : Cos
     | zero => exact hrun.1
     | succ t => exact (hrun.2 t).2.2.2.1
   have hc0 : 0 < 1 / (2 * η) := by positivity
-  have hstep : ∀ t, ℓ t (a t) - ℓ t (u t) + μ / 4 * dist (x (t + 1)) (u t) ^ 2 ≤
+  have hstep : ∀ t, ℓ t (a t) - ℓ t (u t) + 5 * μ / 12 * dist (x (t + 1)) (u t) ^ 2 ≤
       η * ‖g t (a t) - gh t (a t)‖ ^ 2 +
         1 / (2 * η) * (dist (x t) (u t) ^ 2 - dist (x (t + 1)) (u t) ^ 2) +
           D ^ 2 / η * (((t : ℝ) + 2) ^ 2)⁻¹ := by
@@ -295,7 +311,11 @@ theorem riod_regret_aux {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : Cos
     have hN : (1 : ℝ) ≤ ((t : ℝ) + 2) ^ 2 := by nlinarith
     have hΔ : 0 < (((t : ℝ) + 2) ^ 2)⁻¹ := by positivity
     have hΔ1 : (((t : ℝ) + 2) ^ 2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hN
-    have h1 := riod_step_norm_aux hU hL hH hκmin hκ hX hη hμ hμη (hℓ t) (hh t) (hlip t)
+    have hβ : 5 / 6 ≤ (1 + (((t : ℝ) + 2) ^ 2)⁻¹) / (1 + 2 * (((t : ℝ) + 2) ^ 2)⁻¹) := by
+      have hd : (((t : ℝ) + 2) ^ 2)⁻¹ ≤ 1 / 4 := by
+        rw [← one_div,div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
+      rw [le_div_iff₀ (by positivity)]; linarith
+    have h1 := riod_step_norm_weighted hU hL hH hκmin hκ hX hη hμ hβ (hℓ t) (hh t) (hlip t)
       (hrun.2 t) (riodPrecision_nonneg hη t) (two_mul_riodPrecision_lt hη L κmin D (G t) t) hΔ
       hΔ1
       (div_pos (pow_pos hD0 2) hη) (hu t)
@@ -306,10 +326,10 @@ theorem riod_regret_aux {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : Cos
         1 / (2 * η) * ((((t : ℝ) + 2) ^ 2)⁻¹ * D ^ 2) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h2 hΔ.le) hc0.le
     have h4 : 1 / (2 * η) * (dist (x t) (u t) ^ 2 +
-        ((((t : ℝ) + 2) ^ 2)⁻¹ - 1 - μ * η / 2) * dist (x (t + 1)) (u t) ^ 2) =
+        ((((t : ℝ) + 2) ^ 2)⁻¹ - 1 - μ * η * (5 / 6)) * dist (x (t + 1)) (u t) ^ 2) =
         1 / (2 * η) * (dist (x t) (u t) ^ 2 - dist (x (t + 1)) (u t) ^ 2) +
           1 / (2 * η) * ((((t : ℝ) + 2) ^ 2)⁻¹ * dist (x (t + 1)) (u t) ^ 2) -
-            μ / 4 * dist (x (t + 1)) (u t) ^ 2 := by
+            5 * μ / 12 * dist (x (t + 1)) (u t) ^ 2 := by
       field_simp
       ring
     have h5 : 1 / (2 * η) * ((((t : ℝ) + 2) ^ 2)⁻¹ * D ^ 2) +
@@ -343,5 +363,22 @@ theorem riod_regret_aux {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : Cos
       ring
     rw [h5]
     linarith
+
+/-- Original specialization, retaining the earlier proof interface. -/
+theorem riod_regret_aux {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : CosineLower M κmax)
+    (hH : HessianBound M κmin κmax) (hκmin : κmin ≤ 0) (hκ : κmax ≤ 0) {X : Set M}
+    (hX : GConvexSet X) {D : ℝ} (hD0 : 0 < D) (hD : ∀ y ∈ X, ∀ z ∈ X, dist y z ≤ D)
+    {ℓ h : ℕ → M → ℝ} {g gh : ℕ → ∀ x, T x} {μ L η : ℝ} {G : ℕ → ℝ} (hη : 0 < η)
+    (hμ : 0 ≤ μ) (_hμη : μ * η ≤ 1) (hℓ : ∀ t, StronglyGConvexOn X (ℓ t) (g t) μ)
+    (hh : ∀ t, GConvexOn X (h t) (gh t)) (hlip : ∀ t, GLipschitzGradOn X (gh t) L)
+    {x q p a : ℕ → M}
+    (hrun : IsRIODRun X ℓ h η (fun t => riodPrecision η L κmin D (G t) t) x q p a)
+    (hG : ∀ t, ‖gh t (a t)‖ ≤ G t) {u : ℕ → M} (hu : ∀ t, u t ∈ X) (N : ℕ) :
+    ∑ t ∈ range N, (ℓ t (a t) - ℓ t (u t)) +
+        μ / 4 * ∑ t ∈ range N, dist (x (t + 1)) (u t) ^ 2 ≤
+      (2 * D * ∑ t ∈ range (N - 1), dist (u t) (u (t + 1)) + 3 * D ^ 2) / (2 * η) +
+        η * ∑ t ∈ range N, ‖g t (a t) - gh t (a t)‖ ^ 2 := by
+  refine le_trans ?_ (riod_regret_sharp hU hL hH hκmin hκ hX hD0 hD hη hμ hℓ hh hlip hrun hG hu N)
+  exact add_le_add_right (mul_le_mul_of_nonneg_right (by linarith) (by positivity)) _
 
 end Lemmata.RiemannianOptimism

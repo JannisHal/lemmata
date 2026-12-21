@@ -348,27 +348,29 @@ theorem unconstrained_constant_le {L κ R c Δ e dq G : ℝ} (hL : 0 < L) (hκ :
     mul_le_mul hΔc hW hW0 (by linarith)
   nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ c) (mul_nonneg hk (sq_nonneg R))]
 
-/-- The arithmetic of a step on an unconstrained problem. -/
+/-- The arithmetic of a step on an unconstrained problem. Retain the
+negative squared displacements of the two exact hint minimizers. -/
 theorem unconstrained_assembly {L eb Δ Cx Cy Qx Qy Qx' Qy' e base lhs : ℝ} (hL : 0 ≤ L)
     (hCx : Cx ≤ 1 / 4) (hCy : Cy ≤ 1 / 4) (heb : eb ≤ 1 / 16) (hΔ : Δ ≤ 1) (hQx : 0 ≤ Qx)
     (hQy : 0 ≤ Qy) (hQx' : 0 ≤ Qx') (hQy' : 0 ≤ Qy') (he : 0 ≤ e)
     (h : lhs ≤ base + (L + 2 * L * (Cx - 3 / 4)) * Qx' + (L + 2 * L * (Cy - 3 / 4)) * Qy' +
       (L * (1 + 2 * eb) + 2 * L * (Cx - 1)) * Qx + (L * (1 + 2 * eb) + 2 * L * (Cy - 1)) * Qy +
-      (L / 2 * Qx + e + (L / 2 * Qy + e)) * Δ / 2) : lhs ≤ base + e := by
+      (L / 2 * Qx + e + (L / 2 * Qy + e)) * Δ / 2) :
+    lhs + L / 8 * (Qx + Qy) ≤ base + e := by
   have k1 : (L + 2 * L * (Cx - 3 / 4)) * Qx' ≤ 0 :=
     mul_nonpos_of_nonpos_of_nonneg
       (by nlinarith [mul_nonneg hL (by linarith : (0 : ℝ) ≤ 1 / 4 - Cx)]) hQx'
   have k2 : (L + 2 * L * (Cy - 3 / 4)) * Qy' ≤ 0 :=
     mul_nonpos_of_nonpos_of_nonneg
       (by nlinarith [mul_nonneg hL (by linarith : (0 : ℝ) ≤ 1 / 4 - Cy)]) hQy'
-  have k3 : (L * (1 + 2 * eb) + 2 * L * (Cx - 1)) * Qx + L / 2 * Qx * Δ / 2 ≤ 0 := by
-    have e3 : (L * (1 + 2 * eb) + 2 * L * (Cx - 1)) * Qx + L / 2 * Qx * Δ / 2 =
-        L * Qx * (2 * eb + 2 * Cx - 1 + Δ / 4) := by ring
+  have k3 : (L * (1 + 2 * eb) + 2 * L * (Cx - 1)) * Qx + L / 2 * Qx * Δ / 2 + L / 8 * Qx ≤ 0 := by
+    have e3 : (L * (1 + 2 * eb) + 2 * L * (Cx - 1)) * Qx + L / 2 * Qx * Δ / 2 + L / 8 * Qx =
+        L * Qx * (2 * eb + 2 * Cx - 7 / 8 + Δ / 4) := by ring
     rw [e3]
     exact mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hL hQx) (by linarith)
-  have k4 : (L * (1 + 2 * eb) + 2 * L * (Cy - 1)) * Qy + L / 2 * Qy * Δ / 2 ≤ 0 := by
-    have e3 : (L * (1 + 2 * eb) + 2 * L * (Cy - 1)) * Qy + L / 2 * Qy * Δ / 2 =
-        L * Qy * (2 * eb + 2 * Cy - 1 + Δ / 4) := by ring
+  have k4 : (L * (1 + 2 * eb) + 2 * L * (Cy - 1)) * Qy + L / 2 * Qy * Δ / 2 + L / 8 * Qy ≤ 0 := by
+    have e3 : (L * (1 + 2 * eb) + 2 * L * (Cy - 1)) * Qy + L / 2 * Qy * Δ / 2 + L / 8 * Qy =
+        L * Qy * (2 * eb + 2 * Cy - 7 / 8 + Δ / 4) := by ring
     rw [e3]
     exact mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hL hQy) (by linarith)
   have k5 : e * Δ ≤ e := mul_le_of_le_one_right he hΔ
@@ -384,7 +386,8 @@ partial gradients of the hints at the exact proximal points have norms at most `
 and `4 L d(qy, y)`, as they do at interior points, and let `d(qx, x)²` and `d(qy, y)²` be at
 most `2 ρ²`. With `η = 1 / (4 L)` and the precision of the algorithm for the radius `ρ` and a
 number `c ≥ 1`, for `(2 c)⁻¹ ≤ Δ ≤ 1` and all `(u, v) ∈ X × Y`,
-`f(a, v) - f(u, b) ≤ 2 L (d(x, u)² + d(y, v)² + (Δ - 1 - μ / (8 L)) (d(x', u)² + d(y', v)²))`. -/
+`f(a, v) - f(u, b) + (L/8)(d(qx,x)² + d(qy,y)²) ≤
+  2 L (d(x, u)² + d(y, v)² + (Δ - 1 - μ / (8 L)) (d(x', u)² + d(y', v)²))`. -/
 theorem rioda_unconstrained_step_aux {κmin κmax : ℝ} (hUM : CosineUpper M κmin)
     (hLM : CosineLower M κmax) (hHM : HessianBound M κmin κmax) (hUN : CosineUpper N κmin)
     (hLN : CosineLower N κmax) (hHN : HessianBound N κmin κmax) (hκmin : κmin ≤ 0)
@@ -398,8 +401,9 @@ theorem rioda_unconstrained_step_aux {κmin κmax : ℝ} (hUM : CosineUpper M κ
     (hgx : ‖gx qx y‖ ≤ 4 * L * dist qx x) (hgy : ‖gy x qy‖ ≤ 4 * L * dist qy y) (hc : 1 ≤ c)
     (hΔ : 0 < Δ) (hΔ1 : Δ ≤ 1) (hΔc : Δ⁻¹ ≤ 2 * c) (hdx : dist qx x ^ 2 ≤ 2 * ρ ^ 2)
     (hdy : dist qy y ^ 2 ≤ 2 * ρ ^ 2) {u : M} {v : N} (hu : u ∈ X) (hv : v ∈ Y) :
-    f a v - f u b ≤ 2 * L * (dist x u ^ 2 + dist y v ^ 2 +
-      (Δ - 1 - μ / (8 * L)) * (dist x' u ^ 2 + dist y' v ^ 2)) := by
+    f a v - f u b + L / 8 * (dist qx x ^ 2 + dist qy y ^ 2) ≤
+      2 * L * (dist x u ^ 2 + dist y v ^ 2 +
+        (Δ - 1 - μ / (8 * L)) * (dist x' u ^ 2 + dist y' v ^ 2)) := by
   have hη : (0 : ℝ) < 1 / (4 * L) := by positivity
   have hε0 := riodaPrecisionUnconstrained_nonneg (R := ρ) hL hκmin hc
   have hε16 := two_mul_riodaPrecisionUnconstrained_le (R := ρ) hL hκmin hc
@@ -502,8 +506,9 @@ theorem unconstrained_dq_le_of_played {κmin κmax : ℝ} (hUM : CosineUpper M �
 radius `3 R` around the saddle point, let `d(x, xs)² + d(y, ys)² ≤ 2 R²`, and let the precision
 be that of the algorithm for a radius `ρ` with `d(qx, x)², d(qy, y)² ≤ 2 ρ²`. Then the exact
 proximal points of the hints are interior points, the played points lie in the balls of radius
-`3 R` around the saddle point, and the inequality of the step holds. -/
-theorem rioda_unconstrained_round [HasExpMap M T] [HasExpMap N S] {κmin κmax : ℝ}
+`3 R` around the saddle point, and the inequality of the step holds with a
+credit for the observable gradients at the secondary pair. -/
+theorem rioda_unconstrained_credit [HasExpMap M T] [HasExpMap N S] {κmin κmax : ℝ}
     (hUM : CosineUpper M κmin) (hLM : CosineLower M κmax) (hHM : HessianBound M κmin κmax)
     (hUN : CosineUpper N κmin) (hLN : CosineLower N κmax) (hHN : HessianBound N κmin κmax)
     (hκmin : κmin ≤ 0) (hκ : κmax ≤ 0) {X : Set M} {Y : Set N} (hX : GConvexSet X)
@@ -519,7 +524,8 @@ theorem rioda_unconstrained_round [HasExpMap M T] [HasExpMap N S] {κmin κmax :
     (hc : 1 ≤ c) (hΔ : 0 < Δ) (hΔ1 : Δ ≤ 1) (hΔc : Δ⁻¹ ≤ 2 * c)
     (hA : dist x xs ^ 2 + dist y ys ^ 2 ≤ 2 * R ^ 2)
     (hdq : dist qx x ^ 2 ≤ 2 * ρ ^ 2 ∧ dist qy y ^ 2 ≤ 2 * ρ ^ 2) :
-    dist a xs ≤ 3 * R ∧ dist b ys ≤ 3 * R ∧ ∀ u ∈ X, ∀ v ∈ Y, f a v - f u b ≤
+    dist a xs ≤ 3 * R ∧ dist b ys ≤ 3 * R ∧ ∀ u ∈ X, ∀ v ∈ Y,
+      f a v - f u b + L / 16 * (1 / (4 * L) * max ‖gx x y‖ ‖gy x y‖) ^ 2 ≤
       2 * L * (dist x u ^ 2 + dist y v ^ 2 +
         (Δ - 1 - μ / (8 * L)) * (dist x' u ^ 2 + dist y' v ^ 2)) := by
   have hη : (0 : ℝ) < 1 / (4 * L) := by positivity
@@ -553,9 +559,47 @@ theorem rioda_unconstrained_round [HasExpMap M T] [HasExpMap N S] {κmin κmax :
       abs_of_pos (by positivity)]
   have hdx0 : 0 ≤ dist x xs := dist_nonneg
   have hdy0 : 0 ≤ dist y ys := dist_nonneg
-  exact ⟨by linarith, by linarith, fun u hu v hv => rioda_unconstrained_step_aux hUM hLM hHM
-    hUN hLN hHN hκmin hκ hX hY hL hμ hμL hf hlip hx hy hstep hgx.le hgy.le hc hΔ hΔ1 hΔc hdq.1
-    hdq.2 hu hv⟩
+  have hr : 1 / (4 * L) * max ‖gx x y‖ ‖gy x y‖ ≤ 5 / 4 * max (dist qx x) (dist qy y) := by
+    rw [one_div, inv_mul_le_iff₀ (by positivity)]
+    apply max_le
+    · have h := norm_grad_le_of_lipschitz (hlip.1 y hy) hstep.1.1.1 hx
+      rw [dist_comm x qx, hgx] at h
+      linarith only [h, mul_le_mul_of_nonneg_left (le_max_left (dist qx x) (dist qy y)) hL.le]
+    · have h := norm_grad_le_of_lipschitz (hlip.2.1 x hx) hstep.2.1.1 hy
+      rw [dist_comm y qy, hgy] at h
+      linarith only [h, mul_le_mul_of_nonneg_left (le_max_right (dist qx x) (dist qy y)) hL.le]
+  have hs : (1 / (4 * L) * max ‖gx x y‖ ‖gy x y‖) ^ 2 ≤ 2 * (dist qx x ^ 2 + dist qy y ^ 2) := by
+    refine (pow_le_pow_left₀ (by positivity) hr 2).trans ?_
+    rcases max_choice (dist qx x) (dist qy y) with h|h <;> rw [h] <;>
+      linarith only [sq_nonneg (dist qx x), sq_nonneg (dist qy y)]
+  refine ⟨by linarith, by linarith, fun u hu v hv => le_trans ?_
+    (rioda_unconstrained_step_aux hUM hLM hHM hUN hLN hHN hκmin hκ hX hY hL hμ hμL hf hlip hx hy
+      hstep hgx.le hgy.le hc hΔ hΔ1 hΔc hdq.1 hdq.2 hu hv)⟩
+  linarith only [mul_le_mul_of_nonneg_left hs hL.le]
+
+/-- The version of the round without the pilot term. -/
+theorem rioda_unconstrained_round [HasExpMap M T] [HasExpMap N S] {κmin κmax : ℝ}
+    (hUM : CosineUpper M κmin) (hLM : CosineLower M κmax) (hHM : HessianBound M κmin κmax)
+    (hUN : CosineUpper N κmin) (hLN : CosineLower N κmax) (hHN : HessianBound N κmin κmax)
+    (hκmin : κmin ≤ 0) (hκ : κmax ≤ 0) {X : Set M} {Y : Set N} (hX : GConvexSet X)
+    (hY : GConvexSet Y) {f : M → N → ℝ} {gx : ∀ x : M, N → T x} {gy : M → ∀ y : N, S y}
+    {μ L R ρ c Δ : ℝ} (hL : 0 < L) (hR : 0 < R) (hμ : 0 ≤ μ) (hμL : μ ≤ 4 * L)
+    (hf : StronglyConvexConcaveOn X Y f gx gy μ) (hlip : SaddleLipschitzOn X Y gx gy L)
+    {xs : M} {ys : N} (hs : IsSaddlePointOn X Y f xs ys)
+    (hBX : Metric.closedBall xs (3 * R) ⊆ X) (hBY : Metric.closedBall ys (3 * R) ⊆ Y) {x : M}
+    {y : N} {qx px : M} {qy py : N} {a : M} {b : N} {x' : M} {y' : N} (hx : x ∈ X)
+    (hy : y ∈ Y)
+    (hstep : IsRIODAStep X Y f (1 / (4 * L)) (riodaPrecisionUnconstrained L κmin ρ c) x y qx px
+      qy py a b x' y')
+    (hc : 1 ≤ c) (hΔ : 0 < Δ) (hΔ1 : Δ ≤ 1) (hΔc : Δ⁻¹ ≤ 2 * c)
+    (hA : dist x xs ^ 2 + dist y ys ^ 2 ≤ 2 * R ^ 2)
+    (hdq : dist qx x ^ 2 ≤ 2 * ρ ^ 2 ∧ dist qy y ^ 2 ≤ 2 * ρ ^ 2) :
+    dist a xs ≤ 3 * R ∧ dist b ys ≤ 3 * R ∧ ∀ u ∈ X, ∀ v ∈ Y, f a v - f u b ≤
+      2 * L * (dist x u ^ 2 + dist y v ^ 2 +
+        (Δ - 1 - μ / (8 * L)) * (dist x' u ^ 2 + dist y' v ^ 2)) := by
+  obtain ⟨ha,hb,H⟩ := rioda_unconstrained_credit hUM hLM hHM hUN hLN hHN hκmin hκ hX hY hL hR
+    hμ hμL hf hlip hs hBX hBY hx hy hstep hc hΔ hΔ1 hΔc hA hdq
+  exact ⟨ha,hb,fun u hu v hv => (le_add_of_nonneg_right (by positivity)).trans (H u hu v hv)⟩
 
 /-! ### Theorem 5 -/
 

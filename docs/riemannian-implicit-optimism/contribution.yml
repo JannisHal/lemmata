@@ -6,15 +6,15 @@ cross_lists: [math.DG, cs.LG]
 topics: [riemannian-optimization]
 arxiv: "2501.18381"
 note: >-
-  Formalizes results of @roux2025implicit: for the online method RIOD, Theorem 1 (regret) and
-  Theorem 7 (dynamic regret) with the precision of Algorithm 1; for the min-max method RIODA, Lemma
-  8, Theorem 3 (constrained problems, with the precision of Algorithm 2 in a corrected form), and
-  Proposition 9 and Theorem 5 (problems without constraints). The composite implementation covers
-  Corollaries 2, 4 and 6; the projected-gradient alternative of Corollaries 2 and 4 also has
-  certified relative accuracy and finite stopping budgets. The setting is that of geodesic spaces that satisfy the comparison
-  inequalities with a nonpositive upper curvature bound. Theorem 7 is proved with the additional
-  hypothesis $\mu\eta \le 1$, which its proof uses. Built on the shared entry on Riemannian
-  optimization. Numbers refer to the arXiv version.
+  Formalizes results of @roux2025implicit in geodesic spaces with comparison inequalities:
+  Theorems 1 and 7 for RIOD, and Lemma 8, Proposition 9 and Theorems 3 and 5 for RIODA, with
+  corrections to the constrained precision and the interpretation of local hypotheses. The
+  dynamic regret bound holds for every positive step size. Corollaries 2, 4 and 6 have
+  composite stopping rules and Corollaries 2 and 4 have projected-gradient certificates.
+  For Corollary 6 a new plain gradient schedule gives the complete recursion, local proximal
+  witnesses, query bounds and a strong-case stopping rule for the full gap. Counterexamples
+  distinguish local and whole-space minimization in Theorem 5 and Corollary 24. Built on the
+  shared entry on Riemannian optimization. Numbers refer to the arXiv version.
 abstract: >-
   RIOD is an optimistic online method on Hadamard manifolds, with inexact proximal updates for the
   hint $\tilde\ell_t$ and the loss $\ell_t$. Applying it to both sides of a min-max problem gives
@@ -22,19 +22,19 @@ abstract: >-
   $\kappa_{\min} \le \kappa_{\max} \le 0$. Theorem 1 bounds the regret for convex losses and convex
   hints with $L$-Lipschitz gradients on a set of diameter $D$ by $\frac{3D^2}{2\eta} + \eta \sum_t
   \|\nabla\ell_t(\tilde x_t) - \nabla\tilde\ell_t(\tilde x_t)\|^2$, independent of the curvature.
-  Theorem 7 bounds the dynamic regret for strongly convex losses with $\mu\eta \le 1$. Lemma 8
-  reduces the min-max problem to two online problems. In Theorem 3, for a convex-concave function
-  with $L$-Lipschitz partial gradients and a saddle point $(x^\ast,y^\ast)$, the geodesic averages
-  satisfy $f(\bar x_T,y^\ast)-f(x^\ast,\bar y_T) \le \epsilon$ after $8LR^2/\epsilon$ rounds at
-  $\eta=1/(4L)$; with modulus $\mu>0$ the played points satisfy the bound after $\frac{17L}{\mu}
-  \log \frac{4LR^2}{\epsilon}$ rounds. Here $R$ is the initial distance to the saddle point. The
-  constrained precision of Algorithm 2 is corrected: it has $\epsilon/6$ where $6/\epsilon$ is
-  needed. In Theorem 5, without constraints, the played points stay within $3R$ of the saddle point,
-  and $4LR^2/\epsilon$ rounds suffice for convex-concave functions. Both rates are also stated for
-  hyperbolic spaces. The composite updates (Corollaries 2, 4 and 6) have explicit step counts and
-  adaptive stopping rules that are met after finitely many steps. On bounded feasible regions,
-  projected gradient descent also certifies the relative proximal tests using observed trial
-  displacements, with finite budgets based on the gradient at each proximal center.
+  For strongly convex losses, Theorem 7 holds for every $\eta>0$ with squared-distance
+  coefficient $5\mu/12$ instead of $\mu/4$. For constrained games we correct the precision in
+  Algorithm 2. For unconstrained games we show why a local hypothesis cannot control
+  whole-space proximal steps: even with attainment, every admissible first play can leave
+  the stated region and miss the target. A plain gradient implementation needs only local
+  assumptions on balls of radius $3R$ around a saddle, completeness and exponential maps.
+  Here $R^2$ bounds the initial sum of squared distances $A_0$. With $L$-Lipschitz partial
+  gradients, the uniform convex-concave average has saddle-comparison gap at most $4LA_0/N$
+  after $N$ rounds; with modulus $\mu>0$ the last play has gap at most
+  $LA_0(1+\mu/(16L))^{-N}$. The gradient query counts are, up to explicit logarithms,
+  $N+\zeta_R\sqrt{N}$ and $N+\zeta_R\sqrt{L/\mu}$ respectively. Two pilot gradients suffice
+  to stop with a full $\epsilon$-saddle in the strong case without knowing $R$. The entry
+  also treats exact updates and conditional composite and projected-gradient runs.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -332,3 +332,183 @@ exports:
     kind: theorem
     page: index.md
     label: cor-riemannian-implicit-optimism-rioda-projected-step
+  - name: Lemmata.RiemannianOptimism.loss_error
+    kind: theorem
+    page: index.md
+    label: lem-riemannian-implicit-optimism-loss-error
+  - name: Lemmata.RiemannianOptimism.loss_exchange
+    kind: theorem
+    page: index.md
+    label: lem-riemannian-implicit-optimism-loss-exchange
+  - name: Lemmata.RiemannianOptimism.riod_step_weighted
+    kind: theorem
+    page: index.md
+    label: lem-riemannian-implicit-optimism-weighted-step
+  - name: Lemmata.RiemannianOptimism.riod_step_norm_weighted
+    kind: theorem
+    page: index.md
+    label: lem-riemannian-implicit-optimism-weighted-norm
+  - name: Lemmata.RiemannianOptimism.riod_regret_sharp
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-implicit-optimism-dynamic-sharp
+  - name: Lemmata.RiemannianOptimism.precision_tests
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-implicit-optimism-precision-tests
+  - name: Lemmata.RiemannianOptimism.Plain.played_gap
+    kind: theorem
+    page: index.md
+    label: lem-riemannian-implicit-optimism-played-gap
+  - name: Lemmata.RiemannianOptimism.Plain.strong_horizon
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-implicit-optimism-strong-horizon
+  - name: Lemmata.RiemannianOptimism.shelf
+    kind: definition
+    page: index.md
+    label: def-riemannian-implicit-optimism-shelf
+  - name: Lemmata.RiemannianOptimism.composite_escape
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-implicit-optimism-composite-escape
+  - name: Lemmata.RiemannianOptimism.Plain.gd
+    kind: definition
+    page: index.md
+    label: def-riemannian-implicit-optimism-gd
+  - name: Lemmata.RiemannianOptimism.Plain.gd_rate
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-implicit-optimism-gd-rate
+  - name: Lemmata.RiemannianOptimism.Plain.gd_limit
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-implicit-optimism-gd-limit
+  - name: Lemmata.RiemannianOptimism.Plain.steps
+    kind: definition
+    page: index.md
+    label: def-riemannian-implicit-optimism-inner-steps
+  - name: Lemmata.RiemannianOptimism.Plain.solve_spec
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-implicit-optimism-plain-solve
+  - name: Lemmata.RiemannianOptimism.Plain.Game.radius
+    kind: definition
+    page: index.md
+    label: def-riemannian-implicit-optimism-radius
+  - name: Lemmata.RiemannianOptimism.Plain.budget
+    kind: definition
+    page: index.md
+    label: def-riemannian-implicit-optimism-budget
+  - name: Lemmata.RiemannianOptimism.Plain.Game.advance
+    kind: definition
+    page: index.md
+    label: def-riemannian-implicit-optimism-advance
+  - name: Lemmata.RiemannianOptimism.Plain.LocalPaths
+    kind: definition
+    page: index.md
+    label: def-riemannian-implicit-optimism-paths
+  - name: Lemmata.RiemannianOptimism.Plain.play_spec
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-implicit-optimism-play
+  - name: Lemmata.RiemannianOptimism.Plain.Region.pilot
+    kind: theorem
+    page: index.md
+    label: lem-riemannian-implicit-optimism-pilot
+  - name: Lemmata.RiemannianOptimism.Plain.Game.run
+    kind: definition
+    page: index.md
+    label: def-riemannian-implicit-optimism-plain-run
+  - name: Lemmata.RiemannianOptimism.Plain.exact_cost
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-implicit-optimism-exact-cost
+  - name: Lemmata.RiemannianOptimism.Plain.budget_bound
+    kind: theorem
+    page: index.md
+    label: lem-riemannian-implicit-optimism-budget-bound
+  - name: Lemmata.RiemannianOptimism.Plain.run_spec
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-implicit-optimism-run-spec
+  - name: Lemmata.RiemannianOptimism.rioda_unconstrained_credit
+    kind: theorem
+    page: index.md
+    label: lem-riemannian-implicit-optimism-credit
+  - name: Lemmata.RiemannianOptimism.Plain.comparison_credit
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-implicit-optimism-comparison-credit
+  - name: Lemmata.RiemannianOptimism.Plain.weighted
+    kind: theorem
+    page: index.md
+    label: cor-riemannian-implicit-optimism-weighted
+  - name: Lemmata.RiemannianOptimism.Plain.weighted_radii
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-implicit-optimism-weighted-radii
+  - name: Lemmata.RiemannianOptimism.Plain.convex_rate
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-implicit-optimism-plain-convex
+  - name: Lemmata.RiemannianOptimism.Plain.convex_cost
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-implicit-optimism-convex-cost
+  - name: Lemmata.RiemannianOptimism.Plain.strongCost
+    kind: definition
+    page: index.md
+    label: def-riemannian-implicit-optimism-strong-cost
+  - name: Lemmata.RiemannianOptimism.Plain.radius_sum
+    kind: theorem
+    page: index.md
+    label: lem-riemannian-implicit-optimism-radius-sum
+  - name: Lemmata.RiemannianOptimism.Plain.strong_rate
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-implicit-optimism-plain-strong
+  - name: Lemmata.RiemannianOptimism.Plain.pilot_gap
+    kind: theorem
+    page: index.md
+    label: lem-riemannian-implicit-optimism-pilot-gap
+  - name: Lemmata.RiemannianOptimism.Plain.Game.monitor
+    kind: definition
+    page: index.md
+    label: def-riemannian-implicit-optimism-monitor
+  - name: Lemmata.RiemannianOptimism.Plain.monitor_spec
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-implicit-optimism-monitor
+  - name: Lemmata.RiemannianOptimism.Plain.exterior
+    kind: definition
+    page: index.md
+    label: def-riemannian-implicit-optimism-exterior
+  - name: Lemmata.RiemannianOptimism.Plain.exterior_failure
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-implicit-optimism-exterior-failure
+  - name: Lemmata.RiemannianOptimism.Plain.exterior_repair
+    kind: theorem
+    page: index.md
+    label: cor-riemannian-implicit-optimism-exterior-repair
+  - name: Lemmata.RiemannianOptimism.Plain.bump
+    kind: definition
+    page: index.md
+    label: def-riemannian-implicit-optimism-bump
+  - name: Lemmata.RiemannianOptimism.Plain.trap
+    kind: definition
+    page: index.md
+    label: def-riemannian-implicit-optimism-trap
+  - name: Lemmata.RiemannianOptimism.Plain.trap_run
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-implicit-optimism-trap-run
+  - name: Lemmata.RiemannianOptimism.Plain.trap_failure
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-implicit-optimism-trap-failure
+  - name: Lemmata.RiemannianOptimism.Plain.trap_repair
+    kind: theorem
+    page: index.md
+    label: cor-riemannian-implicit-optimism-trap-repair
