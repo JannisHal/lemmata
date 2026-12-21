@@ -3709,6 +3709,8 @@ public import Lemmata.RL.QLearning
 public import Lemmata.RL.Recurrence
 public import Lemmata.RL.Residual
 public import Lemmata.RL.Rows
+public import Lemmata.RL.SampledDescent
+public import Lemmata.RL.SampledPG
 public import Lemmata.RL.Selection
 public import Lemmata.RL.Softmax
 public import Lemmata.RL.Stationarity

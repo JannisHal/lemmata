@@ -1147,6 +1147,167 @@ improvement. At the optimal policy, $\sum_a\pi^\ast(s,a)A^{\pi_t}(s,a)$ telescop
 divergences $\mathrm{KL}(\pi^\ast(s)\,\|\,\pi_t(s))$, up to $\log Z_t(s)/\eta$. These terms are
 paid for by the decrease of $J_\nu$ for $\nu=(1-\vartheta)D^{\pi^\ast}_\rho$.
 
+## Sampled policy gradients
+
+The gradient $D^\pi_\mu(s)\,Q^\pi(s,a)$ can be sampled from a simulator. Draw a state $s$ from
+the normalized occupancy measure $(1-\vartheta)D^\pi_\mu$, an action $a$ uniformly, a successor
+$s_1$ from $p_{s,a}$, a state $s_2$ from $(1-\vartheta)D^\pi_{\delta_{s_1}}$ and an action $a_2$
+from $\pi(s_2,\cdot)$. A state with the law $(1-\vartheta)D^\pi_\rho$ is the state of the chain at
+an independent geometric time, so two trajectories of random length produce one observation.
+Its law depends on the current policy. The update is a projected stochastic gradient step in the
+Euclidean space of tables.
+
+```{prf:definition} Tables as vectors
+:label: def-reinforcement-learning-core-policy-vectors
+:nonumber:
+
+Tables $S\to A\to\mathbb R$ are points of the Euclidean space $\mathbb R^{S\times A}$.
+```
+
+```{prf:definition} The table of a vector
+:label: def-reinforcement-learning-core-table-of-vector
+:nonumber:
+
+$\operatorname{tab}(x)(s,a)=x_{(s,a)}$.
+```
+
+```{prf:definition} The vector of a table
+:label: def-reinforcement-learning-core-vector-of-table
+:nonumber:
+
+$\operatorname{vec}(\pi)_{(s,a)}=\pi(s,a)$.
+```
+
+```{prf:definition} The policy set
+:label: def-reinforcement-learning-core-policy-set
+:nonumber:
+
+The vectors whose table is a policy, a compact convex set.
+```
+
+```{prf:definition} Projection onto the policies
+:label: def-reinforcement-learning-core-policy-projection
+:nonumber:
+
+A chosen nearest-point map $\Gamma$ onto the policy set.
+```
+
+```{prf:lemma} The projection is a nearest-point map
+:label: lem-reinforcement-learning-core-policy-projection
+:nonumber:
+
+$\Gamma(u)$ is a policy and $\|u-\Gamma(u)\|\le\|u-z\|$ for every policy $z$.
+```
+
+```{prf:definition} Point masses
+:label: def-reinforcement-learning-core-point-mass
+:nonumber:
+
+$\delta_s(s')=1$ if $s'=s$ and $0$ otherwise.
+```
+
+```{prf:lemma} The occupancy measure at a geometric time
+:label: lem-reinforcement-learning-core-geometric-time
+:nonumber:
+
+$(1-\vartheta)D^\pi_\rho(s)=\sum_{t\ge0}(1-\vartheta)\vartheta^t(\rho P_\pi^t)(s)$.
+```
+
+```{prf:lemma} Values from occupancy measures
+:label: lem-reinforcement-learning-core-value-occupancy
+:nonumber:
+
+For a policy $\pi$, $V^\pi(s_1)=\sum_sD^\pi_{\delta_{s_1}}(s)\sum_a\pi(s,a)\,c_{s,a}$.
+```
+
+```{prf:definition} The continuation law
+:label: def-reinforcement-learning-core-continuation-law
+:nonumber:
+
+$k^\pi_{s,a}(s_1,s_2,a_2)=p_{s,a}(s_1)\,(1-\vartheta)D^\pi_{\delta_{s_1}}(s_2)\,\pi(s_2,a_2)$.
+```
+
+```{prf:definition} The sampling law
+:label: def-reinforcement-learning-core-sampling-law
+:nonumber:
+
+$P^\pi_\mu(s,a,s_1,s_2,a_2)=(1-\vartheta)D^\pi_\mu(s)\,\dfrac1{|A|}\,k^\pi_{s,a}(s_1,s_2,a_2)$.
+```
+
+```{prf:definition} The sampled return
+:label: def-reinforcement-learning-core-sampled-return
+:nonumber:
+
+$\hat q=c_{s,a}+\dfrac{\vartheta}{1-\vartheta}\,c_{s_2,a_2}$.
+```
+
+```{prf:definition} The sampled direction
+:label: def-reinforcement-learning-core-sampled-direction
+:nonumber:
+
+$g=-\dfrac{|A|}{1-\vartheta}\,\hat q\;e_{(s,a)}$, with the unit vector $e_{(s,a)}$.
+```
+
+```{prf:lemma} The sampling law is a probability row
+:label: lem-reinforcement-learning-core-sampling-law
+:nonumber:
+
+For a policy $\pi$ and a probability row $\mu$, $P^\pi_\mu$ is a probability row on
+$S\times A\times S\times S\times A$.
+```
+
+```{prf:lemma} The sampled direction is bounded
+:label: lem-reinforcement-learning-core-sample-bound
+:nonumber:
+
+$\|g\|\le|A|\,\|c\|_\infty/(1-\vartheta)^2$.
+```
+
+```{prf:lemma} The sampled direction is unbiased
+:label: lem-reinforcement-learning-core-unbiased-sample
+:nonumber:
+
+For a policy $\pi$, $\sum_jP^\pi_\mu(j)\,g(j)=-\nabla J_\mu(\pi)$.
+```
+
+Given $(s,a)$, the continuation has total mass one, and its expected cost
+$\sum k^\pi_{s,a}\,c_{s_2,a_2}$ is $(1-\vartheta)\,p_{s,a}^\top V^\pi$ by the previous lemma.
+Hence the conditional mean of $\hat q$ is $Q^\pi(s,a)$.
+
+The convergence argument holds for every `ProjectedLoss`; the policy gradient objective is
+one instance.
+
+```{prf:theorem} Projected stochastic gradient descent with adaptive sampling
+:label: thm-reinforcement-learning-core-sampled-approach
+:nonumber:
+
+Let $a$ be a Robbins–Monro clock and $x_{n+1}=\Gamma(x_n+a_nG(x_n,j_n))$ with $x_0\in C$. The
+finite observation $j_n$ has the conditional law $p_n(x_n,\cdot)$ given the past, a probability
+row whenever $x_n\in C$. Suppose $\|G\|\le B$ on $C$ and $\sum_jp_n(x,j)\,G(x,j)=2f(x)$ for
+$x\in C$. Then almost surely, for every $\varepsilon>0$, every sufficiently late $x_n$ lies within
+$\varepsilon$ of some point of $S$.
+```
+
+Apply the envelope estimate with the sampled direction. Its centered part has the bound
+$8\rho RBa_n$, where $R$ bounds the norms on $C$, so its series converges almost surely. Its
+mean is at most $-4\rho a_n\|x_n-z(x_n)\|^2$ by the descent pairing. The descent lemma gives
+$\sum_na_n\|x_n-z(x_n)\|^2<\infty$, and attraction follows.
+
+```{prf:theorem} Sampled policy gradient descent
+:label: thm-reinforcement-learning-core-sampled-pg
+:nonumber:
+
+Let $\mu$ be a probability row with $\mu(s)\gt0$ for every state and $a$ a Robbins–Monro clock.
+Start from a policy and update $\pi_{n+1}=\Gamma(\pi_n+a_n\,g(j_n))$, where $j_n$ has the
+conditional law $P^{\pi_n}_\mu$ given the past. Then almost surely $V^{\pi_n}\to V^\ast$.
+```
+
+The expected cost $J_\mu-J^\ast_\mu$ is a `ProjectedLoss` on the policy set, with the field
+$-\tfrac12\nabla J_\mu$ and the smoothness constant $\vartheta|A|\|c\|_\infty/(1-\vartheta)^3$.
+Stationary points are optimal because $\mu$ has full support. Near an optimal policy the
+smoothness bound controls $V^{\pi_n}$. Hence $J_\rho(\pi_n)\to J^\ast_\rho$ for every start
+distribution $\rho$.
+
 ## Coverage
 
 These are mathematical models, not executable simulators. The stochastic approximation
@@ -1157,7 +1318,9 @@ The projected two-timescale theorem uses compact slow constraints and an extra
 summability condition. It does not assert existence of solutions to a projected
 differential equation or attraction to stable equilibria. The policy gradient methods use
 exact gradients and exact projections, and the projections and minimizers are hypotheses on
-the given points. Sampled gradients, such as the REINFORCE estimator, are not covered.
+the given points. Sampled policy gradients are covered for one estimator, built from a
+finite observation whose conditional law is assumed. Its realization by trajectories of
+geometric length is described but not formalized, and the sampled method has no rate.
 
 ## Lean statements
 

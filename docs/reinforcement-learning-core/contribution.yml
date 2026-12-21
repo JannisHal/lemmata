@@ -32,7 +32,8 @@ abstract: >-
   prove the performance difference lemma, the policy gradient theorem, including softmax,
   and smoothness of the expected cost. By gradient domination stationary policies are
   optimal; projected policy gradient descent converges at the rate O(1/√T) and natural
-  policy gradient at the rate O(log|A|/T).
+  policy gradient at the rate O(log|A|/T). With sampled gradients, projected stochastic
+  policy gradient descent converges almost surely.
 contributors:
   - {name: Sebastian Pokutta, orcid: "0000-0001-7365-3000"}
 ai_use: >-
@@ -420,3 +421,75 @@ exports:
     kind: theorem
     page: index.md
     label: cor-reinforcement-learning-core-npg-uniform
+  - name: Lemmata.RL.PolicyVec
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-policy-vectors
+  - name: Lemmata.RL.tab
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-table-of-vector
+  - name: Lemmata.RL.vec
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-vector-of-table
+  - name: Lemmata.RL.policySet
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-policy-set
+  - name: Lemmata.RL.policyProj
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-policy-projection
+  - name: Lemmata.RL.policyProj_nearest
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-policy-projection
+  - name: Lemmata.RL.pointRow
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-point-mass
+  - name: Lemmata.RL.MDP.occupancy_geometric
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-geometric-time
+  - name: Lemmata.RL.MDP.polValue_eq_occupancy
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-value-occupancy
+  - name: Lemmata.RL.MDP.contLaw
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-continuation-law
+  - name: Lemmata.RL.MDP.pgLaw
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-sampling-law
+  - name: Lemmata.RL.MDP.pgReturn
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-sampled-return
+  - name: Lemmata.RL.MDP.pgSample
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-sampled-direction
+  - name: Lemmata.RL.MDP.pgLaw_prob
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-sampling-law
+  - name: Lemmata.RL.MDP.pgSample_norm
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-sample-bound
+  - name: Lemmata.RL.MDP.pgSample_mean
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-unbiased-sample
+  - name: Lemmata.RL.ProjectedLoss.sampled_approach
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-sampled-approach
+  - name: Lemmata.RL.MDP.sampled_policy_gradient
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-sampled-pg
