@@ -5,8 +5,8 @@ subject: cs.LG
 cross_lists: [stat.ML]
 topics: [reinforcement-learning]
 note: >-
-  Finite discounted decision processes, trajectory returns, stochastic approximation and
-  weighted feature spaces. Includes general results developed for the model mismatch
+  Finite discounted decision processes, trajectory returns, stochastic approximation,
+  weighted feature spaces and policy gradients. Includes general results developed for the model mismatch
   formalization of @roy2017reinforcement and their application to ordinary Q-learning.
 abstract: >-
   We prove almost-sure convergence of Q-learning in finite discounted cost models.
@@ -28,7 +28,11 @@ abstract: >-
   stationary points are exactly the minimizers. Weighted projection and residual
   estimates need no prescribed exploration kernel. We also differentiate
   a projected residual on a moving feature space and identify the one-sided velocity
-  of nearest-point projection onto a convex constraint set.
+  of nearest-point projection onto a convex constraint set. For randomized policies we
+  prove the performance difference lemma, the policy gradient theorem, including softmax,
+  and smoothness of the expected cost. By gradient domination stationary policies are
+  optimal; projected policy gradient descent converges at the rate O(1/√T) and natural
+  policy gradient at the rate O(log|A|/T).
 contributors:
   - {name: Sebastian Pokutta, orcid: "0000-0001-7365-3000"}
 ai_use: >-
@@ -284,3 +288,135 @@ exports:
     kind: theorem
     page: index.md
     label: thm-reinforcement-learning-core-convex-min
+  - name: Lemmata.RL.IsPolicy
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-randomized-policy
+  - name: Lemmata.RL.MDP.polEval
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-policy-evaluation
+  - name: Lemmata.RL.MDP.polValue
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-policy-value
+  - name: Lemmata.RL.MDP.polQ
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-policy-q
+  - name: Lemmata.RL.MDP.advantage
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-advantage
+  - name: Lemmata.RL.MDP.polCost
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-expected-cost
+  - name: Lemmata.RL.MDP.occupancy
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-occupancy
+  - name: Lemmata.RL.MDP.occupancy_fixed
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-occupancy-equation
+  - name: Lemmata.RL.MDP.occupancy_mass
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-occupancy-mass
+  - name: Lemmata.RL.MDP.performance_difference
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-policy-performance-difference
+  - name: Lemmata.RL.MDP.optValue
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-optimal-values
+  - name: Lemmata.RL.MDP.optValue_le
+    kind: theorem
+    page: index.md
+    label: prop-reinforcement-learning-core-optimal-bound
+  - name: Lemmata.RL.MDP.exists_optimal_policy
+    kind: theorem
+    page: index.md
+    label: prop-reinforcement-learning-core-optimal-policy
+  - name: Lemmata.RL.MDP.optCost
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-optimal-cost
+  - name: Lemmata.RL.MDP.polGrad
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-policy-gradient
+  - name: Lemmata.RL.MDP.first_order
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-first-order
+  - name: Lemmata.RL.MDP.occupancy_lipschitz
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-occupancy-lipschitz
+  - name: Lemmata.RL.MDP.smooth_sq
+    kind: theorem
+    page: index.md
+    label: prop-reinforcement-learning-core-smoothness
+  - name: Lemmata.RL.MDP.hasFDerivAt_polCost
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-policy-gradient
+  - name: Lemmata.RL.softmax
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-softmax
+  - name: Lemmata.RL.coord
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-coordinate
+  - name: Lemmata.RL.hasFDerivAt_softmax
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-softmax-derivative
+  - name: Lemmata.RL.MDP.softmax_policy_gradient
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-core-softmax-gradient
+  - name: Lemmata.RL.MDP.gradient_domination
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-gradient-domination
+  - name: Lemmata.RL.MDP.fw_gap_greedy
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-greedy-gap
+  - name: Lemmata.RL.MDP.stationary_optimal
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-core-stationary-optimal
+  - name: Lemmata.RL.MDP.IsProjectedPGRun
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-projected-pg-run
+  - name: Lemmata.RL.MDP.projected_pg_rate
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-projected-pg
+  - name: Lemmata.RL.kl
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-kl
+  - name: Lemmata.RL.kl_nonneg
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-core-gibbs
+  - name: Lemmata.RL.MDP.npgStep
+    kind: definition
+    page: index.md
+    label: def-reinforcement-learning-core-npg-step
+  - name: Lemmata.RL.MDP.npg_rate
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-core-npg
+  - name: Lemmata.RL.MDP.npg_rate_uniform
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-core-npg-uniform

@@ -832,14 +832,332 @@ derives the fit, quadratic model and drift estimates from the sample coefficient
 Its [unstable limit](../reinforcement-learning-model-mismatch/index.md#ex-reinforcement-learning-model-mismatch-trap-pair)
 shows why stationarity cannot generally be replaced by local optimality.
 
+## Randomized policies and occupancy measures
+
+A **randomized stationary policy** chooses at each state $s$ an action from a probability row
+$\pi(s,\cdot)$ on $A$. Its transition rows are $P_\pi(s,s')=\sum_a\pi(s,a)\,p_{s,a}(s')$, and
+the occupancy measure of a start row $\rho$ counts discounted visits. Sutton, McAllester,
+Singh and Mansour [@sutton1999policy] and Kakade and Langford [@kakade2002approximately]
+introduced the identities of this section.
+
+```{prf:definition} Randomized policy
+:label: def-reinforcement-learning-core-randomized-policy
+:nonumber:
+
+A table $\pi:S\to A\to\mathbb R$ is a *policy* if $\pi(s,\cdot)$ is a probability row for every
+state $s$.
+```
+
+```{prf:definition} Policy evaluation
+:label: def-reinforcement-learning-core-policy-evaluation
+:nonumber:
+
+$T_\pi v(s)=\sum_a\pi(s,a)\,R(v)_{s,a}$, with the ordinary backup $R$.
+```
+
+```{prf:definition} Value of a policy
+:label: def-reinforcement-learning-core-policy-value
+:nonumber:
+
+For a policy $\pi$, $V^\pi$ is the fixed point of the contraction $T_\pi$.
+```
+
+```{prf:definition} Action values
+:label: def-reinforcement-learning-core-policy-q
+:nonumber:
+
+$Q^\pi=R(V^\pi)$, that is $Q^\pi(s,a)=c_{s,a}+\vartheta\,p_{s,a}^\top V^\pi$.
+```
+
+```{prf:definition} Advantage
+:label: def-reinforcement-learning-core-advantage
+:nonumber:
+
+$A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s)$. For a policy, $\sum_a\pi(s,a)A^\pi(s,a)=0$.
+```
+
+```{prf:definition} Expected cost
+:label: def-reinforcement-learning-core-expected-cost
+:nonumber:
+
+$J_\rho(\pi)=\langle\rho,V^\pi\rangle$ for a start row $\rho$.
+```
+
+```{prf:definition} Occupancy measure
+:label: def-reinforcement-learning-core-occupancy
+:nonumber:
+
+$D^\pi_\rho(s)=\sum_{t\ge0}\vartheta^t(\rho P_\pi^t)(s)$.
+```
+
+```{prf:lemma} The occupancy equation
+:label: lem-reinforcement-learning-core-occupancy-equation
+:nonumber:
+
+For a policy $\pi$ and a probability row $\rho$,
+$D^\pi_\rho(s')=\rho(s')+\vartheta\sum_sD^\pi_\rho(s)P_\pi(s,s')$.
+```
+
+```{prf:lemma} The mass of the occupancy measure
+:label: lem-reinforcement-learning-core-occupancy-mass
+:nonumber:
+
+For a policy $\pi$ and a probability row $\rho$, $\sum_sD^\pi_\rho(s)=1/(1-\vartheta)$.
+```
+
+```{prf:theorem} Performance difference for policies
+:label: thm-reinforcement-learning-core-policy-performance-difference
+:nonumber:
+
+For a policy $\pi'$, any table $\pi$ and a probability row $\rho$,
+$$
+ J_\rho(\pi')-J_\rho(\pi)=\sum_sD^{\pi'}_\rho(s)\sum_a\pi'(s,a)A^\pi(s,a).
+$$
+```
+
+The difference $V^{\pi'}-V^\pi$ satisfies $w=\vartheta P_{\pi'}w+\sum_a\pi'(\cdot,a)A^\pi(\cdot,a)$,
+and $\sum_sD^{\pi'}_\rho(s)(\vartheta P_{\pi'}w-w)(s)=-\langle\rho,w\rangle$ by telescoping. No
+property of $\pi$ is used.
+
+```{prf:definition} Optimal values
+:label: def-reinforcement-learning-core-optimal-values
+:nonumber:
+
+$V^\ast=V_{Q^\ast}$, where $Q^\ast$ is the optimal table.
+```
+
+```{prf:proposition} Optimal values bound every policy
+:label: prop-reinforcement-learning-core-optimal-bound
+:nonumber:
+
+For every policy $\pi$, $V^\ast\le V^\pi$.
+```
+
+```{prf:proposition} An optimal policy
+:label: prop-reinforcement-learning-core-optimal-policy
+:nonumber:
+
+Some policy has the value $V^\ast$: a deterministic policy that is greedy for $Q^\ast$, read
+as a randomized policy.
+```
+
+```{prf:definition} Optimal expected cost
+:label: def-reinforcement-learning-core-optimal-cost
+:nonumber:
+
+$J^\ast_\rho=\langle\rho,V^\ast\rangle$.
+```
+
+## The policy gradient theorem
+
+Write $\nabla J_\mu(\pi)(s,a)=D^\pi_\mu(s)\,Q^\pi(s,a)$. This is the gradient of $J_\mu$ in
+the policy itself, the direct parametrization.
+
+```{prf:definition} Policy gradient
+:label: def-reinforcement-learning-core-policy-gradient
+:nonumber:
+
+$\nabla J_\mu(\pi)(s,a)=D^\pi_\mu(s)\,Q^\pi(s,a)$.
+```
+
+```{prf:lemma} The first-order remainder
+:label: lem-reinforcement-learning-core-first-order
+:nonumber:
+
+For policies $\pi,\pi'$ and a probability row $\mu$,
+$$
+ J_\mu(\pi')-J_\mu(\pi)-\langle\nabla J_\mu(\pi),\pi'-\pi\rangle
+ =\sum_s\big(D^{\pi'}_\mu(s)-D^\pi_\mu(s)\big)\sum_a(\pi'-\pi)(s,a)\,Q^\pi(s,a).
+$$
+```
+
+```{prf:lemma} The occupancy measure is Lipschitz in the policy
+:label: lem-reinforcement-learning-core-occupancy-lipschitz
+:nonumber:
+
+If $\sum_a|\pi'(s,a)-\pi(s,a)|\le\delta$ at every state, then
+$\sum_s|D^{\pi'}_\mu(s)-D^\pi_\mu(s)|\le\vartheta\delta/(1-\vartheta)^2$.
+```
+
+```{prf:proposition} Smoothness
+:label: prop-reinforcement-learning-core-smoothness
+:nonumber:
+
+For policies $\pi,\pi'$ and a probability row $\mu$,
+$$
+ \big|J_\mu(\pi')-J_\mu(\pi)-\langle\nabla J_\mu(\pi),\pi'-\pi\rangle\big|
+ \le\frac{\vartheta\,|A|\,\|c\|_\infty}{(1-\vartheta)^3}\,\|\pi'-\pi\|_2^2 .
+$$
+So $J_\mu$ is $L$-smooth on the policies with $L=2\vartheta|A|\|c\|_\infty/(1-\vartheta)^3$.
+```
+
+The remainder of the first lemma is at most the change of the occupancy measure times
+$\delta\,\|Q^\pi\|_\infty\le\delta\,\|c\|_\infty/(1-\vartheta)$, and Cauchy–Schwarz gives
+$\delta^2\le|A|\,\|\pi'-\pi\|_2^2$. No second derivative is needed.
+
+```{prf:theorem} The policy gradient theorem
+:label: thm-reinforcement-learning-core-policy-gradient
+:nonumber:
+
+Let $\theta\mapsto\pi_\theta$ be a family of policies on a normed space whose coordinates
+$\theta\mapsto\pi_\theta(s,a)$ are differentiable at $\theta_0$ with derivatives
+$d\pi(s,a)$. Then $\theta\mapsto J_\mu(\pi_\theta)$ is differentiable at $\theta_0$ with derivative
+$\sum_{s,a}D^{\pi_{\theta_0}}_\mu(s)\,Q^{\pi_{\theta_0}}(s,a)\,d\pi(s,a)$.
+```
+
+```{prf:definition} Softmax policy
+:label: def-reinforcement-learning-core-softmax
+:nonumber:
+
+$\pi_\theta(s,a)=e^{\theta(s,a)}/\sum_be^{\theta(s,b)}$ for logits $\theta:S\to A\to\mathbb R$.
+```
+
+```{prf:definition} Coordinate functionals
+:label: def-reinforcement-learning-core-coordinate
+:nonumber:
+
+$e_{s,a}(\theta)=\theta(s,a)$, a continuous linear functional on tables.
+```
+
+```{prf:lemma} The derivative of the softmax policy
+:label: lem-reinforcement-learning-core-softmax-derivative
+:nonumber:
+
+The coordinate $\theta\mapsto\pi_\theta(s,a)$ has the derivative
+$\pi_\theta(s,a)\big(e_{s,a}-\sum_b\pi_\theta(s,b)\,e_{s,b}\big)$.
+```
+
+```{prf:corollary} The softmax policy gradient
+:label: cor-reinforcement-learning-core-softmax-gradient
+:nonumber:
+
+In the logits, $J_\mu(\pi_\theta)$ has the gradient
+$\partial J_\mu/\partial\theta(s,a)=D^{\pi_\theta}_\mu(s)\,\pi_\theta(s,a)\,A^{\pi_\theta}(s,a)$.
+```
+
+## Convergence of policy gradient methods
+
+The expected cost is not convex in the policy, but it is gradient dominated
+[@agarwal2021theory]. Fix an optimal policy $\pi^\ast$ and a start row $\mu$ with
+$D^{\pi^\ast}_\rho\le\kappa\mu$.
+
+```{prf:theorem} Gradient domination
+:label: thm-reinforcement-learning-core-gradient-domination
+:nonumber:
+
+For every policy $\pi$ and probability rows $\mu,\rho$,
+$$
+ J_\rho(\pi)-J^\ast_\rho\le\kappa\sum_sD^\pi_\mu(s)\Big(V^\pi(s)-\min_aQ^\pi(s,a)\Big).
+$$
+```
+
+```{prf:lemma} The Frank–Wolfe gap at a greedy policy
+:label: lem-reinforcement-learning-core-greedy-gap
+:nonumber:
+
+If the deterministic policy $\sigma$ is greedy for $Q^\pi$, then
+$\langle\nabla J_\mu(\pi),\pi-\sigma\rangle=\sum_sD^\pi_\mu(s)\big(V^\pi(s)-\min_aQ^\pi(s,a)\big)$.
+```
+
+The right side of gradient domination is therefore the gradient pairing with a greedy
+deterministic policy, a Frank–Wolfe gap of $J_\mu$.
+
+```{prf:corollary} Stationary policies are optimal
+:label: cor-reinforcement-learning-core-stationary-optimal
+:nonumber:
+
+If $\mu$ has full support and $\langle\nabla J_\mu(\pi),u-\pi\rangle\ge0$ for every policy
+$u$, then $V^\pi=V^\ast$.
+```
+
+```{prf:definition} Projected policy gradient run
+:label: def-reinforcement-learning-core-projected-pg-run
+:nonumber:
+
+Policies $\pi_t$ in which every $\pi_{t+1}$ is a Euclidean projection of
+$\pi_t-\eta\nabla J_\mu(\pi_t)$ onto the policies.
+```
+
+```{prf:theorem} Projected policy gradient descent
+:label: thm-reinforcement-learning-core-projected-pg
+:nonumber:
+
+Let $L\ge2\vartheta|A|\|c\|_\infty/(1-\vartheta)^3$, $L\gt0$, and run projected policy gradient
+descent with step $1/L$ from $\mu$. For every $T\ge1$ there is $t\lt T$ with
+$$
+ J_\rho(\pi_t)-J^\ast_\rho\le\kappa\Big(\frac{\sqrt{|A|}\,\|c\|_\infty}{(1-\vartheta)^2}
+   +L\sqrt{2|S|}\Big)\sqrt{\frac{2\,(J_\mu(\pi_0)-J^\ast_\mu)}{LT}} .
+$$
+```
+
+Each step decreases $J_\mu$ by at least $\tfrac L2\|\pi_{t+1}-\pi_t\|_2^2$. A short step bounds
+the Frank–Wolfe gap by the variational inequality of the projection, the gradient norm
+$\sqrt{|A|}\|c\|_\infty/(1-\vartheta)^2$ and the diameter $\sqrt{2|S|}$ of the policies.
+
+The natural policy gradient method [@kakade2001natural] in the softmax parametrization is the
+multiplicative weights update below, written for costs.
+
+```{prf:definition} Kullback–Leibler divergence
+:label: def-reinforcement-learning-core-kl
+:nonumber:
+
+$\mathrm{KL}(p\,\|\,q)=\sum_ap(a)\log(p(a)/q(a))$.
+```
+
+```{prf:lemma} Gibbs' inequality
+:label: lem-reinforcement-learning-core-gibbs
+:nonumber:
+
+$\mathrm{KL}(p\,\|\,q)\ge0$ for a probability row $p$ and a positive probability row $q$.
+```
+
+```{prf:definition} Natural policy gradient step
+:label: def-reinforcement-learning-core-npg-step
+:nonumber:
+
+$\pi'(s,a)=\pi(s,a)\,e^{-\eta A^\pi(s,a)}/Z(s)$ with
+$Z(s)=\sum_b\pi(s,b)\,e^{-\eta A^\pi(s,b)}$.
+```
+
+```{prf:theorem} The natural policy gradient method
+:label: thm-reinforcement-learning-core-npg
+:nonumber:
+
+Let $\eta\gt0$, let $\pi_0$ be a positive policy and $\pi_{t+1}$ the natural policy gradient
+step from $\pi_t$. For every probability row $\rho$ and $T\ge1$,
+$$
+ J_\rho(\pi_T)-J^\ast_\rho\le\frac{\sum_sD^{\pi^\ast}_\rho(s)\,\mathrm{KL}(\pi^\ast(s)\,\|\,\pi_0(s))}{\eta T}
+   +\frac{2\,\|c\|_\infty}{(1-\vartheta)^2T}.
+$$
+The costs $J_\nu(\pi_t)$ decrease in $t$ for every start row $\nu$.
+```
+
+```{prf:corollary} From the uniform policy
+:label: cor-reinforcement-learning-core-npg-uniform
+:nonumber:
+
+From $\pi_0(s,a)=1/|A|$,
+$J_\rho(\pi_T)-J^\ast_\rho\le\dfrac{\log|A|}{\eta(1-\vartheta)T}+\dfrac{2\|c\|_\infty}{(1-\vartheta)^2T}$,
+independent of the number of states.
+```
+
+The proof follows [@agarwal2021theory]. By Jensen's inequality $Z\ge1$. The performance
+difference lemma at the next policy, with Gibbs' inequality, gives the monotone
+improvement. At the optimal policy, $\sum_a\pi^\ast(s,a)A^{\pi_t}(s,a)$ telescopes in the
+divergences $\mathrm{KL}(\pi^\ast(s)\,\|\,\pi_t(s))$, up to $\log Z_t(s)/\eta$. These terms are
+paid for by the decrease of $J_\nu$ for $\nu=(1-\vartheta)D^{\pi^\ast}_\rho$.
+
 ## Coverage
 
-These are mathematical models and almost-sure limit statements, not executable
-simulators or finite-time bounds. The table theorems use conditional observations;
+These are mathematical models, not executable simulators. The stochastic approximation
+results are almost-sure limit statements without finite-time bounds; the policy gradient
+results give finite-time rates for exact gradients. The table theorems use conditional observations;
 the weighted estimates do not assume those observations arise from a stationary path.
 The projected two-timescale theorem uses compact slow constraints and an extra
 summability condition. It does not assert existence of solutions to a projected
-differential equation or attraction to stable equilibria.
+differential equation or attraction to stable equilibria. The policy gradient methods use
+exact gradients and exact projections, and the projections and minimizers are hypotheses on
+the given points. Sampled gradients, such as the REINFORCE estimator, are not covered.
 
 ## Lean statements
 
