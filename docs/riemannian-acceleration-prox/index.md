@@ -66,6 +66,15 @@ strong convexity inequality in the smoothness model, instead of the zeroth-order
 that the projection onto $\mathcal X$ does not increase distances to points of $\mathcal X$ and
 that $\delta_{D'}=1$. Both hold in nonpositive curvature, the setting of Remark 20, and this is
 what the checked lemma assumes ([](#lem-riemannian-acceleration-prox-subroutine-warm-start)).
+
+**Remark 19.** The remark bounds $h(p)$ above by
+$h(x')+\langle\nabla h(x'),\log_{x'}p\rangle+\tfrac{L'}2d(x,p)^2$, with the projected point $x$
+in place of its projection $x'$. With $d(x,p)$ the warm start fails: on $X=[0,1]\subseteq\mathbb R$
+take $x=2$, so $x'=1$, $L'=1$ and the convex quadratic $h(p)=(p-1)+\tfrac32(p-1)^2$. Both
+printed bounds hold, the step and its projection give $p_0=0$, and $h(p_0)-h(x')=\tfrac12>0$
+([](#prop-riemannian-acceleration-prox-star-warm-start-printed)). The proof uses the upper
+bound only at $p_0$, and with $d(x',p_0)$. With $d(x',p)$ the remark holds
+([](#lem-riemannian-acceleration-prox-star-warm-start)).
 :::
 
 Riemacon accelerates proximal optimization on a geodesically convex set. It combines an
@@ -588,6 +597,36 @@ metric projection of $x^+$ onto $X$. For every $p\in X$, with $D'=d(x',x^+)$,
 $h(p_0)-h(p)\le\tfrac{\zeta_{D'}L'}2\,d(x',p)^2$ and $d(x',p)\le d(x,p)$.
 ```
 
+The proof uses convexity and smoothness of $h$ only at the projection $x'$. This is Remark 19,
+with the distance to $x'$ in the upper bound.
+
+```{prf:lemma} Remark 19: star convexity and star smoothness suffice
+:label: lem-riemannian-acceleration-prox-star-warm-start
+:nonumber:
+
+The warm start holds if convexity and smoothness of $h$ on $X$ are replaced by the two bounds at
+$x'$: for every $p\in X$,
+$$
+ h(x')+\langle\nabla h(x'),\log_{x'}p\rangle\le h(p)\le
+ h(x')+\langle\nabla h(x'),\log_{x'}p\rangle+\tfrac{L'}2\,d(x',p)^2 .
+$$
+```
+
+So the warm start applies, for instance, to the linear and quadratic models of $h$ at $x'$,
+which satisfy both bounds. The printed remark has $d(x,p)$ in the upper bound, which is too
+weak.
+
+```{prf:proposition} The printed upper bound does not suffice
+:label: prop-riemannian-acceleration-prox-star-warm-start-printed
+:nonumber:
+
+On $X=[0,1]\subseteq\mathbb R$ let $x=2$, so $x'=1$, let $h(p)=(p-1)+\tfrac32(p-1)^2$ with
+$\nabla h(p)=1+3(p-1)$, and $L'=1$. For every $p\in X$,
+$h(x')+\nabla h(x')\,(p-x')\le h(p)\le h(x')+\nabla h(x')\,(p-x')+\tfrac12d(x,p)^2$. The step
+goes to $x^+=0$, which is its own projection $p_0$, and $h(p_0)-h(x')=\tfrac12$, whereas the
+conclusion of the warm start at $p=x'$ would be $h(p_0)-h(x')\le C\,d(x',x')^2=0$ for some $C$.
+```
+
 ```{prf:proposition} Warm start and model steps
 :label: prop-riemannian-acceleration-prox-subroutine
 :nonumber:
@@ -683,12 +722,11 @@ inexact moving-quadratic estimates used for Lemma 9 are in the
 [core](../riemannian-optimization-core/index.md).
 
 From the appendix on gradient methods: Propositions 14 and 17, Proposition 15 with the
-corrected rate, Theorem 16, Lemma 18, and Remark 20 with Algorithm 3 for the proximal
-subproblems.
+corrected rate, Theorem 16, Lemma 18, Remark 19 on star convexity in corrected form, and
+Remark 20 with Algorithm 3 for the proximal subproblems.
 
 Not covered: the tangent pullback theorem and the gradient-oracle cost of implementing the
-ball solves with it, Remark 19 on star convexity, and Remark 21 on implementing the
-minimization of the smoothness model.
+ball solves with it, and Remark 21 on implementing the minimization of the smoothness model.
 
 ## The formal statements at a glance
 

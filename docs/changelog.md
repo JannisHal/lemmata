@@ -18,6 +18,17 @@ Newest first. Add an item in the same pull request as the change it describes.
   $2\varepsilon/(1-\vartheta)^2$, where $\vartheta$ is the discount. A single step may increase
   the cost, so the bound is for the average and not for the last policy.
 
+- Three gaps closed in the Riemannian entries.
+  [Accelerated Riemannian optimization: handling constraints with a prox to bound geometric penalties [formalization]](riemannian-acceleration-prox/index.md)
+  now checks Remark 19: star convexity and star smoothness at the projection suffice for the warm start,
+  and the printed upper bound with $d(x,p)$ is refuted by a convex quadratic on $[0,1]$.
+  [Strong convexity of sets in Riemannian manifolds [formalization]](strongly-convex-sets-riemannian/index.md)
+  now proves that oracle answers, minimizers and Frank–Wolfe runs exist on compact sets with
+  continuous logarithms, so Theorem 7.1 applies there without these hypotheses.
+  [Riemannian optimization: the core](riemannian-optimization-core/index.md) now points to the
+  entries that prove the comparison inequalities for spheres, and existence and minimax
+  results on compact sets.
+
 - [Reinforcement learning: the core](reinforcement-learning-core/index.md) now also covers
   sampled policy gradients. One observation is drawn from occupancy measures of the current
   policy and gives an unbiased, bounded estimate of the policy gradient. With Robbins–Monro
