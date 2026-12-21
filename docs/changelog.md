@@ -12,6 +12,13 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-21
 
+- [Reinforcement learning: the core](reinforcement-learning-core/index.md) now also covers
+  sampled policy gradients. One observation is drawn from occupancy measures of the current
+  policy and gives an unbiased, bounded estimate of the policy gradient. With Robbins–Monro
+  steps, projected stochastic policy gradient descent converges almost surely to the
+  optimal values. The convergence argument holds for every compact constrained objective
+  with a quadratic model and adaptive finite sampling.
+
 - [Reinforcement learning: the core](reinforcement-learning-core/index.md) now covers
   policy gradients. For randomized policies it proves the performance difference lemma
   and the policy gradient theorem for every differentiable parametrization, with the
