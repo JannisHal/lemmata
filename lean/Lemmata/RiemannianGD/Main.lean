@@ -7,6 +7,9 @@ public import Lemmata.RiemannianGD.Proof.ProxMethod
 public import Lemmata.RiemannianGD.Proof.SaddleMethod
 public import Lemmata.RiemannianGD.Proof.Moreau
 public import Lemmata.RiemannianGD.Proof.Composite
+public import Lemmata.RiemannianGD.Proof.Reductions
+public import Lemmata.RiemannianGD.Proof.SphereArc
+public import Lemmata.RiemannianGD.Proof.Compact
 
 @[expose] public section
 
@@ -231,6 +234,30 @@ theorem composite_implements : CompositeImplements :=
       hC hC4 hΔ hβ hCK _ hs' =>
     composite_implements_aux hLow hH hX hL hc hlip hz hp hD hπ hδ hpmin hstat hy0 hrun hC
       hC4 hΔ hβ hCK hs'
+
+theorem regularized_reduction_thm : RegularizedReduction :=
+  fun _ _ _ _ _ hR hε hh _ hx => regularized_reduction hR hε hh hx
+
+theorem regularized_distance : RegularizedDistance :=
+  fun _ _ _ _ _ _ hR hε hh hs => regularized_dist hR hε hh hs
+
+theorem regularized_constants_thm : RegularizedConstants :=
+  fun _ _ _ _ _ _ _ _ _ _ _ hU hL hε hR hXD hD hπ hs hc =>
+    regularized_constants hU hL hε hR hXD hD hπ hs hc
+
+theorem karcher_mean : KarcherMean := fun _ _ _ _ _ _ _ hU hL hκ hX hn hy hmin hp =>
+  karcher_mem hU hL hκ hX hn _ hy hmin hp
+
+theorem sphere_arc_prox : SphereArcProx := fun e₁ e₂ e₃ h1 h2 h3 h12 h13 h23 =>
+  sphere_arc_prox_aux e₁ e₂ e₃ h1 h2 h3 h12 h13 h23
+
+theorem proximal_exists_thm : ProximalExists :=
+  fun _ _ _ z hX hne hh => proximal_exists hX hne hh _ z
+
+theorem projection_exists_thm : ProjectionExists := fun _ x hX hne => projection_exists hX hne x
+
+theorem composite_exists_thm : CompositeExists :=
+  fun _ _ gf _ L x hL hκ hX hne hg => composite_exists hL hκ hX hne gf hg L x
 -- DOCS_END_MAIN
 
 end Lemmata.RiemannianGD

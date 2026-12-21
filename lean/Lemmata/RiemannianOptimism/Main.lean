@@ -8,6 +8,7 @@ public import Lemmata.RiemannianOptimism.Proof.DomainExamples
 public import Lemmata.RiemannianOptimism.Proof.Plain.Outside
 public import Lemmata.RiemannianOptimism.Proof.Plain.Escape
 public import Lemmata.RiemannianOptimism.Proof.Plain.Monitor
+public import Lemmata.RiemannianOptimism.Proof.Compact
 
 @[expose] public section
 
@@ -283,6 +284,10 @@ theorem rioda_composite_stopping : RIODACompositeStopping :=
 theorem gradient_gap : GradientGap := by
   intro M _ T _ _ _ f grad L xs xb xp hL hs hlip hg hmin hstep
   exact gradient_gap_aux hL hs hlip hg hmin hstep
+
+theorem saddle_exists_thm : SaddleExists :=
+  fun _ _ _ _ _ _ _ _ hX hY hXc hYc hx₀ hy₀ hμ hf hlx huy =>
+    saddle_exists hX hY hXc hYc hx₀ hy₀ hμ hf hlx huy
 -- DOCS_END_MAIN
 
 end Lemmata.RiemannianOptimism

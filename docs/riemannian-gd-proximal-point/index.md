@@ -19,8 +19,9 @@ inexact method), both for minimization and for saddle point problems on a produc
 spaces, and Theorem 7 also for variational inequalities. For the implementation of the inexact
 method: Proposition 5 (the composite method), Lemma 14 and the first half of Proposition 8.
 For the Moreau envelope: Theorem 11 (smoothness) and, for nonpositive curvature, Lemma 10 and
-Proposition 18 (its gradient). The $O$-notation of the paper is replaced by explicit bounds. The
-entry builds on
+Proposition 18 (its gradient). Also the reduction of Remark 13, Proposition 30 on the Karcher
+mean and the spherical example of Remark 16. The $O$-notation of the paper is replaced by
+explicit bounds. The entry builds on
 [Riemannian optimization: the core](../riemannian-optimization-core/index.md). The manifolds of
 the paper are replaced by geodesic spaces that satisfy the cosine inequalities; that the
 manifolds of the paper satisfy them is a theorem of Riemannian geometry, which the core states
@@ -154,6 +155,17 @@ bound with $\delta_{5R/2}$. The criterion of Algorithm 1, which the lemma claims
 $\delta_{5R}$, and $\delta_{5R} \lt \delta_{3R}$ if $\kappa_{\max} \gt 0$. With $\delta_{5R}$ in
 the definition of $C_t$ the proof gives the criterion. Here the lemma has an arbitrary constant
 in this place ([](#lem-riemannian-gd-proximal-point-prox-criterion)).
+
+**Proposition 30.** The proof assumes that the minimizer $x^\ast$ of the Karcher function lies
+outside $\mathcal{X}$, shows $F(\bar x^\ast) \le F(x^\ast)$ for its projection $\bar x^\ast$, and
+calls this a contradiction. It is one only if the minimizer is unique, which the section on
+the experiments takes from the strong convexity of $F$. The checked proof compares with the
+midpoint of $x^\ast$ and $\bar x^\ast$ ([](#prop-riemannian-gd-proximal-point-karcher)).
+
+**Remark 16.** The point at distance more than $r$ from the segment is the midpoint of the
+geodesic from $\hat x$ to $\hat y$; the remark writes $z = \operatorname{Exp}_x(\tfrac12
+\operatorname{Exp}_x^{-1}(y))$, the midpoint of the segment itself, whose distance to the
+segment is $0$ ([](#prop-riemannian-gd-proximal-point-sphere-arc)).
 :::
 
 The rate of a first-order method is stated in terms of constants of the function: its
@@ -1307,6 +1319,133 @@ $\zeta_D$, which is less than $2$ only for small $D$. So the theorem on gradient
 this entry applies to the envelope only then, and the results on the proximal point method are
 proved directly above.
 
+## Existence on compact sets
+
+The methods above take proximal points, projections and composite steps as given points with
+their defining properties. On a compact set these points exist. For proximal points and
+projections, lower semicontinuity of the objective suffices.
+
+```{prf:proposition} Proximal points on compact sets
+:label: prop-riemannian-gd-proximal-point-proximal-exists
+:nonumber:
+
+Let $X$ be compact and nonempty and let $h$ be lower semicontinuous on $X$. For every $\eta$
+and every point $z$, the function $h$ has a proximal point of $z$ on $X$.
+```
+
+```{prf:proposition} Projections on compact sets
+:label: prop-riemannian-gd-proximal-point-projection-exists
+:nonumber:
+
+Every point has a metric projection onto a compact nonempty set.
+```
+
+The objective of a composite step also contains the linear term
+$\langle g(x), \log_x y\rangle$. In nonpositive curvature the logarithm $\log_x$ is
+$1$-Lipschitz ([](#prop-riemannian-optimization-core-logmap-nonexpansive)), so this term is
+continuous in $y$.
+
+```{prf:proposition} Composite steps on compact sets
+:label: prop-riemannian-gd-proximal-point-composite-exists
+:nonumber:
+
+Let the lower cosine inequality hold for some $\kappa \le 0$, let $X$ be compact and nonempty
+and let $h$ be lower semicontinuous on $X$. For every point $x$, every field $g$ and every $L$
+there is a step of the composite method from $x$.
+```
+
+## Examples and reductions
+
+**The reduction of Remark 13.** If a bound $R \ge d(x_0, x^\ast)$ is known, a convex problem
+becomes strongly convex by adding $\tfrac{\varepsilon}{2R^2} d(\cdot, x_0)^2$.
+
+```{prf:proposition} Approximate minimizers of the regularized function
+:label: prop-riemannian-gd-proximal-point-regularized-reduction
+:nonumber:
+
+Let $R \gt 0$, $\varepsilon \ge 0$ and $F = f + \tfrac{\varepsilon}{2R^2} d(\cdot, x_0)^2$. If
+$F(\hat x) \le F(z) + \varepsilon/2$ for all $z$, then $f(\hat x) \le f(x) + \varepsilon$ for
+every point $x$ with $d(x, x_0) \le R$.
+```
+
+```{prf:proposition} The minimizer of the regularized function
+:label: prop-riemannian-gd-proximal-point-regularized-distance
+:nonumber:
+
+Let $R, \varepsilon \gt 0$. A minimizer of $F = f + \tfrac{\varepsilon}{2R^2} d(\cdot, x_0)^2$
+is at most as far from $x_0$ as every minimizer of $f$.
+```
+
+```{prf:proposition} The constants of the regularized function
+:label: prop-riemannian-gd-proximal-point-regularized-constants
+:nonumber:
+
+Let $M$ satisfy the upper cosine inequality for $\kappa_{\min}$ and the lower one for
+$\kappa_{\max}$, and let $X$ lie in the ball of radius $D$ around $x_0$, with its geodesics
+within distance $D$ of $x_0$ ($D \sqrt{\kappa_{\max}} \lt \pi$ if $\kappa_{\max} \gt 0$). If $f$
+is $L$-smooth and $\mu$-strongly convex on $X$, then
+$f + \tfrac{\varepsilon}{R^2} \cdot \tfrac12 d(\cdot, x_0)^2$ is
+$(L + \zeta_D \varepsilon / R^2)$-smooth and $(\mu + \delta_D \varepsilon/R^2)$-strongly convex
+on $X$, with the gradient $g - \tfrac{\varepsilon}{R^2} \log_x x_0$.
+```
+
+The first proposition holds for every comparison point within distance $R$, not only for a
+minimizer. With the second, the minimizer of $F$ lies within $R$ of $x_0$, and the third gives
+the condition number on a ball around it, as in the remark.
+
+**The Karcher mean.** For points $y_1, \dots, y_n$ the Karcher mean minimizes the function of
+the experiments.
+
+```{prf:definition} The Karcher function
+:label: def-riemannian-gd-proximal-point-karcher
+:nonumber:
+
+The *Karcher function* of $y_1, \dots, y_n$ is
+$F(x) = \tfrac{1}{2n} \sum_{i=1}^n d(x, y_i)^2$.
+```
+
+```{prf:proposition} The Karcher mean lies in the convex hull
+:label: prop-riemannian-gd-proximal-point-karcher
+:nonumber:
+
+Let $M$ satisfy the cosine inequalities for $\kappa_{\min}$ and for some $\kappa_{\max} \le 0$,
+let $X$ be geodesically convex and $y_1, \dots, y_n \in X$, $n \ge 1$. A minimizer of the
+Karcher function that has a metric projection onto $X$ lies in $X$.
+```
+
+This is Proposition 30. The projection $p$ of the minimizer $x^\ast$ is not farther from any
+$y_i$, so $F(p) \le F(x^\ast)$. Since $\tfrac12 d(\cdot, y_i)^2$ is $1$-strongly convex along
+geodesics in nonpositive curvature, the midpoint $m$ of $x^\ast$ and $p$ has
+$F(m) \le F(x^\ast) - \tfrac18 d(x^\ast, p)^2$, and the minimality of $x^\ast$ forces $p = x^\ast$.
+
+**Remark 16: the sphere.** In nonpositive curvature the proximal map of a convex function and
+the projection onto a geodesically convex set are nonexpansive
+([](#prop-riemannian-optimization-core-prox-nonexpansive-points),
+[](#prop-riemannian-optimization-core-projection-nonexpansive)). On the sphere they are not,
+already for a geodesic segment.
+
+```{prf:proposition} The projection onto an arc of the sphere
+:label: prop-riemannian-gd-proximal-point-sphere-arc
+:nonumber:
+
+In a real inner product space with three orthonormal vectors there are a cap of the sphere of
+radius less than $\pi/2$, a geodesically convex arc $X$ of a great circle in it and two points
+$\hat x$, $\hat y$ of the cap whose metric projections $x$, $y$ onto $X$ satisfy
+$d(\hat x, \hat y) \lt d(x, y)$. The Moreau envelope of the indicator of $X$ is not
+geodesically convex on the cap.
+```
+
+The construction follows the remark of the paper. With orthonormal $e_1, e_2, e_3$ the arc is
+$\{\cos\theta\, e_1 + \sin\theta\, e_2 : |\theta| \le a\}$ with endpoints $x$, $y$, and
+$\hat x$, $\hat y$ are the points at distance $r$ from $x$, $y$ in the direction $e_3$, in the cap
+of radius $a + r \lt \pi/2$ around $e_1$ (the proof takes $a = r = \pi/8$). Their inner product
+is $\cos^2 r \cos 2a + \sin^2 r \gt \cos 2a$, so they are closer than $x$ and $y$. The
+midpoint of $\hat x$ and $\hat y$ has inner product at most
+$\cos r \cos a / \cos(d(\hat x, \hat y)/2) \lt \cos r$ with every point of the arc, so its
+distance to the arc exceeds $r$, while the distances of $\hat x$ and $\hat y$ are $r$. The Moreau
+envelope of the indicator is half the squared distance to the arc, and it is larger at the
+midpoint than at the two ends.
+
 :::{admonition} Stronger than the paper
 :class: tip
 
@@ -1438,15 +1577,17 @@ Remark 22 and Lemma 23 are the comparison inequalities that the core takes as hy
 hyperbolic spaces these are proved in
 [Spaces of constant curvature](../constant-curvature-spaces/index.md), and Theorem 1 with
 Proposition 2 is also stated for hyperbolic space itself
-([](#cor-riemannian-gd-proximal-point-hyperbolic-space)).
+([](#cor-riemannian-gd-proximal-point-hyperbolic-space)). The reduction of Remark 13,
+Proposition 30 on the Karcher mean, and the example of Remark 16 on the sphere of
+[Spaces of constant curvature](../constant-curvature-spaces/index.md) are covered as well, and
+so is the existence of proximal points, projections and composite steps on compact sets.
 
 Not covered: the second half of Proposition 8 (projected gradient descent on Hadamard
 manifolds) and Proposition 9 (gradient descent ascent for min-max problems), which rest on
 rates proved in other papers; the existence of the minimizers in the composite method and in
-the proximal problem; Lemma 10 in positive curvature and the version of Danskin's theorem
-behind it (Proposition 31); Proposition 19, which the paper obtains by differentiating the
-optimality condition; the examples of Remark 16 and Proposition 30; and the reduction of
-Remark 13.
+the proximal problem on sets that are not compact; Lemma 10 in positive curvature and the
+version of Danskin's theorem behind it (Proposition 31); and Proposition 19, which the paper
+obtains by differentiating the optimality condition.
 
 ## The formal statements at a glance
 

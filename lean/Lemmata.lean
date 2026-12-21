@@ -3915,14 +3915,17 @@ public import Lemmata.RiemannianAcceleration.Statement
 public import Lemmata.RiemannianGD.Defs
 public import Lemmata.RiemannianGD.Main
 public import Lemmata.RiemannianGD.Proof.Bounded
+public import Lemmata.RiemannianGD.Proof.Compact
 public import Lemmata.RiemannianGD.Proof.Complexity
 public import Lemmata.RiemannianGD.Proof.Composite
 public import Lemmata.RiemannianGD.Proof.Moreau
 public import Lemmata.RiemannianGD.Proof.ProxMethod
 public import Lemmata.RiemannianGD.Proof.ProxStep
+public import Lemmata.RiemannianGD.Proof.Reductions
 public import Lemmata.RiemannianGD.Proof.SaddleMethod
 public import Lemmata.RiemannianGD.Proof.Sequences
 public import Lemmata.RiemannianGD.Proof.Smooth
+public import Lemmata.RiemannianGD.Proof.SphereArc
 public import Lemmata.RiemannianGD.Proof.Step
 public import Lemmata.RiemannianGD.Proof.Subgradient
 public import Lemmata.RiemannianGD.Statement
@@ -3984,6 +3987,7 @@ public import Lemmata.RiemannianMinMax.WeakCouplingDefs
 public import Lemmata.RiemannianOptimism.Defs
 public import Lemmata.RiemannianOptimism.Main
 public import Lemmata.RiemannianOptimism.ProjectedDefs
+public import Lemmata.RiemannianOptimism.Proof.Compact
 public import Lemmata.RiemannianOptimism.Proof.Composite
 public import Lemmata.RiemannianOptimism.Proof.DomainExamples
 public import Lemmata.RiemannianOptimism.Proof.Inexact

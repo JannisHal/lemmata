@@ -11,8 +11,9 @@ note: >-
   $1/(\zeta L)$) and Theorem 4 (the subgradient method). Proximal point method: Proposition 6 and
   Theorem 7 (the inexact method), for minimization, saddle point problems and variational
   inequalities. Composite method and implementation: Proposition 5, Lemma 14, Proposition 8 (first
-  half). Moreau envelope: Theorem 11, and Lemma 10 and Proposition 18 for nonpositive curvature. All
-  with explicit constants, for geodesic spaces that satisfy the cosine inequalities. The statement
+  half). Moreau envelope: Theorem 11, and Lemma 10 and Proposition 18 for nonpositive curvature.
+  Remarks 13 and 16, Proposition 30. All with explicit constants, for geodesic spaces that satisfy
+  the cosine inequalities. The statement
   of Theorem 1 for hyperbolic space is replaced by one with a hypothesis on the initial gap. Built
   on the shared entry on Riemannian optimization; Theorem 1 and Proposition 2 are also stated for
   hyperbolic space itself, without geometric hypotheses. Numbers refer to the arXiv version.
@@ -251,3 +252,39 @@ exports:
     kind: theorem
     page: index.md
     label: prop-riemannian-gd-proximal-point-composite-implements
+  - name: Lemmata.RiemannianGD.karcher
+    kind: definition
+    page: index.md
+    label: def-riemannian-gd-proximal-point-karcher
+  - name: Lemmata.RiemannianGD.karcher_mean
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-karcher
+  - name: Lemmata.RiemannianGD.regularized_reduction_thm
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-regularized-reduction
+  - name: Lemmata.RiemannianGD.regularized_distance
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-regularized-distance
+  - name: Lemmata.RiemannianGD.regularized_constants_thm
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-regularized-constants
+  - name: Lemmata.RiemannianGD.sphere_arc_prox
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-sphere-arc
+  - name: Lemmata.RiemannianGD.proximal_exists_thm
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-proximal-exists
+  - name: Lemmata.RiemannianGD.projection_exists_thm
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-projection-exists
+  - name: Lemmata.RiemannianGD.composite_exists_thm
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-composite-exists
