@@ -29,11 +29,11 @@ theorem prgd_relative_riemacon_prox {κmin κmax : ℝ} (hU : CosineUpper M κmi
     (hκ : κmax ≤ 0) {X : Set M} (hX : GConvexSet X) {h : M → ℝ} {gh : ∀ a, T a}
     {γ L B R Δ : ℝ} (hγ : 0 < γ) (hL : 0 ≤ L) (hB₀ : 0 ≤ B) (hR₀ : 0 ≤ R) (hΔ : 0 < Δ)
     (hc : GConvexOn X h gh) (hs : GSmoothOn X h gh L) {x q : M} (hB : ∀ a ∈ X, dist a x ≤ B)
-    (hq : IsProximalPoint X h γ x q) {u z : ℕ → M} (n : ℕ) (hinit : IsProjection X x (u 0)) :
+    (hq : IsProximalPoint X h γ x q) {u z : ℕ → M} (n : ℕ) (hinit : IsProjection X x (u 0)) : (
     let s := (L + zeta κmin B / γ)⁻¹
     IsPRGDRun X (proximalGrad gh γ x) s (n + 1) u z → (∀ k < n + 1, dist (u k) (z k) ≤ R) →
     Real.log (zeta κmin R / (2 * s) / (Δ / (78 * γ))) ≤ (s * γ⁻¹ / zeta κmin R) * n →
-    IsRiemaconProx X h γ Δ x q (u (n + 1)) := by
+    IsRiemaconProx X h γ Δ x q (u (n + 1))) := by
   intro s hrun hR hbudget
   let L' := L + zeta κmin B / γ
   have hL' : 0 < L' := add_pos_of_nonneg_of_pos hL (div_pos (zeta_pos _ hB₀) hγ)
