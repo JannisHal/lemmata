@@ -3919,9 +3919,11 @@ public import Lemmata.RiemannianGD.Proof.Composite
 public import Lemmata.RiemannianGD.Proof.Moreau
 public import Lemmata.RiemannianGD.Proof.ProxMethod
 public import Lemmata.RiemannianGD.Proof.ProxStep
+public import Lemmata.RiemannianGD.Proof.Reductions
 public import Lemmata.RiemannianGD.Proof.SaddleMethod
 public import Lemmata.RiemannianGD.Proof.Sequences
 public import Lemmata.RiemannianGD.Proof.Smooth
+public import Lemmata.RiemannianGD.Proof.SphereArc
 public import Lemmata.RiemannianGD.Proof.Step
 public import Lemmata.RiemannianGD.Proof.Subgradient
 public import Lemmata.RiemannianGD.Statement

@@ -12,6 +12,12 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-21
 
+- [Convergence and trade-offs in Riemannian gradient descent and Riemannian proximal point [formalization]](riemannian-gd-proximal-point/index.md)
+  now covers Proposition 30 on the Karcher mean, whose printed proof needs the uniqueness of
+  the minimizer, the reduction to strong convexity of Remark 13, and the example of
+  Remark 16: on the sphere the projection onto a short great-circle arc is not nonexpansive
+  and the Moreau envelope of the arc is not geodesically convex.
+
 - **New entry:** [Strong convexity of sets in Riemannian manifolds [formalization]](strongly-convex-sets-riemannian/index.md)
   formalizes arXiv:2312.03583: the equivalence of strong convexity and the scaling inequality
   in Hilbert spaces, four notions of strongly convex sets in geodesic spaces and their
