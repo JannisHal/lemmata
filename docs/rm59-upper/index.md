@@ -28,45 +28,66 @@ Together with the previous lower bound of @khoruzhii2026minrank, [](#lem-rm59-up
 
 @dougherty2022covering proved $28\le\rho(\mathrm{RM}(5,9),\mathrm{RM}(6,9))\le32$, where the relative covering radius restricts the maximum to the indicated outer code. @khoruzhii2026weight obtained the upper bound $32$ for the relative covering radius of $\mathrm{RM}(6,10)$ in $\mathrm{RM}(7,10)$. The matching lower bounds of @khoruzhii2026minrank determine both relative radii to be $32$.
 
-:::{table} Full covering radii $\rho(\mathrm{RM}(r,m))$ for $6\le m\le10$ and $1\le r\le6$. Intervals $[L,U]$ give lower and upper bounds. Updated from Table 1 of @gao2026numerical; each entry links to its source or derivation.
+:::{table} Full covering radii $\rho(\mathrm{RM}(r,m))$ for $6\le m\le10$ and $1\le r\le6$. Intervals $[L,U]$ give lower and upper bounds (LB and UB, respectively). Updated from Table 1 of @gao2026numerical; each entry links to its source or derivation.
 :label: tab-rm59-covering-radii
 
 | $m\backslash r$ | 1 | 2 | 3 | 4 | 5 | 6 |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 6 | [28](#rm59-table-bent) | [18](doi:10.1109/TIT.1981.1056364) | [8](doi:10.1137/0137032) | [2](#rm59-table-hamming) | [1](#rm59-table-parity) | [0](#rm59-table-full) |
 | 7 | [56](doi:10.1109/TIT.1980.1056187) | [40](doi:10.1016/j.disc.2019.111625) | [20](doi:10.1109/TIT.2023.3242966) | [8](doi:10.1137/0137032) | [2](#rm59-table-hamming) | [1](#rm59-table-parity) |
-| 8 | [120](#rm59-table-bent) | \[[88](#rm59-table-rm28), [91](#rm59-table-rm28)\] | [56](doi:10.48550/arXiv.2611.03186) | [26](doi:10.3934/amc.2023038) | [10](doi:10.1137/0137032) | [2](#rm59-table-hamming) |
-| 9 | [242](doi:10.48550/arXiv.2610.17871) | \[[196](doi:10.1109/ITW.2003.1216724), [211](#rm59-table-recursive-nine)\] | \[[112](#rm59-table-sphere), [147](#rm59-table-recursive-nine)\] | \[[59](#rm59-table-sphere), [82](#rm59-table-recursive-nine)\] | [32](#rm59-table-exact) | [10](doi:10.1137/0137032) |
-| 10 | [496](#rm59-table-bent) | \[[408](doi:10.48550/arXiv.2607.02365), [453](#rm59-table-recursive-ten)\] | \[[271](#rm59-table-sphere), [358](#rm59-table-recursive-ten)\] | \[[162](#rm59-table-sphere), [229](#rm59-table-recursive-ten)\] | \[[77](#rm59-table-sphere), [114](#rm59-table-recursive-ten)\] | [32](#rm59-table-rm610) |
+| 8 | [120](#rm59-table-bent) | [88](#rm59-table-rm28) | [56](doi:10.48550/arXiv.2611.03186) | [26](doi:10.3934/amc.2023038) | [10](doi:10.1137/0137032) | [2](#rm59-table-hamming) |
+| 9 | [242](doi:10.48550/arXiv.2610.17871) | \[[196](doi:10.1109/ITW.2003.1216724), [208](#rm59-table-recursive-nine)\] | \[[112](#rm59-table-sphere), [144](#rm59-table-recursive-nine)\] | \[[59](#rm59-table-sphere), [82](#rm59-table-recursive-nine)\] | [32](#rm59-table-exact) | [10](doi:10.1137/0137032) |
+| 10 | [496](#rm59-table-bent) | \[[408](doi:10.48550/arXiv.2607.02365), [450](#rm59-table-recursive-ten)\] | \[[271](#rm59-table-sphere), [352](#rm59-table-recursive-ten)\] | \[[162](#rm59-table-sphere), [226](#rm59-table-recursive-ten)\] | \[[77](#rm59-table-sphere), [114](#rm59-table-recursive-ten)\] | [32](#rm59-table-rm610) |
 
 :::
 
 :::{admonition} Sources and bounds
-:class: dropdown
+:class: dropdown rm59-bound-sources
+
+$\mathrm{RM}(m,m)$
 
 (rm59-table-full)=
 The code $\mathrm{RM}(m,m)$ contains all Boolean functions on $\mathbb F_2^m$, so its covering radius is $0$.
 
+$\mathrm{RM}(m-1,m)$
+
 (rm59-table-parity)=
 The code $\mathrm{RM}(m-1,m)$ consists of all words of even weight, so its covering radius is $1$. This is the parity-check code of @hamming1950error, Section 2.
+
+$\mathrm{RM}(m-2,m)$
 
 (rm59-table-hamming)=
 For $m\ge2$, the code $\mathrm{RM}(m-2,m)$ is the extended Hamming code [@hamming1950error, Sections 3–4]. Its parity-check matrix has columns $(1,x)$ for $x\in\mathbb F_2^m$. Every syndrome is a sum of at most two columns, and a syndrome $(0,y)$ with $y\ne0$ requires two, giving covering radius $2$.
 
+$\mathrm{RM}(1,m)$, even $m$
+
 (rm59-table-bent)=
 For even $m$, bent functions give $\rho(\mathrm{RM}(1,m))=2^{m-1}-2^{m/2-1}$ [@rothaus1976bent].
 
+$\mathrm{RM}(2,8)$
+
 (rm59-table-rm28)=
-The preprint of @hou2026second gives $88\le\rho(\mathrm{RM}(2,8))\le91$.
+The previous bounds $88\le\rho(\mathrm{RM}(2,8))\le91$ are due to @hou2026second. The exact value $88$ follows from the [subsequent work](#rm59-related-results).
+
+$\mathrm{RM}(6,10)$
+
+(rm59-table-rm610)=
+The exact value $32$ follows from the [subsequent work](#rm59-related-results).
+
+$m=9,10$, LB
 
 (rm59-table-sphere)=
 The sphere-covering bound can be applied separately to even and odd words, since every codeword has even weight for $r<m$. With $N=2^m$ and $k=\sum_{i=0}^r\binom mi$, each parity must satisfy $\sum_{0\le j\le t,\ j\equiv\varepsilon\pmod2}\binom Nj\ge2^{N-k-1}$ for $\varepsilon=0,1$. The least admissible $t$ gives the lower bounds $112$, $59$, $271$, $162$, and $77$ for $(r,m)=(3,9),(4,9),(3,10),(4,10),(5,10)$, respectively.
 
+$m=9$, UB
+
 (rm59-table-recursive-nine)=
-The standard recurrence $\rho(\mathrm{RM}(r,m))\le\rho(\mathrm{RM}(r-1,m-1))+\rho(\mathrm{RM}(r,m-1))$ gives the nine-variable upper bounds $211=91+120$, $147=91+56$, and $82=56+26$, using the results of @hou2026second, @rothaus1976bent, @zhao2026covering, and @gillot2024covering.
+The standard recurrence $\rho(\mathrm{RM}(r,m))\le\rho(\mathrm{RM}(r-1,m-1))+\rho(\mathrm{RM}(r,m-1))$ gives the nine-variable upper bounds $208=88+120$, $144=88+56$, and $82=56+26$, using the [subsequent result](#rm59-related-results) for $\mathrm{RM}(2,8)$ and the results of @rothaus1976bent, @zhao2026covering, and @gillot2024covering.
+
+$m=10$, UB
 
 (rm59-table-recursive-ten)=
-Applying the same recurrence in ten variables gives $453=211+242$, $358=147+211$, $229=82+147$, and $114=32+82$. The first uses the first-order radius from @wang2026firstorder, and the last uses [](#lem-rm59-upper-bound).
+Applying the same recurrence in ten variables gives $450=208+242$, $352=144+208$, $226=82+144$, and $114=32+82$. The first uses the first-order radius from @wang2026firstorder, and the last uses [](#lem-rm59-upper-bound).
 
 :::
 
@@ -141,8 +162,8 @@ If $|S|$ is even, toggle the value of $f$ at any point and apply the odd case. T
 
 ::::
 
-(rm59-table-rm610)=
-These methods were later extended to show that the full covering radius of $\mathrm{RM}(6,10)$ is $32$. The proof and verification code can be found [here](https://khoruzhii.com/finite-problems#covering-radius-heading).
+(rm59-related-results)=
+Subsequent work using related methods established $\rho(\mathrm{RM}(2,8))=88$ and $\rho(\mathrm{RM}(6,10))=32$. The proofs and verification code can be found [here](https://khoruzhii.com/finite-problems#covering-radius-heading).
 
 ```{literalinclude} ../../lean/Lemmata/RM59/Main.lean
 :language: lean
