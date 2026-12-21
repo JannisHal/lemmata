@@ -3914,6 +3914,7 @@ public import Lemmata.RiemannianAcceleration.Statement
 public import Lemmata.RiemannianGD.Defs
 public import Lemmata.RiemannianGD.Main
 public import Lemmata.RiemannianGD.Proof.Bounded
+public import Lemmata.RiemannianGD.Proof.Compact
 public import Lemmata.RiemannianGD.Proof.Complexity
 public import Lemmata.RiemannianGD.Proof.Composite
 public import Lemmata.RiemannianGD.Proof.Moreau
@@ -3985,6 +3986,7 @@ public import Lemmata.RiemannianMinMax.WeakCouplingDefs
 public import Lemmata.RiemannianOptimism.Defs
 public import Lemmata.RiemannianOptimism.Main
 public import Lemmata.RiemannianOptimism.ProjectedDefs
+public import Lemmata.RiemannianOptimism.Proof.Compact
 public import Lemmata.RiemannianOptimism.Proof.Composite
 public import Lemmata.RiemannianOptimism.Proof.DomainExamples
 public import Lemmata.RiemannianOptimism.Proof.Inexact

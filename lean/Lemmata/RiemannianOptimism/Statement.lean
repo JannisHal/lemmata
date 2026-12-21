@@ -993,4 +993,18 @@ def RIODAUnconstrainedHyperbolicSpace : Prop :=
             f xs (geodesicAverage (fun _ => 1) b t)) ≤
           4 * L * (dist (x 0) xs ^ 2 + dist (y 0) ys ^ 2)
 
+/-- **Saddle points exist on compact sets.** Let `X` and `Y` be compact and geodesically convex
+with points `x₀ ∈ X` and `y₀ ∈ Y`, and let `f` be convex-concave on `X × Y` with partial
+gradients `gx`, `gy` and modulus `μ ≥ 0`, lower semicontinuous in `x` on `X` and upper
+semicontinuous in `y` on `Y`. Then `f` has a saddle point on `X × Y`. -/
+def SaddleExists : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] {N : Type u'} [MetricSpace N]
+    {S : N → Type v'} [∀ x, NormedAddCommGroup (S x)] [∀ x, InnerProductSpace ℝ (S x)]
+    [GeodesicSpace N S] (X : Set M) (Y : Set N) (f : M → N → ℝ) (gx : ∀ x : M, N → T x)
+    (gy : M → ∀ y : N, S y) (μ : ℝ) (x₀ : M) (y₀ : N), GConvexSet X → GConvexSet Y →
+    IsCompact X → IsCompact Y → x₀ ∈ X → y₀ ∈ Y → 0 ≤ μ → StronglyConvexConcaveOn X Y f gx gy μ →
+    (∀ y ∈ Y, LowerSemicontinuousOn (fun x => f x y) X) →
+    (∀ x ∈ X, UpperSemicontinuousOn (f x) Y) → ∃ xs ys, IsSaddlePointOn X Y f xs ys
+
 end Lemmata.RiemannianOptimism

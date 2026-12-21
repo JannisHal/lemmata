@@ -2538,6 +2538,30 @@ The two spaces may have different curvatures and dimensions.
   function is $L$-smooth on the ball; the paper uses both under the name of smoothness.
 :::
 
+## Existence on compact sets
+
+The theorems take saddle points, proximal points, composite steps and projections as given
+points with their defining properties. The paper works with compact geodesically convex sets,
+and there these points exist. Proximal points, projections and composite steps exist by
+[](#prop-riemannian-gd-proximal-point-proximal-exists),
+[](#prop-riemannian-gd-proximal-point-projection-exists) and
+[](#prop-riemannian-gd-proximal-point-composite-exists). Saddle points exist by the geodesic
+Sion theorem ([](#cor-riemannian-min-max-acceleration-sion-convex-concave)).
+
+```{prf:proposition} Saddle points on compact sets
+:label: prop-riemannian-implicit-optimism-saddle-exists
+:nonumber:
+
+Let $X$ and $Y$ be compact, nonempty and geodesically convex, and let $f$ be convex-concave
+on $X \times Y$ with partial gradients $g_x$, $g_y$ and modulus $\mu \ge 0$. Let $f$ be
+lower semicontinuous in $x$ on $X$ and upper semicontinuous in $y$ on $Y$. Then $f$ has a
+saddle point on $X \times Y$.
+```
+
+The first-order inequalities give convexity along geodesics, which is the hypothesis of the
+Sion theorem. So on compact sets the saddle point in Theorem 3 is not an additional
+assumption.
+
 ## Coverage
 
 Covered: Algorithm 1 as a relation, Theorem 1 and Theorem 7 with the precision of the
@@ -2562,9 +2586,13 @@ Proposition 22 is in
 and Propositions 10, 12, 14 and 18, Facts 15 and 19 and Corollary 16 are in the
 [core](../riemannian-optimization-core/index.md), in the forms stated there.
 
-Not covered: existence of saddle points or of general composite steps, general proximal
-attainment outside the local solver's hypotheses, construction of projection oracles,
-finite-precision computation, and the experiments.
+On compact sets, saddle points exist
+([](#prop-riemannian-implicit-optimism-saddle-exists)), and so do proximal points,
+composite steps and projections.
+
+Not covered: existence of composite steps and proximal points on sets that are not compact,
+outside the local solver's hypotheses; computation of projections; finite-precision
+computation; and the experiments.
 
 ## The formal statements at a glance
 

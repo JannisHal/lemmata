@@ -9,6 +9,7 @@ public import Lemmata.RiemannianGD.Proof.Moreau
 public import Lemmata.RiemannianGD.Proof.Composite
 public import Lemmata.RiemannianGD.Proof.Reductions
 public import Lemmata.RiemannianGD.Proof.SphereArc
+public import Lemmata.RiemannianGD.Proof.Compact
 
 @[expose] public section
 
@@ -249,6 +250,14 @@ theorem karcher_mean : KarcherMean := fun _ _ _ _ _ _ _ hU hL hκ hX hn hy hmin 
 
 theorem sphere_arc_prox : SphereArcProx := fun e₁ e₂ e₃ h1 h2 h3 h12 h13 h23 =>
   sphere_arc_prox_aux e₁ e₂ e₃ h1 h2 h3 h12 h13 h23
+
+theorem proximal_exists_thm : ProximalExists :=
+  fun _ _ _ z hX hne hh => proximal_exists hX hne hh _ z
+
+theorem projection_exists_thm : ProjectionExists := fun _ x hX hne => projection_exists hX hne x
+
+theorem composite_exists_thm : CompositeExists :=
+  fun _ _ gf _ L x hL hκ hX hne hg => composite_exists hL hκ hX hne gf hg L x
 -- DOCS_END_MAIN
 
 end Lemmata.RiemannianGD

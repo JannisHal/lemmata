@@ -1319,6 +1319,41 @@ $\zeta_D$, which is less than $2$ only for small $D$. So the theorem on gradient
 this entry applies to the envelope only then, and the results on the proximal point method are
 proved directly above.
 
+## Existence on compact sets
+
+The methods above take proximal points, projections and composite steps as given points with
+their defining properties. On a compact set these points exist. For proximal points and
+projections, lower semicontinuity of the objective suffices.
+
+```{prf:proposition} Proximal points on compact sets
+:label: prop-riemannian-gd-proximal-point-proximal-exists
+:nonumber:
+
+Let $X$ be compact and nonempty and let $h$ be lower semicontinuous on $X$. For every $\eta$
+and every point $z$, the function $h$ has a proximal point of $z$ on $X$.
+```
+
+```{prf:proposition} Projections on compact sets
+:label: prop-riemannian-gd-proximal-point-projection-exists
+:nonumber:
+
+Every point has a metric projection onto a compact nonempty set.
+```
+
+The objective of a composite step also contains the linear term
+$\langle g(x), \log_x y\rangle$. In nonpositive curvature the logarithm $\log_x$ is
+$1$-Lipschitz ([](#prop-riemannian-optimization-core-logmap-nonexpansive)), so this term is
+continuous in $y$.
+
+```{prf:proposition} Composite steps on compact sets
+:label: prop-riemannian-gd-proximal-point-composite-exists
+:nonumber:
+
+Let the lower cosine inequality hold for some $\kappa \le 0$, let $X$ be compact and nonempty
+and let $h$ be lower semicontinuous on $X$. For every point $x$, every field $g$ and every $L$
+there is a step of the composite method from $x$.
+```
+
 ## Examples and reductions
 
 **The reduction of Remark 13.** If a bound $R \ge d(x_0, x^\ast)$ is known, a convex problem
@@ -1544,14 +1579,15 @@ hyperbolic spaces these are proved in
 Proposition 2 is also stated for hyperbolic space itself
 ([](#cor-riemannian-gd-proximal-point-hyperbolic-space)). The reduction of Remark 13,
 Proposition 30 on the Karcher mean, and the example of Remark 16 on the sphere of
-[Spaces of constant curvature](../constant-curvature-spaces/index.md) are covered as well.
+[Spaces of constant curvature](../constant-curvature-spaces/index.md) are covered as well, and
+so is the existence of proximal points, projections and composite steps on compact sets.
 
 Not covered: the second half of Proposition 8 (projected gradient descent on Hadamard
 manifolds) and Proposition 9 (gradient descent ascent for min-max problems), which rest on
 rates proved in other papers; the existence of the minimizers in the composite method and in
-the proximal problem; Lemma 10 in positive curvature and the version of Danskin's theorem
-behind it (Proposition 31); and Proposition 19, which the paper obtains by differentiating the
-optimality condition.
+the proximal problem on sets that are not compact; Lemma 10 in positive curvature and the
+version of Danskin's theorem behind it (Proposition 31); and Proposition 19, which the paper
+obtains by differentiating the optimality condition.
 
 ## The formal statements at a glance
 

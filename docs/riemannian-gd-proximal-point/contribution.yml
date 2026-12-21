@@ -276,3 +276,15 @@ exports:
     kind: theorem
     page: index.md
     label: prop-riemannian-gd-proximal-point-sphere-arc
+  - name: Lemmata.RiemannianGD.proximal_exists_thm
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-proximal-exists
+  - name: Lemmata.RiemannianGD.projection_exists_thm
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-projection-exists
+  - name: Lemmata.RiemannianGD.composite_exists_thm
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-composite-exists
