@@ -10,6 +10,7 @@ public import Lemmata.ConstantCurvature.Main
 namespace Lemmata.RiemannianAcceleration
 
 open Lemmata.Riemannian Lemmata.ConstantCurvature
+open scoped RealInnerProductSpace
 
 universe u v
 
@@ -92,5 +93,131 @@ def BoostedRiemacon : Prop :=
       ∀ (L ε : ℝ), 0 < L → 0 < ε → f (x 0) - f p ≤ L * R ^ 2 / 2 →
         ε' ≤ D * ε / (8 * R) → Real.log (L * R ^ 2 / ε) ≤ (D / (4 * R)) * N →
         f (x N) - f p ≤ ε
+
+/-! ### Gradient methods of the appendices -/
+
+/-- **Proposition 14, the projection onto a ball.** For `0 ≤ r < d(x, y)`, the point
+`γ_{xy}(r / d(x, y))` of the geodesic from `x` to `y` is a metric projection of `y` onto the
+closed ball of radius `r` around `x`. -/
+def BallProjection : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (x y : M) (r : ℝ), 0 ≤ r →
+    r < dist x y → IsProjection (Metric.closedBall x r) y (geodesic x y (r / dist x y))
+
+/-- **Proposition 15, one step of metric-projected gradient descent, with the corrected rate.**
+Let the upper cosine inequality hold for `κmin` and the lower one for some `κmax ≤ 0`, let `X`
+be geodesically convex, `ζ = ζ_D < 2` and `η = (2 - ζ)/L`. Let `x* ∈ X` with `d(x, x*) ≤ D`,
+let `x̃` be the step `log_x x̃ = -η ∇f(x)` with `f(x*) ≤ f(x̃)`, the smoothness inequality from
+`x` to `x̃` and the strong convexity inequality from `x` to `x*`, and let `x'` be a metric
+projection of `x̃` onto `X`. Then `d(x', x*)² ≤ (1 - μ (2 - ζ) / L) d(x, x*)²`. -/
+def ProjectedGradientStep : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (κmin κmax : ℝ) (X : Set M)
+    (f : M → ℝ) (g : ∀ x, T x) (L μ D : ℝ) (x xt x' xs : M), CosineUpper M κmin →
+    CosineLower M κmax → κmax ≤ 0 → GConvexSet X → 0 < L → Lemmata.Riemannian.zeta κmin D < 2 →
+    xs ∈ X → dist x xs ≤ D → logMap x xt = -(((2 - Lemmata.Riemannian.zeta κmin D) / L) • g x) →
+    f xs ≤ f xt → f xt ≤ f x + ⟪g x, logMap x xt⟫ + L / 2 * dist x xt ^ 2 →
+    f x + ⟪g x, logMap x xs⟫ + μ / 2 * dist x xs ^ 2 ≤ f xs → IsProjection X xt x' →
+      dist x' xs ^ 2 ≤ (1 - μ * (2 - Lemmata.Riemannian.zeta κmin D) / L) * dist x xs ^ 2
+
+/-- **The rate printed in Proposition 15 is wrong.** On the real line, `f(x) = x² / 2` with the
+gradient `x` is `1`-smooth and `1`-strongly convex, `ζ_2 = 1` in curvature `0`, and the ball
+of radius `1` around the initial point `1` contains the minimizer `0`. The step with
+`η = (2 - ζ_2)/1` goes from `1` to `0`, which is its own projection, while the printed factor
+gives `d(x₁, x*)² ≤ (1 - 2 μ (2 - ζ)/L) d(x₀, x*)² = -1`. -/
+def PrintedProjectedRateFails : Prop :=
+  GSmoothOn Set.univ (fun x : ℝ => x ^ 2 / 2) (fun x => x) 1 ∧
+  StronglyGConvexOn Set.univ (fun x : ℝ => x ^ 2 / 2) (fun x => x) 1 ∧
+  Lemmata.Riemannian.zeta 0 2 = 1 ∧ (0 : ℝ) ∈ Metric.closedBall (1 : ℝ) (2 / 2) ∧
+  logMap (1 : ℝ) 0 = -(((2 - Lemmata.Riemannian.zeta 0 2) / 1) • (1 : ℝ)) ∧
+  IsProjection (Metric.closedBall (1 : ℝ) (2 / 2)) 0 0 ∧
+  ¬(dist (0 : ℝ) 0 ^ 2 ≤ (1 - 2 * 1 * (2 - Lemmata.Riemannian.zeta 0 2) / 1) * dist (1 : ℝ) 0 ^ 2)
+
+/-- **Theorem 16, gradient descent with the step `1 / L`.** If every step satisfies the
+smoothness inequality, `f` is convex from each iterate towards `x*`, `f(x*)` is at most the
+values of the iterates and `d(x_t, x*) ≤ R` for `t < N`, then
+`f(x_N) - f(x*) ≤ 2 L R² / N`. -/
+def GradientDescentSublinear : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (f : M → ℝ) (g : ∀ x, T x)
+    (L R : ℝ) (xs : M) (x : ℕ → M) (N : ℕ), 0 < L → 0 ≤ R → 0 < N →
+    (∀ t < N, logMap (x t) (x (t + 1)) = -((1 / L) • g (x t))) →
+    (∀ t < N, f (x (t + 1)) ≤
+      f (x t) + ⟪g (x t), logMap (x t) (x (t + 1))⟫ + L / 2 * dist (x t) (x (t + 1)) ^ 2) →
+    (∀ t < N, f (x t) + ⟪g (x t), logMap (x t) xs⟫ ≤ f xs) → (∀ t ≤ N, f xs ≤ f (x t)) →
+    (∀ t < N, dist (x t) xs ≤ R) → f (x N) - f xs ≤ 2 * L * R ^ 2 / N
+
+/-- **Proposition 17, with the rate `1 - μ / L`.** Let `X` be geodesically convex and `f`
+`L`-smooth and `μ`-strongly convex on `X`, `0 ≤ μ ≤ L`. If `x' ∈ X` minimizes the smoothness
+model `⟪∇f(x), log_x y⟫ + (L/2) d(x, y)²` over `y ∈ X`, then
+`f(x') - f(x*) ≤ (1 - μ / L) (f(x) - f(x*))` for every `x* ∈ X`. -/
+def ModelStep : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (X : Set M) (f : M → ℝ)
+    (g : ∀ x, T x) (L μ : ℝ) (x x' xs : M), GConvexSet X → 0 < L → 0 ≤ μ → μ ≤ L →
+    GSmoothOn X f g L → StronglyGConvexOn X f g μ → x ∈ X → xs ∈ X →
+    (x' ∈ X ∧ ∀ y ∈ X, ⟪g x, logMap x x'⟫ + L / 2 * dist x x' ^ 2 ≤
+      ⟪g x, logMap x y⟫ + L / 2 * dist x y ^ 2) →
+      f x' - f xs ≤ (1 - μ / L) * (f x - f xs)
+
+/-- **Lemma 18, the warm start.** Let the upper cosine inequality hold for `κmin` and the lower
+one for some `κmax ≤ 0`, let `X` be geodesically convex and `h` convex and `L'`-smooth on `X`.
+Let `x'` be a metric projection of `x` onto `X`, `x⁺` the step `log_{x'} x⁺ = -∇h(x') / L'` and
+`p₀` a metric projection of `x⁺` onto `X`. For every `p ∈ X`,
+`h(p₀) - h(p) ≤ (ζ_{d(x', x⁺)} L' / 2) d(x', p)²` and `d(x', p) ≤ d(x, p)`. -/
+def WarmStart : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (κmin κmax : ℝ) (X : Set M)
+    (h : M → ℝ) (gh : ∀ x, T x) (L' : ℝ) (x x' xp p₀ p : M), CosineUpper M κmin →
+    CosineLower M κmax → κmax ≤ 0 → GConvexSet X → 0 < L' → GSmoothOn X h gh L' →
+    GConvexOn X h gh → IsProjection X x x' → logMap x' xp = -((1 / L') • gh x') →
+    IsProjection X xp p₀ → p ∈ X →
+      h p₀ - h p ≤ Lemmata.Riemannian.zeta κmin (dist x' xp) * L' / 2 * dist x' p ^ 2 ∧
+        dist x' p ≤ dist x p
+
+/-- **The subroutine of Remark 20.** Under the hypotheses of the warm start, with `h` also
+`μ'`-strongly convex on `X`, `0 ≤ μ' ≤ L'`, start at the warm start `p₀` and iterate the model
+step of Proposition 17. For every `y* ∈ X`, after `n` steps
+`h(pₙ) - h(y*) ≤ (1 - μ'/L')ⁿ (ζ_{d(x', x⁺)} L' / 2) d(x, y*)²`. -/
+def SubroutineRate : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (κmin κmax : ℝ) (X : Set M)
+    (h : M → ℝ) (gh : ∀ x, T x) (L' μ' : ℝ) (x x' xp ys : M) (pk : ℕ → M),
+    CosineUpper M κmin → CosineLower M κmax → κmax ≤ 0 → GConvexSet X → 0 < L' → 0 ≤ μ' →
+    μ' ≤ L' → GSmoothOn X h gh L' → StronglyGConvexOn X h gh μ' → IsProjection X x x' →
+    logMap x' xp = -((1 / L') • gh x') → ys ∈ X → IsProjection X xp (pk 0) →
+    (∀ k, pk (k + 1) ∈ X ∧ ∀ y ∈ X, ⟪gh (pk k), logMap (pk k) (pk (k + 1))⟫ +
+      L' / 2 * dist (pk k) (pk (k + 1)) ^ 2 ≤ ⟪gh (pk k), logMap (pk k) y⟫ +
+        L' / 2 * dist (pk k) y ^ 2) →
+    ∀ n : ℕ, h (pk n) - h ys ≤
+      (1 - μ' / L') ^ n * (Lemmata.Riemannian.zeta κmin (dist x' xp) * L' / 2 * dist x ys ^ 2)
+
+/-- **Remark 20 and Algorithm 3 for the proximal subproblem.** Let the upper cosine inequality
+hold for `κmin` and the lower one for some `κmax ≤ 0`, let `X` be geodesically convex and
+contained in the ball of radius `2D` around `x_k`, and let `f` be convex and `L`-smooth on `X`.
+With `λ = ζ_{2D} / L` the subproblem is `h(y) = f(y) + d(y, x_k)² / (2λ)`. Run the warm start
+and the model steps of Algorithm 3 with `L' = 2L`. For every `c > 0` and `y* ∈ X`, after
+`n ≥ 2 ζ_{2D} log(ζ_{D'} L / c)` steps, where `D' = d(x', x⁺)`,
+`h(pₙ) - h(y*) ≤ c d(x_k, y*)²`. -/
+def ProxSubroutine : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (κmin κmax : ℝ) (X : Set M)
+    (f : M → ℝ) (gf : ∀ x, T x) (L D c : ℝ) (xk x' xp ys : M) (pk : ℕ → M) (n : ℕ),
+    CosineUpper M κmin → CosineLower M κmax → κmax ≤ 0 → GConvexSet X → 0 < L → 0 < c →
+    GSmoothOn X f gf L → StronglyGConvexOn X f gf 0 → X ⊆ Metric.closedBall xk (2 * D) →
+    IsProjection X xk x' →
+    logMap x' xp = -((1 / (2 * L)) •
+      (gf x' + (L / Lemmata.Riemannian.zeta κmin (2 * D)) • -logMap x' xk)) →
+    ys ∈ X → IsProjection X xp (pk 0) →
+    (∀ k, pk (k + 1) ∈ X ∧ ∀ y ∈ X,
+      ⟪gf (pk k) + (L / Lemmata.Riemannian.zeta κmin (2 * D)) • -logMap (pk k) xk,
+          logMap (pk k) (pk (k + 1))⟫ + 2 * L / 2 * dist (pk k) (pk (k + 1)) ^ 2 ≤
+        ⟪gf (pk k) + (L / Lemmata.Riemannian.zeta κmin (2 * D)) • -logMap (pk k) xk,
+          logMap (pk k) y⟫ + 2 * L / 2 * dist (pk k) y ^ 2) →
+    2 * Lemmata.Riemannian.zeta κmin (2 * D) *
+        Real.log (Lemmata.Riemannian.zeta κmin (dist x' xp) * L / c) ≤ n →
+      (f (pk n) + L / Lemmata.Riemannian.zeta κmin (2 * D) * (dist (pk n) xk ^ 2 / 2)) -
+          (f ys + L / Lemmata.Riemannian.zeta κmin (2 * D) * (dist ys xk ^ 2 / 2)) ≤
+        c * dist xk ys ^ 2
 
 end Lemmata.RiemannianAcceleration

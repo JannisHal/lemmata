@@ -8,8 +8,10 @@ arxiv: "2211.14645"
 note: >-
   Formalizes Riemacon (Algorithm 1), its Lyapunov inequality (Proposition 3), and its rates
   (Theorem 4) of @martinezrubio2023accelerated. It also formalizes the outer loop of Algorithm 2
-  (Proposition 11 and the accuracy part of Theorem 6), conditional on accurate ball solves.
-  Numbers refer to the arXiv version.
+  (Proposition 11 and the accuracy part of Theorem 6), conditional on accurate ball solves, and
+  the gradient methods of the appendix (Propositions 14, 15 and 17, Theorem 16, Lemma 18 and
+  Remark 20), with the rates of Propositions 15 and 17 corrected. Numbers refer to the arXiv
+  version.
 abstract: >-
   Riemacon accelerates proximal optimization of a geodesically convex function on a set of
   diameter $D$. It combines an inexact proximal step with a clipped tangent-space mirror step.
@@ -24,6 +26,11 @@ abstract: >-
   exist for continuous objectives on compact sets in spaces with an exponential map. For the
   outer loop of boosted Riemacon, given sufficiently accurate ball solves, the centers stay
   within $2R$ and the objective contracts with factor $1-D/(4R)$ up to an explicit error floor.
+  For the subproblems, metric-projected gradient descent contracts the squared distance by
+  $1-\mu(2-\zeta_D)/L$; the printed factor $1-2\mu(2-\zeta_D)/L$ fails on the real line.
+  Minimizing the smoothness model over the set gives the factor $1-\mu/L$, and after the warm
+  start a proximal subproblem of Riemacon is solved to relative accuracy $c$ in
+  $2\zeta_{2D}\log(\zeta_{D'}L/c)$ steps.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -132,3 +139,35 @@ exports:
     kind: theorem
     page: index.md
     label: lem-riemannian-acceleration-prox-regularized-accuracy
+  - name: Lemmata.RiemannianAcceleration.ball_projection_thm
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-acceleration-prox-ball-projection
+  - name: Lemmata.RiemannianAcceleration.projected_gradient_step
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-acceleration-prox-projected-gd
+  - name: Lemmata.RiemannianAcceleration.printed_projected_rate_fails
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-acceleration-prox-projected-gd-printed
+  - name: Lemmata.RiemannianAcceleration.gradient_descent_sublinear
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-acceleration-prox-gd-sublinear
+  - name: Lemmata.RiemannianAcceleration.model_step_rate
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-acceleration-prox-model-step
+  - name: Lemmata.RiemannianAcceleration.warm_start_thm
+    kind: theorem
+    page: index.md
+    label: lem-riemannian-acceleration-prox-subroutine-warm-start
+  - name: Lemmata.RiemannianAcceleration.subroutine_rate_thm
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-acceleration-prox-subroutine
+  - name: Lemmata.RiemannianAcceleration.prox_subroutine_count
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-acceleration-prox-prox-subroutine

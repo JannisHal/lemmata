@@ -4,6 +4,7 @@ public import Lemmata.RiemannianAcceleration.Statement
 public import Lemmata.RiemannianAcceleration.Proof.Lyapunov
 public import Lemmata.RiemannianAcceleration.Proof.Boosted
 public import Lemmata.RiemannianAcceleration.Proof.Existence
+public import Lemmata.RiemannianAcceleration.Proof.Appendix
 
 @[expose] public section
 
@@ -49,10 +50,38 @@ theorem boosted_riemacon : BoostedRiemacon := by
 
 /-- A safe explicit small-ball diameter and the curvature dependence of the outer budget. -/
 theorem riemacon_ball_diameter {κ R : ℝ} (hκ : κ ≤ 0) (hR : 0 < R) :
-    let D := riemaconBallDiameter κ R
+    (let D := riemaconBallDiameter κ R
     0 < D ∧ D ≤ 2 * R ∧ 46 * R * -κ * D * Lemmata.Riemannian.zeta κ D ≤ 1 ∧
-      R / D ≤ 101 * Lemmata.Riemannian.zeta κ R ^ 2 :=
+      R / D ≤ 101 * Lemmata.Riemannian.zeta κ R ^ 2) :=
   riemacon_ball_diameter_aux hκ hR
+
+theorem ball_projection_thm : BallProjection := fun _ _ _ hr hry => ball_projection hr hry
+
+theorem projected_gradient_step : ProjectedGradientStep :=
+  fun _ _ _ _ _ _ _ _ _ _ _ _ hU hL hκ hX hL0 hζ hxs hD hstep hmin hsm hsc hp =>
+    proj_rgd_step hU hL hκ hX hL0 hζ hxs hD hstep hmin hsm hsc hp
+
+theorem printed_projected_rate_fails : PrintedProjectedRateFails := printed_proj_rgd_fails
+
+theorem gradient_descent_sublinear : GradientDescentSublinear :=
+  fun _ _ _ _ _ _ _ hL hR hN hstep hsm hcvx hmin hdist =>
+    rgd_sublinear hL hR hN hstep hsm hcvx hmin hdist
+
+theorem model_step_rate : ModelStep :=
+  fun _ _ _ _ _ _ _ _ hX hL hμ hμL hsm hsc hx hxs hstep =>
+    model_step hX hL hμ hμL hsm hsc hx hxs hstep
+
+theorem warm_start_thm : WarmStart :=
+  fun _ _ _ _ _ _ _ _ _ _ _ hU hL hκ hX hL' hsm hcvx hx' hstep hp₀ hp =>
+    warm_start hU hL hκ hX hL' hsm hcvx hx' hstep hp₀ hp
+
+theorem subroutine_rate_thm : SubroutineRate :=
+  fun _ _ _ _ _ _ _ _ _ _ _ _ hU hL hκ hX hL' hμ' hμL hsm hsc hx' hstep hys hp₀ hrun n =>
+    subroutine_rate hU hL hκ hX hL' hμ' hμL hsm hsc hx' hstep hys hp₀ hrun n
+
+theorem prox_subroutine_count : ProxSubroutine :=
+  fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ hU hL hκ hX hL0 hc hsm hcvx hXD hx' hstep hys hp₀ hrun hn =>
+    prox_subroutine hU hL hκ hX hL0 hc hsm hcvx hXD hx' hstep hys hp₀ hrun hn
 -- DOCS_END_MAIN
 
 end Lemmata.RiemannianAcceleration
