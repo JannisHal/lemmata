@@ -78,7 +78,7 @@ Degree seven was the smallest $n$ for which $\mu_2(n)$ was unknown. The previous
 
 | $n$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| LB | [3](#gf128-table-lb2) | [6](#gf128-table-lb3) | [9](#gf128-table-lb4) | [13](#gf128-table-lb5) | [15](#gf128-table-lb6) | [21\*](#thm-gf128-rank) | [20](#gf128-table-lb8) | [26](#gf128-table-lb9) | [28](#gf128-table-lb10) | [31](#gf128-table-lb11) | [34](#gf128-table-lb12) |
+| LB | [3](#gf128-table-lb2) | [6](#gf128-table-lb3) | [9](#gf128-table-lb4) | [13](#gf128-table-lb5) | [15](#gf128-table-lb6) | [21\*](#thm-gf128-rank) | [24](#gf128-table-lb8) | [26](#gf128-table-lb9) | [28](#gf128-table-lb10) | [31](#gf128-table-lb11) | [34](#gf128-table-lb12) |
 | UB | [3](#gf128-table-ub2) | [6](#gf128-table-ub3) | [9](#gf128-table-ub4) | [13](#gf128-table-ub5) | [15](#gf128-table-ub6) | [21\*](#thm-gf128-rank) | [24](#gf128-table-ub8) | [30](#gf128-table-ub9) | [33](#gf128-table-ub10) | [39](#gf128-table-ub11) | [42](#gf128-table-ub12) |
 
 :::
@@ -139,7 +139,7 @@ Five products in $\mathrm{GF}(2^2)$ cost $5\cdot3$ binary products [@chudnovsky1
 n = 8, LB
 
 (gf128-table-lb8)=
-The residual code bound excludes a [binary $[19,8,8]$ code](https://www.codetables.de/BKLC/BKLC.php?q=2&n=19&k=8).
+The [proof and verification code](https://khoruzhii.com/finite-problems#rank-heading) establish the lower bound of 24.
 
 n = 8, UB
 
