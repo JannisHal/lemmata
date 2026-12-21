@@ -14,7 +14,8 @@ note: >-
   Lemma 37), value, gap and sensitivity bounds (Lemmas 11, 36 and 40), and weak proximal
   stationarity (Theorem 34). The RAMMA and RAMMA-WC guarantees (Theorems 10 and 13,
   Lemmas 29–31) use corrected shifts and tolerances and include end-to-end oracle counts.
-  Numbering follows arXiv v2.
+  Projected descent also implements the inexact proximal point method of
+  @martinezrubio2024convergence (its Proposition 8). Numbering follows arXiv v2.
 abstract: >-
   Compact anchor levels give an attained saddle on a product of geodesic spaces without
   requiring compact domains. The entry bounds best-response sensitivity and relates
@@ -645,3 +646,7 @@ exports:
     kind: theorem
     page: index.md
     label: cor-riemannian-min-max-acceleration-regularized-rate
+  - name: Lemmata.RiemannianMinMax.prgd_implements_prox
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-min-max-acceleration-prgd-implements
