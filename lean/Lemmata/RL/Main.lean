@@ -8,6 +8,9 @@ public import Lemmata.RL.Adaptive
 public import Lemmata.RL.Stationarity
 public import Lemmata.RL.Approximation
 public import Lemmata.RL.Residual
+public import Lemmata.RL.Softmax
+public import Lemmata.RL.ProjectedPG
+public import Lemmata.RL.NPG
 
 @[expose] public section
 

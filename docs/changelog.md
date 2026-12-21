@@ -12,6 +12,14 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-21
 
+- [Reinforcement learning: the core](reinforcement-learning-core/index.md) now covers
+  policy gradients. For randomized policies it proves the performance difference lemma
+  and the policy gradient theorem for every differentiable parametrization, with the
+  softmax gradient $D^\pi(s)\pi(s,a)A^\pi(s,a)$. The expected cost is smooth with an
+  explicit constant and gradient dominated, so stationary policies are optimal. Projected
+  policy gradient descent reaches $\varepsilon$-optimal policies at the rate $O(1/\sqrt T)$, and
+  the natural policy gradient method at the dimension-free rate $O(\log|A|/T)$.
+
 - [Strong convexity of sets in Riemannian manifolds [formalization]](strongly-convex-sets-riemannian/index.md)
   now covers Theorem 9.1 in all cases. On the sphere this includes the degenerate case where $v$ is
   a multiple of $\log_x x_0$, where the minimum lies on the line through $x$ and $x_0$. In
