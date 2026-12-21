@@ -61,20 +61,10 @@ lemma sampleTarget_sub_bellmanQ (q : QTable S A) (i : S × A) (next : S) :
 /-- A uniform norm-relative bound on the centered target at each possible next state. -/
 theorem abs_centeredTarget_le (q : QTable S A) (i : S × A) (next : S) :
     |M.sampleTarget U q i next - M.bellmanQ U q i| ≤ 2 * M.discount * ‖q‖ := by
-  let v := greedyValues q
-  have hv : |v next| ≤ ‖q‖ :=
-    (by simpa only [Real.norm_eq_abs] using norm_le_pi_norm v next : |v next| ≤ ‖v‖).trans
-      (norm_greedyValues_le q)
-  have hm := abs_rowDot_le (M.nominal i) v
-  rw [rowL1_eq_one (M.nominal_prob i), one_mul] at hm
-  have hdiff : |v next - rowDot (M.nominal i) v| ≤ ‖q‖ + ‖q‖ := by
-    apply (show |v next - rowDot (M.nominal i) v| ≤ |v next| + |rowDot (M.nominal i) v| from
-      by simpa only [sub_eq_add_neg, abs_neg] using abs_add_le (v next) (-rowDot (M.nominal i) v)).trans
-    exact add_le_add hv (hm.trans (norm_greedyValues_le q))
-  rw [M.sampleTarget_sub_bellmanQ, abs_mul, abs_of_nonneg M.discount_nonneg]
-  calc
-    _ ≤ M.discount * (‖q‖ + ‖q‖) := mul_le_mul_of_nonneg_left hdiff M.discount_nonneg
-    _ = _ := by ring
+  rw [M.sampleTarget_sub_bellmanQ, abs_mul, abs_of_nonneg M.discount_nonneg,
+    mul_comm 2 M.discount, mul_assoc]
+  exact mul_le_mul_of_nonneg_left ((RL.centered_row (M.nominal_prob i) (greedyValues q) next).trans
+    (mul_le_mul_of_nonneg_left (norm_greedyValues_le q) (by norm_num))) M.discount_nonneg
 
 end Simulator
 

@@ -14,53 +14,9 @@ open scoped BigOperators
 
 variable {S : Type*} [Fintype S]
 
-lemma rowDot_add_left (p u v : StateValues S) : rowDot (p + u) v = rowDot p v + rowDot u v := by
-  simp only [rowDot, Pi.add_apply, add_mul, Finset.sum_add_distrib]
-
-lemma rowDot_sub_left (p u v : StateValues S) : rowDot (p - u) v = rowDot p v - rowDot u v := by
-  simp only [rowDot, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
-
-lemma rowDot_sub_right (p v w : StateValues S) : rowDot p (v - w) = rowDot p v - rowDot p w := by
-  simp only [rowDot, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
-
-lemma rowDot_mono_right {p v w : StateValues S} (hp : ∀ j, 0 ≤ p j) (hvw : v ≤ w) :
-    rowDot p v ≤ rowDot p w :=
-  Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (hvw j) (hp j)
-
-lemma continuous_rowDot_left (v : StateValues S) : Continuous (fun p => rowDot p v) :=
-  continuous_finsetSum _ fun j _ => (continuous_apply j).mul continuous_const
-
-lemma rowL1_nonneg (p : StateValues S) : 0 ≤ rowL1 p :=
-  Finset.sum_nonneg fun _ _ => abs_nonneg _
-
-lemma rowL1_neg (p : StateValues S) : rowL1 (-p) = rowL1 p := by
-  simp [rowL1]
-
-lemma rowL1_add_le (p u : StateValues S) : rowL1 (p + u) ≤ rowL1 p + rowL1 u := by
-  rw [rowL1, rowL1, rowL1, ← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun j _ => abs_add_le (p j) (u j)
-
-lemma rowL1_eq_one {p : StateValues S} (hp : IsProbabilityRow p) : rowL1 p = 1 := by
-  simp [rowL1, abs_of_nonneg, hp.1, hp.2]
-
-lemma rowL1_le_card_mul_norm (p : StateValues S) : rowL1 p ≤ (Fintype.card S : ℝ) * ‖p‖ := by
-  calc
-    rowL1 p ≤ ∑ _j : S, ‖p‖ :=
-      Finset.sum_le_sum fun j _ => by simpa only [Real.norm_eq_abs] using norm_le_pi_norm p j
-    _ = _ := by simp
-
-lemma continuous_rowL1 : Continuous (rowL1 (S := S)) :=
-  continuous_finsetSum _ fun j _ => (continuous_apply j).abs
-
-/-- Duality of the sum-of-absolute-values norm and the sup norm, including signed rows. -/
-theorem abs_rowDot_le (p v : StateValues S) : |rowDot p v| ≤ rowL1 p * ‖v‖ := by
-  calc
-    |rowDot p v| ≤ ∑ j, |p j * v j| := Finset.abs_sum_le_sum_abs _ _
-    _ = ∑ j, |p j| * |v j| := by simp only [abs_mul]
-    _ ≤ ∑ j, |p j| * ‖v‖ := Finset.sum_le_sum fun j _ =>
-      mul_le_mul_of_nonneg_left (by simpa only [Real.norm_eq_abs] using norm_le_pi_norm v j)
-        (abs_nonneg _)
-    _ = rowL1 p * ‖v‖ := (Finset.sum_mul ..).symm
+export Lemmata.RL (rowDot_add_left rowDot_sub_left rowDot_sub_right rowDot_mono_right
+  continuous_rowDot_left rowL1_nonneg rowL1_neg rowL1_add_le rowL1_eq_one
+  rowL1_le_card_mul_norm continuous_rowL1 abs_rowDot_le)
 
 namespace RowSet
 
@@ -243,5 +199,28 @@ lemma Uncertainty.beta_nonneg (C : Uncertainty M) : 0 ≤ C.beta := by
   obtain ⟨i⟩ := (inferInstance : Nonempty (S × A))
   exact ((C.trueOffsets i).mismatch_nonneg (C.proxyOffsets i)).trans
     (Finset.le_sup' (fun j => (C.trueOffsets j).mismatch (C.proxyOffsets j)) (Finset.mem_univ i))
+
+/-- Remark 3.4: with nested compact sets, zero discrepancy means no relaxation at any row. -/
+theorem Uncertainty.beta_zero_iff (C : Uncertainty M) :
+    C.beta = 0 ↔ ∀ i, (C.trueOffsets i).carrier = (C.proxyOffsets i).carrier := by
+  constructor
+  · intro h i
+    apply Set.Subset.antisymm (C.true_subset_proxy i)
+    intro y hy
+    obtain ⟨x, hx, hxy⟩ := C.mismatchBound_beta i y hy
+    rw [h] at hxy
+    have he : y = x := by
+      funext j
+      have hj : |(y - x) j| ≤ rowL1 (y - x) :=
+        Finset.single_le_sum (fun k _ => abs_nonneg ((y - x) k)) (Finset.mem_univ j)
+      exact sub_eq_zero.mp (abs_nonpos_iff.mp (hj.trans hxy))
+    exact he.symm ▸ hx
+  · intro h
+    apply le_antisymm _ C.beta_nonneg
+    apply Finset.sup'_le
+    intro i _
+    apply ((C.trueOffsets i).mismatchBound_iff (C.proxyOffsets i) 0).mp
+    intro y hy
+    exact ⟨y, (h i).symm ▸ hy, by simp [rowL1]⟩
 
 end Lemmata.RLModelMismatch

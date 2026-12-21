@@ -11,54 +11,10 @@ open scoped Topology
 
 variable {S A : Type*} [Fintype A] [Nonempty A]
 
-lemma greedyValues_le (q : QTable S A) (s : S) (a : A) : greedyValues q s ≤ q (s, a) :=
-  Finset.inf'_le _ (Finset.mem_univ a)
-
-lemma exists_greedy_action (q : QTable S A) (s : S) : ∃ a : A, q (s, a) = greedyValues q s := by
-  obtain ⟨a, _, ha⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty (fun a : A => q (s, a))
-  exact ⟨a, ha.symm⟩
-
-/-- Finite nonempty action sets admit a stationary greedy selector, with arbitrary ties. -/
-theorem exists_greedy (q : QTable S A) : ∃ π : S → A, IsGreedy π q := by
-  classical
-  exact ⟨fun s => (exists_greedy_action q s).choose,
-    fun s => (exists_greedy_action q s).choose_spec⟩
-
-lemma greedyValues_mono : Monotone (greedyValues (S := S) (A := A)) := by
-  intro q w hqw s
-  obtain ⟨a, ha⟩ := exists_greedy_action w s
-  rw [← ha]
-  exact (greedyValues_le q s a).trans (hqw (s, a))
+export Lemmata.RL (greedyValues_le exists_greedy_action exists_greedy greedyValues_mono
+  greedyValues_nonexpansive greedyValues_zero norm_greedyValues_le)
 
 variable [Fintype S]
-
-private lemma greedyValues_sub_le (q w : QTable S A) (s : S) :
-    greedyValues q s - greedyValues w s ≤ ‖q - w‖ := by
-  obtain ⟨a, ha⟩ := exists_greedy_action w s
-  calc
-    greedyValues q s - greedyValues w s ≤ q (s, a) - w (s, a) := by
-      rw [← ha]; exact sub_le_sub_right (greedyValues_le q s a) _
-    _ ≤ |q (s, a) - w (s, a)| := le_abs_self _
-    _ ≤ ‖q - w‖ := by simpa only [Real.norm_eq_abs, Pi.sub_apply] using norm_le_pi_norm (q - w) (s, a)
-
-/-- Taking the minimum along the action coordinate is nonexpansive in the sup norm. -/
-theorem greedyValues_nonexpansive (q w : QTable S A) : ‖greedyValues q - greedyValues w‖ ≤ ‖q - w‖ := by
-  apply (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr
-  intro s
-  rw [Pi.sub_apply, Real.norm_eq_abs, abs_le]
-  refine ⟨?_, greedyValues_sub_le q w s⟩
-  have h := greedyValues_sub_le w q s
-  rw [norm_sub_rev w q] at h
-  linarith only [h]
-
-omit [Fintype S] in
-@[simp] lemma greedyValues_zero : greedyValues (0 : QTable S A) = 0 := by
-  funext s
-  obtain ⟨a, ha⟩ := exists_greedy_action (0 : QTable S A) s
-  exact ha.symm
-
-lemma norm_greedyValues_le (q : QTable S A) : ‖greedyValues q‖ ≤ ‖q‖ := by
-  simpa only [greedyValues_zero, sub_zero] using greedyValues_nonexpansive q 0
 
 namespace Simulator
 
@@ -135,14 +91,21 @@ lemma true_rows_mono : Monotone (M.bellmanRows C.trueOffsets) :=
 
 lemma true_q_mono : Monotone (M.bellmanQ C.trueOffsets) := C.true_rows_mono.comp greedyValues_mono
 
+/-- The true rows instantiate the core's monotone Bellman evaluator. Signed proxy
+rows do not in general have this property. -/
+noncomputable def trueBackup : RL.Backup S A where
+  rows := M.bellmanRows C.trueOffsets
+  discount := M.discount
+  nonneg := M.discount_nonneg
+  lt_one := M.discount_lt_one
+  mono := C.true_rows_mono
+  bound v w := by
+    simpa only [mul_one] using
+      M.bellmanRows_lipschitz C.trueOffsets (show 0 ≤ (1 : ℝ) by norm_num) C.true_mass v w
+
 /-- The true Bellman map contracts with the discount factor. -/
 theorem true_q_contracting : ContractingWith (⟨M.discount, M.discount_nonneg⟩ : NNReal)
-    (M.bellmanQ C.trueOffsets) := by
-  refine ⟨M.discount_lt_one, LipschitzWith.of_dist_le_mul fun q w => ?_⟩
-  rw [dist_eq_norm, dist_eq_norm]
-  change ‖M.bellmanQ C.trueOffsets q - M.bellmanQ C.trueOffsets w‖ ≤ M.discount * ‖q - w‖
-  simpa only [mul_one] using
-    M.bellmanQ_lipschitz C.trueOffsets (show 0 ≤ (1 : ℝ) by norm_num) C.true_mass q w
+    (M.bellmanQ C.trueOffsets) := C.trueBackup.control_contracts
 
 /-- The proxy contracts with the paper's `discount * (1 + β)` modulus, without assuming that
 its translated rows are probabilities. -/

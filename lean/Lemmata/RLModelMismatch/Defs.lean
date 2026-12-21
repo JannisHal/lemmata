@@ -1,32 +1,29 @@
 module
 
-public import Mathlib.Analysis.Normed.Field.Basic
-public import Mathlib.Analysis.Normed.Group.Constructions
-public import Mathlib.Data.Finset.Lattice.Fold
-public import Mathlib.Topology.Algebra.Monoid
-public import Mathlib.Topology.Algebra.Ring.Real
-public import Mathlib.Topology.MetricSpace.Contracting
-public import Mathlib.Topology.Order.Compact
+public import Lemmata.RL.Main
 
 @[expose] public section
 
 namespace Lemmata.RLModelMismatch
 
-open scoped BigOperators
+/-- The simulator is an ordinary finite discounted cost model. -/
+abbrev Simulator (S A : Type*) [Fintype S] := RL.MDP S A
 
-abbrev StateValues (S : Type*) := S → ℝ
-abbrev QTable (S A : Type*) := S × A → ℝ
+export Lemmata.RL (StateValues QTable rowDot rowL1 IsProbabilityRow greedyValues IsGreedy)
+namespace Simulator
+export Lemmata.RL.MDP (mk)
+
+-- Keep both the qualified projections and field notation of the original simulator.
+variable {S A : Type*} [Fintype S] (M : Simulator S A)
+@[simp] abbrev discount := RL.MDP.discount M
+abbrev discount_nonneg := RL.MDP.discount_nonneg M
+abbrev discount_lt_one := RL.MDP.discount_lt_one M
+@[simp] abbrev cost := RL.MDP.cost M
+@[simp] abbrev nominal := RL.MDP.nominal M
+abbrev nominal_prob := RL.MDP.nominal_prob M
+end Simulator
 
 variable {S A : Type*} [Fintype S]
-
-/-- The expected value of a row when it is a probability vector. We also use it for signed rows. -/
-def rowDot (p v : StateValues S) : ℝ := ∑ j, p j * v j
-
-/-- An explicit sum, since the norm on the space of finite real-valued functions is the sup norm. -/
-def rowL1 (p : StateValues S) : ℝ := ∑ j, |p j|
-
-/-- A stochastic row in finite-function coordinates. -/
-def IsProbabilityRow (p : StateValues S) : Prop := (∀ j, 0 ≤ p j) ∧ ∑ j, p j = 1
 
 /-- Nonempty compact confidence offsets, or the rows obtained by translating those offsets.
 Compactness makes all of the support values and directed distances attain their extrema. -/
@@ -60,16 +57,6 @@ def MismatchBound (U V : RowSet S) (β : ℝ) : Prop :=
 
 end RowSet
 
-/-- A finite discounted cost model for the simulator. The transition rows enter the analysis;
-the sampled updates need not know them. -/
-structure Simulator (S A : Type*) [Fintype S] where
-  discount : ℝ
-  discount_nonneg : 0 ≤ discount
-  discount_lt_one : discount < 1
-  cost : QTable S A
-  nominal : S × A → StateValues S
-  nominal_prob : ∀ i, IsProbabilityRow (nominal i)
-
 /-- Independent confidence regions for each state-action pair. True translated rows are
 probabilities; the proxy removes this constraint and can contain signed rows. -/
 structure Uncertainty (M : Simulator S A) where
@@ -88,13 +75,6 @@ noncomputable def Uncertainty.beta [Fintype A] [Nonempty S] [Nonempty A]
   Finset.univ.sup' Finset.univ_nonempty fun i => (C.trueOffsets i).mismatch (C.proxyOffsets i)
 
 variable [Fintype A] [Nonempty A]
-
-/-- The vector of minimum action costs extracted from a Q-table. -/
-noncomputable def greedyValues (q : QTable S A) : StateValues S :=
-  fun s => Finset.univ.inf' Finset.univ_nonempty fun a => q (s, a)
-
-/-- A stationary policy that attains the action minimum at each state. -/
-def IsGreedy (π : S → A) (q : QTable S A) : Prop := ∀ s, q (s, π s) = greedyValues q s
 
 /-- A Bellman evaluation at each state-action pair, with a supplied continuation value. -/
 noncomputable def Simulator.bellmanRows (M : Simulator S A) (U : S × A → RowSet S)

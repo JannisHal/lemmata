@@ -3,22 +3,47 @@ id: reinforcement-learning-model-mismatch
 lean_namespace: Lemmata.RLModelMismatch
 subject: cs.LG
 cross_lists: [stat.ML]
+topics: [reinforcement-learning]
 arxiv: "1706.04711"
 note: >-
-  Formalizes Lemma 3.2 and the fixed-point analysis in Theorem 3.3 of @roy2017reinforcement,
-  with a stationary-policy comparison and the mean of the sampled Q-update.
+  Formalizes the trajectory minimax theorem cited as Theorem 2.2 in @roy2017reinforcement
+  under rectangular uncertainty, Lemma 3.2, sampled Theorem 3.3, the
+  deterministic conclusions of Remarks 3.4–3.5, and the weighted projection results
+  of Lemma 4.2, Theorem 4.3 and Corollary 4.4. Extends these to projected and ordinary
+  linear TD(0), including rank-deficient features. Extends tabular learning to single
+  trajectories. Gives counterexamples and replacement sampled guarantees for Corollary 3.6
+  and Theorem 3.9 (including bounded stopped episodes), a corrected directional Lemma 4.5,
+  and replacements for Theorem 4.6 and Corollary 4.7: two-timescale convergence
+  of corrected linear GTD2 and TDC, and attraction to stationary points for the
+  projected nonlinear methods, with a counterexample to stable-set attraction.
 abstract: >-
-  In a finite discounted model the simulator row is unknown, but its confidence offsets
-  can be evaluated through a support function. Dropping the simplex constraint can make
-  proxy rows signed. A directed absolute-mass discrepancy $\beta$ gives the Bellman
-  contraction modulus $\vartheta(1+\beta)$ and a relative bound on the error between the
-  proxy and true robust Q-tables. The proxy fixed point dominates the true table even
-  when the proxy map is not monotone. A policy greedy for the proxy loses at most the
-  sup-norm Q error divided by $1-\vartheta$ in stationary robust Bellman value. The
-  expected sampled update equals the relaxed Bellman step; the almost-sure convergence
-  of the sampled process is not asserted here.
+  For rectangular uncertainty in finite discounted models a stationary saddle attains
+  the minimax expected cost even with full state history. For signed proxy rows assume
+  $\vartheta(1+\beta)<1$ with directed discrepancy $\beta$. The proxy
+  fixed point dominates the true table; greedy policies lose at most the sup-norm error.
+  Under conditional simulator laws and Robbins–Monro steps, Q-learning converges almost
+  surely, synchronously or with local clocks and infinite visits. Switching among late
+  greedy actions preserves the bound on fresh trajectories. On the same trajectory with
+  fixed exploration in a communicating model, Q-learning can recover the optimum while
+  SARSA selects a worse policy at zero mismatch. At discount $1/4$ the worst-case policy error
+  is linear in exploration. Even with exact probability rows and full visitation, both
+  geometric TD trace rules can fail to converge. Shorter traces repair the example.
+  Row overlap and divergent effective clocks give almost-sure convergence on bounded
+  stopped episodes. For weighted projection, a bound on total incoming
+  mass suffices. Under row domination the sharp exact-model Bellman coefficient is
+  $\sqrt{\vartheta\alpha}$. With fresh transition pairs, ordinary linear TD converges
+  almost surely to the nearest parameter representing the projected solution, even for
+  redundant features. Contraction on representable values gives no uniform approximation
+  factor. Corrected linear GTD2 and TDC converge on two timescales for affine targets
+  with invertible moments, even on an expanding example where ordinary TD fails on
+  every path. For projected nonlinear GTD2 and TDC, uniform sample Taylor and Gram
+  bounds and an additional step condition give fast tracking and almost-sure attraction
+  to stationary points of the projected residual loss. When these are finite, both
+  parameters converge. Even then both methods can reach an unstable interior
+  equilibrium from zero with probability at least $1/4$.
 contributors:
   - {name: Sebastian Pokutta, orcid: "0000-0001-7365-3000"}
+  - Aurko Roy
 ai_use: >-
   OpenAI Codex assisted with the mathematical comparison, Lean proofs, and exposition.
 related:
@@ -57,6 +82,10 @@ exports:
     kind: theorem
     page: index.md
     label: thm-reinforcement-learning-model-mismatch-bias
+  - name: Lemmata.RLModelMismatch.Uncertainty.beta_zero_iff
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-exact
   - name: Lemmata.RLModelMismatch.Uncertainty.true_q_le_proxy
     kind: theorem
     page: index.md
@@ -69,6 +98,78 @@ exports:
     kind: theorem
     page: index.md
     label: thm-reinforcement-learning-model-mismatch-policy-loss
+  - name: Lemmata.RLModelMismatch.Uncertainty.supersolution_policy_sandwich
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-sandwich
+  - name: Lemmata.RLModelMismatch.Uncertainty.supersolution_policy_loss
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-supersolution-loss
+  - name: Lemmata.RLModelMismatch.Uncertainty.proxy_policy_guarantee
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-actual-policy
+  - name: Lemmata.RLModelMismatch.NominalExample.nominal_policy_loss
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-nominal
+  - name: Lemmata.RLModelMismatch.NominalExample.safe_row_counterexample
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-safe-row
+  - name: Lemmata.RLModelMismatch.Uncertainty.game_recursion
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-recursion
+  - name: Lemmata.RLModelMismatch.SarsaExample.reset_counterexample
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-clock
+  - name: Lemmata.RLModelMismatch.Uncertainty.worst_kernel
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-kernel
+  - name: Lemmata.RLModelMismatch.Uncertainty.policy_trajectory
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-policy-trajectory
+  - name: Lemmata.RLModelMismatch.Uncertainty.policyQ_trajectory
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-q-trajectory
+  - name: Lemmata.RLModelMismatch.Uncertainty.nature_response
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-nature-response
+  - name: Lemmata.RLModelMismatch.Uncertainty.agent_response
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-agent-response
+  - name: Lemmata.RLModelMismatch.Uncertainty.trajectory_saddle
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-saddle
+  - name: Lemmata.RLModelMismatch.Uncertainty.trajectory_minimax
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-minimax
+  - name: Lemmata.RLModelMismatch.Uncertainty.trajectory_bellman
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-trajectory-bellman
+  - name: Lemmata.RLModelMismatch.Coupled.projected_rows
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-projected-rows
+  - name: Lemmata.RLModelMismatch.Coupled.coupled_cost
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-coupled
+  - name: Lemmata.RLModelMismatch.Coupled.rectangular_gap
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-hull
   - name: Lemmata.RLModelMismatch.Simulator.sampleUpdate_mean
     kind: theorem
     page: index.md
@@ -77,7 +178,627 @@ exports:
     kind: theorem
     page: index.md
     label: lem-reinforcement-learning-model-mismatch-centered-target
+  - name: Lemmata.RLModelMismatch.Simulator.sampled_q_step
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-sampled-step
+  - name: Lemmata.RLModelMismatch.Uncertainty.sampled_q_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-sampled-limit
+  - name: Lemmata.RLModelMismatch.Uncertainty.sampled_q_exact
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-sampled-exact
+  - name: Lemmata.RLModelMismatch.Uncertainty.supersolution_game
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-switching
+  - name: Lemmata.RLModelMismatch.Uncertainty.sampled_q_deployment
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-deployment
   - name: Lemmata.RLModelMismatch.SignedExample.signed_proxy_example
     kind: theorem
     page: index.md
     label: ex-reinforcement-learning-model-mismatch-signed-proxy
+  - name: Lemmata.RLModelMismatch.Simulator.sarsa_mean_eq
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-sarsa-mean
+  - name: Lemmata.RLModelMismatch.SarsaExample.shifted_fixed_point
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-sarsa-shift
+  - name: Lemmata.RLModelMismatch.SarsaExample.paired_failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-paired
+  - name: Lemmata.RLModelMismatch.Uncertainty.sarsa_contraction
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-sarsa-contraction
+  - name: Lemmata.RLModelMismatch.Uncertainty.sarsa_bias
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-sarsa-bias
+  - name: Lemmata.RLModelMismatch.Uncertainty.sarsa_mean_policy_limit
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-sarsa-policy
+  - name: Lemmata.RLModelMismatch.Simulator.sarsa_centered_bound
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-sarsa-centered
+  - name: Lemmata.RLModelMismatch.Uncertainty.sampled_sarsa_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-sampled-sarsa
+  - name: Lemmata.RLModelMismatch.SarsaExample.sampled_shift
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-sampled-shift
+  - name: Lemmata.RLModelMismatch.ExplorationLoss.policy_gap
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-exploration-gap
+  - name: Lemmata.RLModelMismatch.ExplorationLoss.sampled_policy_gap
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-sampled-gap
+  - name: Lemmata.RLModelMismatch.ExplorationLoss.independent_loss
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-independent-loss
+  - name: Lemmata.RLModelMismatch.Uncertainty.sampled_exploration_upper
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-exploration-upper
+  - name: Lemmata.RLModelMismatch.SparseClock.global_failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-global-clock
+  - name: Lemmata.RLModelMismatch.Uncertainty.visit_q_step
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-visit-step
+  - name: Lemmata.RLModelMismatch.Uncertainty.visit_q_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-visit-q
+  - name: Lemmata.RLModelMismatch.Uncertainty.visit_sarsa_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-visit-sarsa
+  - name: Lemmata.RLModelMismatch.Simulator.exploration_visits
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-exploration-visits
+  - name: Lemmata.RLModelMismatch.Simulator.online_step
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-online-step
+  - name: Lemmata.RLModelMismatch.Simulator.online_sampling
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-online-sampling
+  - name: Lemmata.RLModelMismatch.Uncertainty.online_q_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-online-q
+  - name: Lemmata.RLModelMismatch.Uncertainty.online_sarsa_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-online-sarsa
+  - name: Lemmata.RLModelMismatch.OnlineLoss.policy_gap
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-return-gap
+  - name: Lemmata.RLModelMismatch.OnlineLoss.online_separation
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-online-separation
+  - name: Lemmata.RLModelMismatch.TraceExample.printed_test
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-trace-test
+  - name: Lemmata.RLModelMismatch.TraceExample.divergence
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-trace-divergence
+  - name: Lemmata.RLModelMismatch.ForwardTail.step_lipschitz
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-tail
+  - name: Lemmata.RLModelMismatch.Uncertainty.forward_mean_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-forward-limit
+  - name: Lemmata.RLModelMismatch.ForwardBatch.target_mean
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-batch
+  - name: Lemmata.RLModelMismatch.ForwardBatch.sampled_forward_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-sampled-forward
+  - name: Lemmata.RLModelMismatch.Uncertainty.sampled_td_zero
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-td-zero
+  - name: Lemmata.RLModelMismatch.Episode.stopped_sum
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-stopped-sum
+  - name: Lemmata.RLModelMismatch.Episode.fixed
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-episode-fixed
+  - name: Lemmata.RLModelMismatch.Uncertainty.nominal_overlap
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-nominal-overlap
+  - name: Lemmata.RLModelMismatch.Uncertainty.overlap_of_domination
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-true-overlap
+  - name: Lemmata.RLModelMismatch.Uncertainty.overlap_of_mismatch
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-short-overlap
+  - name: Lemmata.RLModelMismatch.Uncertainty.overlap_solution
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-overlap-solution
+  - name: Lemmata.RLModelMismatch.Episode.cancellation
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-episode-cancel
+  - name: Lemmata.RLModelMismatch.Episode.paired_bound
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-paired-bound
+  - name: Lemmata.RLModelMismatch.Episode.contraction
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-episode-contract
+  - name: Lemmata.RLModelMismatch.Episode.adaptive_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-episode-limit
+  - name: Lemmata.RLModelMismatch.Episode.run_step
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-episode-step
+  - name: Lemmata.RLModelMismatch.Rollout.geometric_update
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-geometric-update
+  - name: Lemmata.RLModelMismatch.Rollout.geometric_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-geometric-limit
+  - name: Lemmata.RLModelMismatch.Rollout.nominal_limit
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-nominal-episode
+  - name: Lemmata.RLModelMismatch.Episode.adaptive_rows
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-batch-adaptive
+  - name: Lemmata.RLModelMismatch.Rollout.from_starts
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-batch-starts
+  - name: Lemmata.RLModelMismatch.StoppedExample.weights
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-stopped-weights
+  - name: Lemmata.RLModelMismatch.StoppedExample.independent_limit
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-stopped-limit
+  - name: Lemmata.RLModelMismatch.ExactTrace.data
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-cycle-data
+  - name: Lemmata.RLModelMismatch.ExactTrace.increment
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-cycle-increment
+  - name: Lemmata.RLModelMismatch.ExactTrace.same_run
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-cycle-starts
+  - name: Lemmata.RLModelMismatch.ExactTrace.transverse
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-cycle-transverse
+  - name: Lemmata.RLModelMismatch.ExactTrace.expansion
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-cycle-expansion
+  - name: Lemmata.RLModelMismatch.ExactTrace.separation
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-cycle-separation
+  - name: Lemmata.RLModelMismatch.ExactTrace.failure
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-cycle-failure
+  - name: Lemmata.RLModelMismatch.ExactTrace.recovery
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-cycle-recovery
+  - name: Lemmata.RLModelMismatch.Exploration.discrepancy_le_iff
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-weighted-discrepancy
+  - name: Lemmata.RLModelMismatch.Exploration.weighted_support_gap
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-weighted-gap
+  - name: Lemmata.RLModelMismatch.Exploration.kernel_abs_nonexpansive
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-stationarity
+  - name: Lemmata.RLModelMismatch.Exploration.rms_le_max
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-rms
+  - name: Lemmata.RLModelMismatch.Exploration.weighted_bellman_lipschitz
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-weighted
+  - name: Lemmata.RLModelMismatch.Exploration.weighted_target_error
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-weighted-error
+  - name: Lemmata.RLModelMismatch.Exploration.paper_modulus
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-paper-modulus
+  - name: Lemmata.RLModelMismatch.Exploration.column_lipschitz
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-columns
+  - name: Lemmata.RLModelMismatch.Exploration.dominates_columns
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-domination
+  - name: Lemmata.RLModelMismatch.Exploration.geometric_lipschitz
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-geometric
+  - name: Lemmata.RLModelMismatch.ProjectedExample.geometric_sharp
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-sharp
+  - name: Lemmata.RLModelMismatch.ProjectedExample.domination_not_necessary
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-missing-edge
+  - name: Lemmata.RLModelMismatch.Exploration.projected_iteration
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-projected-iteration
+  - name: Lemmata.RLModelMismatch.Exploration.projected_error
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-projected-error
+  - name: Lemmata.RLModelMismatch.Exploration.column_projected_error
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-column-error
+  - name: Lemmata.RLModelMismatch.Exploration.mixed_projection_bound
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-mixed
+  - name: Lemmata.RLModelMismatch.Exploration.paper_projected_error
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-paper-error
+  - name: Lemmata.RLModelMismatch.ProjectedExample.negative_bound
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-negative-bound
+  - name: Lemmata.RLModelMismatch.Exploration.exact_projection_error
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-exact-error
+  - name: Lemmata.RLModelMismatch.Exploration.tdRun_step
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-td-step
+  - name: Lemmata.RLModelMismatch.Exploration.tdTarget_mean
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-td-mean
+  - name: Lemmata.RLModelMismatch.Exploration.tdRun_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-td-limit
+  - name: Lemmata.RLModelMismatch.Exploration.sampled_projected_error
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-sampled-projection
+  - name: Lemmata.RLModelMismatch.ProjectedExample.stationary_pairs
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-pair-law
+  - name: Lemmata.RLModelMismatch.ProjectedExample.stationary_failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-stationary-failure
+  - name: Lemmata.RLModelMismatch.linearTD_step
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-linear-step
+  - name: Lemmata.RLModelMismatch.Exploration.linearUpdate_mean
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-linear-mean
+  - name: Lemmata.RLModelMismatch.Exploration.restricted_projected_fixed
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-restricted-fixed
+  - name: Lemmata.RLModelMismatch.Exploration.linearTD_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-linear-limit
+  - name: Lemmata.RLModelMismatch.Exploration.linear_drift_bounds
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-linear-drift
+  - name: Lemmata.RLModelMismatch.Exploration.linearTD_error
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-linear-error
+  - name: Lemmata.RLModelMismatch.Exploration.restricted_error
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-residual
+  - name: Lemmata.RLModelMismatch.LinearExample.restricted_contraction
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-restricted
+  - name: Lemmata.RLModelMismatch.LinearExample.solutions
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-redundant
+  - name: Lemmata.RLModelMismatch.LinearExample.independent_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-equal-split
+  - name: Lemmata.RLModelMismatch.LinearExample.error_ratio
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-ratio
+  - name: Lemmata.RLModelMismatch.LinearExample.unbounded_amplification
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-amplification
+  - name: Lemmata.RLModelMismatch.LinearExample.residual_equality
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-residual-equality
+  - name: Lemmata.RLModelMismatch.LinearExample.on_policy_failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-on-policy
+  - name: Lemmata.RLModelMismatch.NonlinearExample.losses
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-losses
+  - name: Lemmata.RLModelMismatch.NonlinearExample.frozen
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-frozen
+  - name: Lemmata.RLModelMismatch.RowSet.active_derivative
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-active
+  - name: Lemmata.RLModelMismatch.NonlinearExample.kink_support
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-kink-support
+  - name: Lemmata.RLModelMismatch.NonlinearExample.kink
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-kink
+  - name: Lemmata.RLModelMismatch.Exploration.corrected_directions
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-directions
+  - name: Lemmata.RLModelMismatch.NonlinearExample.printed_updates
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-updates
+  - name: Lemmata.RLModelMismatch.ProjectedFlow.boundary_velocity
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-boundary
+  - name: Lemmata.RLModelMismatch.ProjectedFlow.velocity_jump
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-jump
+  - name: Lemmata.RLModelMismatch.ProjectedFlow.equilibrium_gap
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-gap-test
+  - name: Lemmata.RLModelMismatch.NonlinearExample.gtd_regular
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-regular
+  - name: Lemmata.RLModelMismatch.NonlinearExample.gtd_failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-gtd-failure
+  - name: Lemmata.RLModelMismatch.NonlinearExample.printed_failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-missing-factors
+  - name: Lemmata.RLModelMismatch.TDCExample.assumptions
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-tdc-data
+  - name: Lemmata.RLModelMismatch.TDCExample.loss_formula
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-tdc-loss
+  - name: Lemmata.RLModelMismatch.TDCExample.equilibrium_iff
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-tdc-equilibrium
+  - name: Lemmata.RLModelMismatch.TDCExample.tdc_failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-tdc-failure
+  - name: Lemmata.RLModelMismatch.Trap.data
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-trap-data
+  - name: Lemmata.RLModelMismatch.Trap.support_formula
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-trap-support
+  - name: Lemmata.RLModelMismatch.Trap.regular
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-trap-regular
+  - name: Lemmata.RLModelMismatch.Trap.td_formula
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-trap-td
+  - name: Lemmata.RLModelMismatch.Trap.loss_formula
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-trap-loss
+  - name: Lemmata.RLModelMismatch.Trap.interior_solution
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-trap-zero
+  - name: Lemmata.RLModelMismatch.Trap.slope
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-trap-slope
+  - name: Lemmata.RLModelMismatch.Trap.nonminimum
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-trap-nonminimum
+  - name: Lemmata.RLModelMismatch.ProjectedFlow.escape_segment
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-escape-segment
+  - name: Lemmata.RLModelMismatch.Trap.escape
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-trap-escape
+  - name: Lemmata.RLModelMismatch.Trap.stable_gap
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-trap-gap
+  - name: Lemmata.RLModelMismatch.Trap.fitted_drift
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-trap-drift
+  - name: Lemmata.RLModelMismatch.Trap.trapped
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-trap-hit
+  - name: Lemmata.RLModelMismatch.Trap.failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-trap-failure
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.Observation.tdc_step
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-nonlinear-sample
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.Fitted.square
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-nonlinear-score
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.Observation.score_model
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-nonlinear-taylor
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.Regular.fit_lip
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-nonlinear-fit
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.Regular.model
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-nonlinear-model
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.Regular.limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-nonlinear-limit
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.Regular.convex_case
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-nonlinear-convex
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.samples
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-nonlinear-updates
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.projection_fit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-nonlinear-projection
+  - name: Lemmata.RLModelMismatch.NonlinearGTD.robust_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-nonlinear-robust
+  - name: Lemmata.RLModelMismatch.Trap.smooth_data
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-trap-regularity
+  - name: Lemmata.RLModelMismatch.Trap.point_limit
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-trap-limit
+  - name: Lemmata.RLModelMismatch.Trap.trapped_limit
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-trap-pair
+  - name: Lemmata.RLModelMismatch.LinearGTD.Observation.tdc_step
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-gtd-difference
+  - name: Lemmata.RLModelMismatch.LinearGTD.gram_coercive
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-gram-coercive
+  - name: Lemmata.RLModelMismatch.LinearGTD.slow_mean
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-gtd-drift
+  - name: Lemmata.RLModelMismatch.LinearGTD.joint_limit
+    kind: theorem
+    page: index.md
+    label: thm-reinforcement-learning-model-mismatch-gtd-limit
+  - name: Lemmata.RLModelMismatch.LinearGTD.corrected_samples
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-gtd-samples
+  - name: Lemmata.RLModelMismatch.LinearGTD.projected_loss
+    kind: theorem
+    page: index.md
+    label: lem-reinforcement-learning-model-mismatch-gtd-loss
+  - name: Lemmata.RLModelMismatch.LinearGTD.robust_limit
+    kind: theorem
+    page: index.md
+    label: cor-reinforcement-learning-model-mismatch-gtd-robust
+  - name: Lemmata.RLModelMismatch.LinearGTD.Expanding.equations
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-gtd-expansion
+  - name: Lemmata.RLModelMismatch.LinearGTD.Expanding.ordinary_failure
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-gtd-ordinary
+  - name: Lemmata.RLModelMismatch.LinearGTD.Expanding.independent_limit
+    kind: theorem
+    page: index.md
+    label: ex-reinforcement-learning-model-mismatch-gtd-recovery

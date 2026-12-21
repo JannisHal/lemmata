@@ -34,6 +34,98 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-20
 
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  proves almost-sure convergence for bounded stopped TD episodes, including every-visit
+  and restart traces, under an overlap test on the transition rows. In a
+  [three-state example](reinforcement-learning-model-mismatch/index.md#thm-reinforcement-learning-model-mismatch-cycle-failure)
+  both methods fail even with zero mismatch and full visitation. Shortening the
+  trace restores convergence without changing the model or the steps. The
+  [core](reinforcement-learning-core/index.md#thm-reinforcement-learning-core-adaptive)
+  allows adaptive observation laws and coordinate steps with no positive lower bound.
+
+- [Reinforcement learning: the core](reinforcement-learning-core/index.md) proves
+  fast tracking and attraction to stationary points for projected two-timescale updates.
+  The [model mismatch formalization](reinforcement-learning-model-mismatch/index.md)
+  applies this to corrected nonlinear GTD2 and TDC. Both parameters converge when the
+  stationary set is finite, including in the example with an unstable limit.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  shows that even corrected nonlinear GTD2 and TDC can reach an unstable interior
+  equilibrium from zero with probability at least one quarter. Actual solution segments
+  witness instability of the projected flow, separately from failure to minimize.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  proves almost-sure convergence of corrected linear GTD2 and TDC for affine targets,
+  via a [two-clock energy estimate](reinforcement-learning-core/index.md#thm-reinforcement-learning-core-coupled).
+  On an expanding example both converge to a parameter that ordinary TD from zero
+  cannot approach on any path.
+
+- **New entry:** [Reinforcement learning: the core](reinforcement-learning-core/index.md)
+  proves ordinary Q-learning convergence, with all pairs or one visited pair at a time,
+  and optimality of every sufficiently late greedy policy for expected trajectory costs.
+  The core collects the general sampling, trajectory and approximation results developed
+  for the model mismatch entry. The latter now uses the core and links to the moved proofs.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  corrects the projected direction in (127) and gives examples where printed updates
+  stay away from all projected equilibria. For linear TDC the distinction between the
+  TD errors in (48) and (108) matters.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  extends sampled Q-learning and corrected SARSA to one visited pair at a time.
+  Local step sizes work even with arbitrarily sparse visits; a global harmonic clock
+  can fail. On a communicating model, fixed exploration guarantees all visits. With
+  zero mismatch and the same training trajectory, Q-learning can recover the optimum
+  while SARSA eventually selects a strictly worse policy almost surely.
+  The formalization now credits both Sebastian Pokutta and Aurko Roy.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  proves almost-sure convergence of ordinary linear TD(0) with fresh pairs, even for
+  redundant features. The limit is the closest parameter to the initialization among
+  those representing the projected solution. A two-state family attains the residual
+  bound and shows why contraction on representable values alone cannot control the
+  approximation factor. Even on-policy sampling need not recover the true value.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  replaces edge-by-edge domination by a bound on total incoming mass for weighted
+  projection. Under domination the exact-model Bellman coefficient $\sqrt{\vartheta\alpha}$
+  is sharp. Without a smallness test the bound in Corollary 4.4 can be negative.
+  A one-transition projected TD update converges almost surely with fresh conditional
+  samples; a stationary trajectory can miss a state forever.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  proves the trajectory minimax result cited as Theorem 2.2 for separately selectable
+  transition rows, including full state histories. A coupled example gives cost $1/4$
+  instead of the row-wise prediction $1/2$. The sampled Q-learning value guarantee now
+  allows switching among sufficiently late greedy actions on fresh trajectories.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  proves almost-sure convergence of synchronous sampled Q-learning in Theorem 3.3 and an
+  eventual guarantee for every greedy selector. The same proof gives corrected sampled
+  SARSA and finite forward TD results. With independent draws and harmonic steps, a
+  two-state example shows that fixed exploration can select a strictly suboptimal policy
+  at zero mismatch. At discount $1/4$ the worst-case policy error is linear in exploration.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  separates the nonlinear losses in (119)–(120), proves a corrected directional form of
+  Lemma 4.5 and checks the corresponding mean GTD2 and TDC directions. Examples show
+  nondifferentiability and fixed updates at nonstationary points of the printed objectives.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  identifies the exploration term missing from Corollary 3.6 and gives a divergent trace
+  example for Theorem 3.9. The replacement guarantees concern the SARSA mean operator and
+  finite normalized forward mean updates, not general sampled trace convergence.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  adds Lemma 4.2, Theorem 4.3 and Corollary 4.4 for deterministic fixed-policy projection.
+  The improved contraction uses a weighted root-mean-square row discrepancy, and orthogonality
+  gives a sharper error bound when the uncertainty sets agree.
+
+- [Reinforcement Learning under Model Mismatch [formalization]](reinforcement-learning-model-mismatch/index.md)
+  bounds the true value and Q-factors of a proxy-greedy policy using the Bellman supersolution
+  inequality. It proves Remark 3.4's zero-discrepancy criterion and corrects Remark 3.5 with a
+  two-state example of arbitrarily large absolute policy loss as costs scale.
+
 - [Implicit Riemannian optimism](riemannian-implicit-optimism/index.md) gives a counterexample
   to the whole-space reading of Theorem 5 even when every proximal problem has a solution.
   A local plain gradient implementation stays within $3R$ and costs, up to logarithms,

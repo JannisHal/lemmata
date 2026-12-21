@@ -3,6 +3,24 @@ module
 public import Lemmata.RLModelMismatch.Proof.Policy
 public import Lemmata.RLModelMismatch.Proof.Sampling
 public import Lemmata.RLModelMismatch.Proof.Example
+public import Lemmata.RLModelMismatch.Proof.Nominal
+public import Lemmata.RLModelMismatch.Proof.ProjectedExample
+public import Lemmata.RLModelMismatch.Proof.LinearExample
+public import Lemmata.RLModelMismatch.Proof.Sarsa
+public import Lemmata.RLModelMismatch.Proof.Trace
+public import Lemmata.RLModelMismatch.Proof.TraceExample
+public import Lemmata.RLModelMismatch.Proof.TDCFailure
+public import Lemmata.RLModelMismatch.Proof.TrapLimit
+public import Lemmata.RLModelMismatch.Proof.RobustNonlinear
+public import Lemmata.RLModelMismatch.Proof.GTDExample
+public import Lemmata.RLModelMismatch.Proof.RobustGTD
+public import Lemmata.RLModelMismatch.Proof.OnlineLoss
+public import Lemmata.RLModelMismatch.Proof.SparseClock
+public import Lemmata.RLModelMismatch.Proof.SampledTrace
+public import Lemmata.RLModelMismatch.Proof.StoppedExample
+public import Lemmata.RLModelMismatch.Proof.TraceRepair
+public import Lemmata.RLModelMismatch.Proof.Deployment
+public import Lemmata.RLModelMismatch.Proof.Coupled
 
 @[expose] public section
 
