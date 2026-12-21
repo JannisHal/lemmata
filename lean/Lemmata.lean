@@ -3879,6 +3879,16 @@ public import Lemmata.RiemannianOptimism.Proof.Step
 public import Lemmata.RiemannianOptimism.Proof.Stopping
 public import Lemmata.RiemannianOptimism.Proof.Unconstrained
 public import Lemmata.RiemannianOptimism.Statement
+public import Lemmata.RiemannianStronglyConvexSets.Defs
+public import Lemmata.RiemannianStronglyConvexSets.Main
+public import Lemmata.RiemannianStronglyConvexSets.Proof.Double
+public import Lemmata.RiemannianStronglyConvexSets.Proof.Euclid
+public import Lemmata.RiemannianStronglyConvexSets.Proof.FrankWolfe
+public import Lemmata.RiemannianStronglyConvexSets.Proof.Models
+public import Lemmata.RiemannianStronglyConvexSets.Proof.Relations
+public import Lemmata.RiemannianStronglyConvexSets.Proof.Sphere
+public import Lemmata.RiemannianStronglyConvexSets.Proof.Sublevel
+public import Lemmata.RiemannianStronglyConvexSets.Statement
 public import Lemmata.SDPHardnessInP.Factorization
 public import Lemmata.SDPHardnessInP.Main
 public import Lemmata.SDPHardnessInP.Statement

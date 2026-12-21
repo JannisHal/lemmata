@@ -1,0 +1,208 @@
+schema_version: 1
+id: strongly-convex-sets-riemannian
+lean_namespace: Lemmata.RiemannianStronglyConvexSets
+subject: math.OC
+cross_lists: [math.DG, math.MG]
+topics: [riemannian-optimization]
+arxiv: 2312.03583
+note: >-
+  Formalizes results of @scieur2023strong on strongly convex sets in Riemannian manifolds, in the
+  geodesic spaces of the shared entry on Riemannian optimization: Proposition 3.1, the four
+  notions of strong convexity and their relations (Propositions 4.1 to 4.3), sublevel sets
+  (Lemma 5.1 and Theorem 5.2), the approximate scaling inequality (Proposition 6.3 and
+  Proposition A.1), the linear convergence of Riemannian Frank-Wolfe (Theorems 7.1 and 7.2),
+  and the linear minimization oracle over a spherical cap (Theorem 9.1, Propositions 9.2 and
+  9.3). Counterexamples refute Lemma 5.1 and the exit-time formula of Proposition 9.3, and
+  corrected versions replace them and Theorem 7.2.
+abstract: >-
+  A set in a geodesic space can be called strongly convex in several ways: geodesically (balls
+  of radius $\alpha t(1-t)d(x,y)^2$ around the points of geodesics stay in the set), in the
+  Riemannian sense (the logarithmic images are strongly convex), doubly geodesically (short
+  exponentials from points of geodesics stay in the set), or through the Riemannian scaling
+  inequality. For closed convex sets in a complete inner product space, strong convexity is
+  equivalent to the scaling inequality with the same modulus. Riemannian strong convexity
+  implies the scaling inequality and, in every geodesic space and without a curvature
+  assumption, geodesic strong convexity with modulus $\alpha\ell/L^2$ under an equivalence of
+  distances; geodesic and double geodesic strong convexity are equivalent when the space has an
+  exponential map, and not otherwise. The gradient bound $\|\nabla f\|^2 \le 2L(f-f^\ast)$ fails
+  for constrained minimizers and for distances other than that of the space; with smoothness
+  on a neighborhood and the correct bound, sublevel sets of smooth strongly convex functions
+  are geodesically strongly convex, balls of radius $\rho$ in spherical caps with modulus
+  $\tfrac12\cot\rho$. For double geodesically strongly convex sets the scaling inequality holds
+  up to the residual of the double exponential map, with the full modulus in the limit. The
+  Riemannian Frank-Wolfe algorithm converges linearly under the scaling inequality, and on
+  double geodesically strongly convex sets with rate approaching $1-\alpha c/(2L)$ once the
+  residual is small, without a bound on the gradient. On the sphere the oracle over a cap
+  reduces to a plane, and the exit time of a great circle from the cap is given in closed form.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Riemannian optimization: the core.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.RiemannianStronglyConvexSets.EuclidStronglyConvex
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-euclid-strong
+  - name: Lemmata.RiemannianStronglyConvexSets.EuclidScaling
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-euclid-scaling
+  - name: Lemmata.RiemannianStronglyConvexSets.strong_convexity_scaling
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-hilbert
+  - name: Lemmata.RiemannianStronglyConvexSets.DistanceEquivalence
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-distance-equivalence
+  - name: Lemmata.RiemannianStronglyConvexSets.GeodesicStronglyConvex
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-geodesic
+  - name: Lemmata.RiemannianStronglyConvexSets.RiemannianStronglyConvex
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-riemannian
+  - name: Lemmata.RiemannianStronglyConvexSets.DoubleGeodesicStronglyConvex
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-double
+  - name: Lemmata.RiemannianStronglyConvexSets.ScalingInequality
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-scaling
+  - name: Lemmata.RiemannianStronglyConvexSets.riemannian_scaling
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-riemannian-scaling
+  - name: Lemmata.RiemannianStronglyConvexSets.riemannian_geodesic
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-riemannian-geodesic
+  - name: Lemmata.RiemannianStronglyConvexSets.geodesic_double
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-geodesic-double
+  - name: Lemmata.RiemannianStronglyConvexSets.cap_needs_expMap
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-cap-needs-exp
+  - name: Lemmata.RiemannianStronglyConvexSets.GSmoothWrt
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-smooth
+  - name: Lemmata.RiemannianStronglyConvexSets.StronglyConvexWrt
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-strongly-convex-function
+  - name: Lemmata.RiemannianStronglyConvexSets.constrained_minimizer
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-constrained-minimizer
+  - name: Lemmata.RiemannianStronglyConvexSets.distance_factor
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-distance-factor
+  - name: Lemmata.RiemannianStronglyConvexSets.gradient_bound_corrected
+    kind: theorem
+    page: index.md
+    label: lem-strongly-convex-sets-riemannian-gradient-bound
+  - name: Lemmata.RiemannianStronglyConvexSets.sublevel_strongly_convex
+    kind: theorem
+    page: index.md
+    label: thm-strongly-convex-sets-riemannian-sublevel
+  - name: Lemmata.RiemannianStronglyConvexSets.sublevel_paper_constant
+    kind: theorem
+    page: index.md
+    label: thm-strongly-convex-sets-riemannian-sublevel-distance
+  - name: Lemmata.RiemannianStronglyConvexSets.sphere_balls
+    kind: theorem
+    page: index.md
+    label: cor-strongly-convex-sets-riemannian-sphere-balls
+  - name: Lemmata.RiemannianStronglyConvexSets.hyperbolic_balls
+    kind: theorem
+    page: index.md
+    label: cor-strongly-convex-sets-riemannian-hyperbolic-balls
+  - name: Lemmata.RiemannianStronglyConvexSets.doubleExp
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-double-exp
+  - name: Lemmata.RiemannianStronglyConvexSets.residual
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-residual
+  - name: Lemmata.RiemannianStronglyConvexSets.ApproxScalingInequality
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-approximate-scaling
+  - name: Lemmata.RiemannianStronglyConvexSets.double_scaling_all
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-double-scaling
+  - name: Lemmata.RiemannianStronglyConvexSets.double_approx_half
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-double-approx
+  - name: Lemmata.RiemannianStronglyConvexSets.ResidualGrowth
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-residual-growth
+  - name: Lemmata.RiemannianStronglyConvexSets.residual_growth_of_max
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-growth-of-max
+  - name: Lemmata.RiemannianStronglyConvexSets.double_scaling_limit_one
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-double-limit
+  - name: Lemmata.RiemannianStronglyConvexSets.flat_scaling_full
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-flat
+  - name: Lemmata.RiemannianStronglyConvexSets.sphere_residual_nonzero
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-sphere-residual
+  - name: Lemmata.RiemannianStronglyConvexSets.IsRFWStep
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-rfw-step
+  - name: Lemmata.RiemannianStronglyConvexSets.rfw_linear_rate
+    kind: theorem
+    page: index.md
+    label: thm-strongly-convex-sets-riemannian-rfw
+  - name: Lemmata.RiemannianStronglyConvexSets.rfw_double_rate
+    kind: theorem
+    page: index.md
+    label: thm-strongly-convex-sets-riemannian-rfw-double
+  - name: Lemmata.RiemannianStronglyConvexSets.exitTime
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-exit-time
+  - name: Lemmata.RiemannianStronglyConvexSets.printedExitTime
+    kind: definition
+    page: index.md
+    label: def-strongly-convex-sets-riemannian-printed-exit-time
+  - name: Lemmata.RiemannianStronglyConvexSets.printed_exit
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-printed-exit
+  - name: Lemmata.RiemannianStronglyConvexSets.exit_time_cap
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-exit-time
+  - name: Lemmata.RiemannianStronglyConvexSets.lmo_plane_reduction
+    kind: theorem
+    page: index.md
+    label: thm-strongly-convex-sets-riemannian-lmo-plane
