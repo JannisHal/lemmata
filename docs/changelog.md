@@ -12,6 +12,16 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-21
 
+- [Convergence and trade-offs in Riemannian gradient descent and Riemannian proximal point [formalization]](riemannian-gd-proximal-point/index.md)
+  now covers Lemma 10 and Proposition 31 in every curvature. Both are false as printed. A
+  continuous function on $\mathbb{R} \times [0, 1]$ with a unique maximizer refutes the
+  generalized Danskin theorem without convexity. On a cap of the sphere, the Moreau envelope of
+  a short arc has no gradient at a point with two projections. In their place, Danskin's theorem
+  holds with uniform first-order expansions. The gradient formula holds for a unique proximal
+  point and a continuous logarithm, which holds on caps.
+  [Accelerated methods for Riemannian min-max optimization ensuring bounded geometric penalties [formalization]](riemannian-min-max-acceleration/index.md)
+  extends the uniform sampling of Theorem 34 to every curvature bound under these conditions.
+
 - [Accelerated methods for Riemannian min-max optimization ensuring bounded geometric penalties [formalization]](riemannian-min-max-acceleration/index.md)
   proves that projected gradient descent implements the inexact proximal point method of
   [Convergence and trade-offs in Riemannian gradient descent and Riemannian proximal point [formalization]](riemannian-gd-proximal-point/index.md)

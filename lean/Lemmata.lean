@@ -3918,7 +3918,9 @@ public import Lemmata.RiemannianGD.Proof.Bounded
 public import Lemmata.RiemannianGD.Proof.Compact
 public import Lemmata.RiemannianGD.Proof.Complexity
 public import Lemmata.RiemannianGD.Proof.Composite
+public import Lemmata.RiemannianGD.Proof.Danskin
 public import Lemmata.RiemannianGD.Proof.Moreau
+public import Lemmata.RiemannianGD.Proof.MoreauSphere
 public import Lemmata.RiemannianGD.Proof.ProxMethod
 public import Lemmata.RiemannianGD.Proof.ProxStep
 public import Lemmata.RiemannianGD.Proof.Reductions
@@ -3954,6 +3956,7 @@ public import Lemmata.RiemannianMinMax.Proof.Ramma.Budget
 public import Lemmata.RiemannianMinMax.Proof.Ramma.Calibration
 public import Lemmata.RiemannianMinMax.Proof.Ramma.Combine
 public import Lemmata.RiemannianMinMax.Proof.Ramma.Cost
+public import Lemmata.RiemannianMinMax.Proof.Ramma.Curved
 public import Lemmata.RiemannianMinMax.Proof.Ramma.Drive
 public import Lemmata.RiemannianMinMax.Proof.Ramma.FirstOrder
 public import Lemmata.RiemannianMinMax.Proof.Ramma.Games

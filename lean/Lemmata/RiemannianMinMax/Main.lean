@@ -19,6 +19,7 @@ public import Lemmata.RiemannianMinMax.Proof.Ramma.Precision
 public import Lemmata.RiemannianMinMax.Proof.Ramma.SliceRates
 public import Lemmata.RiemannianMinMax.Proof.WeakMoreau
 public import Lemmata.RiemannianMinMax.Proof.PRGDProx
+public import Lemmata.RiemannianMinMax.Proof.Ramma.Curved
 
 public section
 

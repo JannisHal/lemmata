@@ -52,4 +52,7 @@ Karcher mean. -/
 noncomputable def karcher {n : ℕ} (y : Fin n → M) (x : M) : ℝ :=
   (∑ i, dist x (y i) ^ 2) / (2 * n)
 
+/-- **The function of the example to Proposition 31**: `h(x, y) = -y + 2 min(|x|, y)`. -/
+def danskinExample (x y : ℝ) : ℝ := -y + 2 * min |x| y
+
 end Lemmata.RiemannianGD

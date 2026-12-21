@@ -650,3 +650,7 @@ exports:
     kind: theorem
     page: index.md
     label: prop-riemannian-min-max-acceleration-prgd-implements
+  - name: Lemmata.RiemannianMinMax.prox_sample_curved
+    kind: theorem
+    page: index.md
+    label: thm-riemannian-min-max-acceleration-prox-sample-curved

@@ -6,17 +6,16 @@ cross_lists: [math.DG, cs.LG]
 topics: [riemannian-optimization]
 arxiv: "2403.10429"
 note: >-
-  Formalizes results of @martinezrubio2024convergence. Riemannian gradient descent: Theorem 1 (the
-  iterates stay in a ball around the minimizer), Proposition 2 (rates), Theorem 3 (the step size
-  $1/(\zeta L)$) and Theorem 4 (the subgradient method). Proximal point method: Proposition 6 and
-  Theorem 7 (the inexact method), for minimization, saddle point problems and variational
-  inequalities. Composite method and implementation: Proposition 5, Lemma 14, Proposition 8 (first
-  half). Moreau envelope: Theorem 11, and Lemma 10 and Proposition 18 for nonpositive curvature.
-  Remarks 13 and 16, Proposition 30. All with explicit constants, for geodesic spaces that satisfy
-  the cosine inequalities. The statement
-  of Theorem 1 for hyperbolic space is replaced by one with a hypothesis on the initial gap. Built
-  on the shared entry on Riemannian optimization; Theorem 1 and Proposition 2 are also stated for
-  hyperbolic space itself, without geometric hypotheses. Numbers refer to the arXiv version.
+  Formalizes results of @martinezrubio2024convergence for geodesic spaces with the cosine
+  inequalities, with explicit constants. Gradient descent: Theorems 1, 3 and 4 and Proposition 2.
+  Proximal point method: Proposition 6 and Theorem 7, for minimization, saddle point problems and
+  variational inequalities. Composite method and implementation: Proposition 5, Lemma 14 and
+  Proposition 8. Moreau envelope: Theorem 11, Proposition 18 for nonpositive curvature, and Lemma 10
+  and Proposition 31 in corrected form for every curvature, with counterexamples to the printed
+  versions. Also Remarks 13 and 16, Proposition 30 and existence on compact sets. The statement of
+  Theorem 1 for hyperbolic space is replaced by one with a hypothesis on the initial gap; Theorem 1
+  and Proposition 2 are also stated for hyperbolic space itself. Built on the shared entry on
+  Riemannian optimization. Numbers refer to the arXiv version.
 abstract: >-
   Martínez-Rubio, Roux and Pokutta show that the iterates of Riemannian gradient descent and of the
   Riemannian proximal point method stay in a ball around the minimizer whose radius is determined by
@@ -288,3 +287,31 @@ exports:
     kind: theorem
     page: index.md
     label: prop-riemannian-gd-proximal-point-composite-exists
+  - name: Lemmata.RiemannianGD.danskin_thm
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-danskin
+  - name: Lemmata.RiemannianGD.danskinExample
+    kind: definition
+    page: index.md
+    label: def-riemannian-gd-proximal-point-danskin-example
+  - name: Lemmata.RiemannianGD.danskin_printed
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-danskin-printed
+  - name: Lemmata.RiemannianGD.moreau_gradient_positive
+    kind: theorem
+    page: index.md
+    label: lem-riemannian-gd-proximal-point-moreau-gradient-curved
+  - name: Lemmata.RiemannianGD.prox_unique_thm
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-prox-unique
+  - name: Lemmata.RiemannianGD.moreau_gradient_counterexample
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-moreau-gradient-fails
+  - name: Lemmata.RiemannianGD.moreau_gradient_on_caps
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-gd-proximal-point-moreau-gradient-cap

@@ -10,6 +10,7 @@ public import Lemmata.RiemannianGD.Proof.Composite
 public import Lemmata.RiemannianGD.Proof.Reductions
 public import Lemmata.RiemannianGD.Proof.SphereArc
 public import Lemmata.RiemannianGD.Proof.Compact
+public import Lemmata.RiemannianGD.Proof.MoreauSphere
 
 @[expose] public section
 
@@ -258,6 +259,25 @@ theorem projection_exists_thm : ProjectionExists := fun _ x hX hne => projection
 
 theorem composite_exists_thm : CompositeExists :=
   fun _ _ gf _ L x hL hκ hX hne hg => composite_exists hL hκ hX hne gf hg L x
+
+theorem danskin_thm : DanskinTheorem :=
+  fun _ _ _ _ _ _ _ hY hys hφ hatt hφx huniq husc hK hGc hexp =>
+    danskin_aux hY hys hφ hatt hφx huniq husc hK hGc hexp
+
+theorem danskin_printed : DanskinPrinted := danskin_printed_fails_aux
+
+theorem moreau_gradient_positive : MoreauGradientCurved :=
+  fun _ _ _ _ _ _ _ _ _ hU hL hXc hl hη hp huniq hD hr hπ hlog =>
+    moreau_gradient_curved_aux hU hL hXc hl hη hp huniq hD hr hπ hlog
+
+theorem prox_unique_thm : ProxUnique :=
+  fun _ _ _ _ _ _ _ _ _ hL hX hη hf hD hπ hν hp hq => prox_unique_aux hL hX hη hf hD hπ hν hp hq
+
+theorem moreau_gradient_counterexample : MoreauGradientFails :=
+  fun e₁ e₂ e₃ h1 h2 h3 h12 h13 h23 => moreau_gradient_fails_pkg e₁ e₂ e₃ h1 h2 h3 h12 h13 h23
+
+theorem moreau_gradient_on_caps : MoreauGradientCap :=
+  fun _ _ _ _ _ _ _ _ hX hl hη hp huniq => moreau_gradient_cap_aux hX hl hη hp huniq
 -- DOCS_END_MAIN
 
 end Lemmata.RiemannianGD

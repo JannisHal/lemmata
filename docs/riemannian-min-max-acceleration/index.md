@@ -1919,6 +1919,32 @@ with probability at least $2/3$. This is a version of Theorem 34 for the stated
 nonpositive-curvature comparison assumptions.
 ```
 
+```{prf:theorem} Theorem 34 for every curvature bound
+:label: thm-riemannian-min-max-acceleration-prox-sample-curved
+:nonumber:
+
+Let the upper cosine inequality hold for $\kappa_{\min}$ and the lower one for $\kappa_{\max}$
+of any sign. Let $X$ be compact and geodesically convex with diameter at most $D$, and let
+$r\gt0$ with $(D+r)\sqrt{\kappa_{\max}}\lt\pi$ if $\kappa_{\max}\gt0$. Let $h$ be $\rho$-weakly
+geodesically convex and lower semicontinuous on $X$, and let $\gamma\gt0$ with
+$\nu=\gamma^{-1}\delta_D-\rho\gt0$. Let the logarithm at each point of $X$ be continuous on $X$.
+For $n\ge1$ feasible steps whose proximal objectives are within $\sigma$ of every feasible
+comparator, assume $24(h(x_0)-\ell)\le\gamma n\varepsilon^2$ for a lower bound $\ell$ of $h$ and
+$24\sigma(\gamma+\nu^{-1})\le(\gamma\varepsilon)^2$. Then a uniform index in
+$\{0,\ldots,n-1\}$ gives, with probability at least $2/3$, a point at which $\mathcal M$ has a
+gradient of norm at most $\varepsilon$.
+```
+
+In nonpositive curvature $\delta_D=1$ and this is the previous theorem with the same budget. In
+positive curvature, $\nu\gt0$ makes every proximal problem at a point of $X$ strongly convex,
+which gives the residual count and a unique proximal point. The gradient then exists by Lemma 10
+in the form proved in
+[Convergence and trade-offs in Riemannian gradient descent and Riemannian proximal point](../riemannian-gd-proximal-point/index.md)
+([](#lem-riemannian-gd-proximal-point-moreau-gradient-curved)). The printed theorem has no
+condition like $\nu\gt0$. Without a unique proximal point the envelope need not have a gradient
+([](#prop-riemannian-gd-proximal-point-moreau-gradient-fails)). On caps of the sphere the
+logarithm is continuous ([](#prop-riemannian-gd-proximal-point-moreau-gradient-cap)).
+
 ```{prf:theorem} Uniform output of the computed weak method
 :label: thm-riemannian-min-max-acceleration-weak-sample
 :nonumber:
@@ -2316,8 +2342,10 @@ and Lemmas 29–31, both conditional transfers and a corrected end-to-end solver
 covered. Corollary 12 has a two-sided regularization bound for nonnegative moduli,
 with the radius estimate of Lemma 37. For Algorithm 5, Definition 35 and Theorems 13
 and 34 the results include uniform sampling, a first-order expansion and a pullback
-gradient, and the corrected RAMMA-WC query bound. These weak results use nonpositive
-curvature comparisons, not the full curvature range printed in Theorem 34.
+gradient, and the corrected RAMMA-WC query bound. The uniform sampling of Theorem 34 also holds
+for every curvature bound, if $\gamma^{-1}\delta_D\gt\rho$ and the logarithm is continuous
+([](#thm-riemannian-min-max-acceleration-prox-sample-curved)). The other weak results use
+nonpositive curvature comparisons.
 
 The results do not validate the unmodified shifts and precision table, assert failure
 of the resulting iterates, or prove a lower bound. They do not derive the geometric
