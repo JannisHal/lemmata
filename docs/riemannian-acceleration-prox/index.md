@@ -14,7 +14,9 @@ Pokutta [@martinezrubio2023accelerated]. It covers Riemacon (Algorithm 1), its L
 (Proposition 3), and its rates for convex and strongly convex objectives (Theorem 4). It also
 covers the outer ball-optimization loop of Algorithm 2: the radius bound (Proposition 11),
 the accuracy part of Theorem 6 given accurate ball solves, and the regularization reduction.
-The gradient-oracle implementation of the ball solver is not formalized. Numbers refer to
+From the appendix it covers the projected and unprojected gradient methods and the
+alternative subroutine with its warm start (Propositions 14, 15 and 17, Theorem 16, Lemma 18,
+Remark 20). The gradient-oracle implementation of the ball solver is not formalized. Numbers refer to
 the arXiv version.
 :::
 
@@ -39,6 +41,31 @@ $(1+R|\kappa_{\min}|)^2$. The upper bound is $(1+R\sqrt{|\kappa_{\min}|})^2$; se
 [core's bounds for $\zeta$](../riemannian-optimization-core/index.md#prop-riemannian-optimization-core-zeta-bounds).
 For instance, with $\kappa_{\min}=-1/4$ and $R=8$, even the lower bound
 $\zeta_R\ge R\sqrt{|\kappa_{\min}|}=4$ exceeds the printed $1+R|\kappa_{\min}|=3$.
+
+**Proposition 15.** The printed rate $1-2\mu(2-\zeta_D)/L$ is false. Multiplying the term
+$-\tfrac\mu2\|x_t-x^\ast\|^2$ by $\zeta_D\eta/(1-L\eta/2)=2(2-\zeta_D)/L$ gives
+$-\mu(2-\zeta_D)/L$, so the proof shows the factor $1-\mu(2-\zeta_D)/L$. On the real line take
+$f(x)=x^2/2$, so $\mu=L=1$ and $\zeta_D=1$, the step $\eta=1$, and the ball of radius $1$ around
+$x_0=1$. The first step lands on the minimizer $0$, and the printed bound would give
+$0\le-1$ ([](#prop-riemannian-acceleration-prox-projected-gd-printed)). The corrected factor
+is [](#prop-riemannian-acceleration-prox-projected-gd). The first display of the proof also
+lacks the factor $2$ in front of the inner product of the cosine inequality.
+
+**Theorem 16.** $R$ is the maximum of $d(x_t,x^\ast)$ over $t\in\{1,\dots,T\}$. The proof
+bounds $\Delta_t\le R\|\nabla f(x_t)\|$ for $t=0,\dots,T-1$, so the maximum has to include
+$t=0$ and need not include $T$. With this change the proof gives
+$f(x_T)-f(x^\ast)\le2LR^2/T$ ([](#thm-riemannian-acceleration-prox-gd-sublinear)).
+
+**Proposition 17.** At $\alpha=\mu/(2L)$ the last step of the proof evaluates
+$\alpha(1-\alpha L/\mu)$ as $\mu/(2L)$; its value is $\mu/(4L)$. So the printed proof only
+gives the factor $1-\mu/(4L)$. The stated factor $1-\mu/(2L)$ is true. Using the first-order
+strong convexity inequality in the smoothness model, instead of the zeroth-order steps
+②–④, gives $1-\mu/L$ ([](#prop-riemannian-acceleration-prox-model-step)).
+
+**Lemma 18.** The lemma is stated for any Riemannian manifold. Steps ① and ③ of its proof use
+that the projection onto $\mathcal X$ does not increase distances to points of $\mathcal X$ and
+that $\delta_{D'}=1$. Both hold in nonpositive curvature, the setting of Remark 20, and this is
+what the checked lemma assumes ([](#lem-riemannian-acceleration-prox-subroutine-warm-start)).
 :::
 
 Riemacon accelerates proximal optimization on a geodesically convex set. It combines an
@@ -467,6 +494,131 @@ $\nu=\varepsilon/R^2$ and solving the regularized problem to accuracy $\varepsil
 accuracy $\varepsilon$ for $f$. An application of the outer-loop theorem to $F$ uses the
 working ball around its own minimizer.
 
+## Gradient methods for the subproblems
+
+The appendix of the paper analyzes gradient methods for smooth problems on a geodesically
+convex set $X$. They need a *metric projection* onto $X$ (a closest point of $X$) and, for the
+last method, a minimizer over $X$ of the smoothness model
+$y\mapsto\langle\nabla f(x),\log_xy\rangle+\tfrac L2d(x,y)^2$. Both are taken as points with
+their defining properties; their existence and computation are not formalized. Here $f$ is
+*$L$-smooth* and *$\mu$-strongly convex* on a set if
+$f(x)+\langle\nabla f(x),\log_xy\rangle+\tfrac\mu2d(x,y)^2\le f(y)\le
+f(x)+\langle\nabla f(x),\log_xy\rangle+\tfrac L2d(x,y)^2$ for its points $x,y$, as in the
+[core](../riemannian-optimization-core/index.md).
+
+```{prf:proposition} The projection onto a ball
+:label: prop-riemannian-acceleration-prox-ball-projection
+:nonumber:
+
+Let $0\le r\lt d(x,y)$. The point at distance $r$ from $x$ on the geodesic from $x$ to $y$ is
+a metric projection of $y$ onto the closed ball of radius $r$ around $x$.
+```
+
+This is Proposition 14. In a geodesic space of the core it needs no assumption on the
+curvature, since the point has distance $d(x,y)-r$ from $y$ and every point of the ball has
+at least this distance.
+
+Metric-projected gradient descent takes the step $\tilde x_{t+1}=\exp_{x_t}(-\eta\nabla f(x_t))$
+and projects it onto $X$.
+
+```{prf:proposition} Metric-projected gradient descent
+:label: prop-riemannian-acceleration-prox-projected-gd
+:nonumber:
+
+Let the space satisfy the upper cosine inequality for $\kappa_{\min}$ and the lower one for
+$\kappa_{\max}\le0$, let $X$ be geodesically convex, $\zeta_D\lt2$, $L\gt0$ and
+$\eta=(2-\zeta_D)/L$. Let $x^\ast\in X$ with $d(x_t,x^\ast)\le D$, let
+$\log_{x_t}\tilde x_{t+1}=-\eta\nabla f(x_t)$ with $f(x^\ast)\le f(\tilde x_{t+1})$, let the
+smoothness inequality hold from $x_t$ to $\tilde x_{t+1}$ and the strong convexity inequality
+from $x_t$ to $x^\ast$, and let $x_{t+1}$ be a metric projection of $\tilde x_{t+1}$ onto $X$.
+Then
+$d(x_{t+1},x^\ast)^2\le\bigl(1-\mu(2-\zeta_D)/L\bigr)\,d(x_t,x^\ast)^2$.
+```
+
+```{prf:proposition} The printed rate of Proposition 15 fails
+:label: prop-riemannian-acceleration-prox-projected-gd-printed
+:nonumber:
+
+On the real line, $f(x)=x^2/2$ with gradient $x$ is $1$-smooth and $1$-strongly convex,
+$\zeta_2=1$ in curvature $0$, and the ball of radius $1$ around $1$ contains the minimizer $0$.
+The step with $\eta=(2-\zeta_2)/1$ goes from $1$ to $0$, its own projection, and
+$d(0,0)^2\le(1-2\cdot1\cdot(2-\zeta_2)/1)\,d(1,0)^2$ is false.
+```
+
+The corrected proposition is Proposition 15 with the factor its proof gives. Its hypotheses
+are the two inequalities that the proof uses, at the points where it uses them. In the paper
+they follow from smoothness and strong convexity on the ball of radius $2D$ around $x^\ast$.
+
+```{prf:theorem} Gradient descent with step $1/L$
+:label: thm-riemannian-acceleration-prox-gd-sublinear
+:nonumber:
+
+Let $L\gt0$, $R\ge0$ and $N\ge1$. If $\log_{x_t}x_{t+1}=-\tfrac1L\nabla f(x_t)$ and the smoothness
+inequality holds from $x_t$ to $x_{t+1}$, $f$ is convex from $x_t$ towards $x^\ast$ and
+$d(x_t,x^\ast)\le R$ for $t\lt N$, and $f(x^\ast)\le f(x_t)$ for $t\le N$, then
+$f(x_N)-f(x^\ast)\le 2LR^2/N$.
+```
+
+This is Theorem 16 with the explicit constant $2$, and it holds in every geodesic space of
+the core. The method of Proposition 17 minimizes the smoothness model over $X$.
+
+```{prf:proposition} Minimizing the smoothness model
+:label: prop-riemannian-acceleration-prox-model-step
+:nonumber:
+
+Let $X$ be geodesically convex and $f$ be $L$-smooth and $\mu$-strongly convex on $X$, where
+$0\le\mu\le L$ and $L\gt0$. If $x\in X$ and $x'\in X$ minimizes
+$\langle\nabla f(x),\log_xy\rangle+\tfrac L2d(x,y)^2$ over $y\in X$, then
+$f(x')-f(x^\ast)\le(1-\mu/L)\bigl(f(x)-f(x^\ast)\bigr)$ for every $x^\ast\in X$.
+```
+
+The model at $x'$ is at most the model at the point $\gamma(\mu/L)$ of the geodesic from $x$ to
+$x^\ast$, where it equals $\tfrac\mu L\langle\nabla f(x),\log_xx^\ast\rangle+
+\tfrac{\mu^2}{2L}d(x,x^\ast)^2$. Strong convexity bounds this by
+$\tfrac\mu L\bigl(f(x^\ast)-f(x)\bigr)$, and smoothness from $x$ to $x'$ finishes the proof.
+
+```{prf:lemma} The warm start
+:label: lem-riemannian-acceleration-prox-subroutine-warm-start
+:nonumber:
+
+Let the space satisfy the upper cosine inequality for $\kappa_{\min}$ and the lower one for
+$\kappa_{\max}\le0$, let $X$ be geodesically convex and let $h$ be convex and $L'$-smooth on
+$X$. Let $x'$ be a metric projection of $x$ onto $X$, $\log_{x'}x^+=-\nabla h(x')/L'$ and $p_0$ a
+metric projection of $x^+$ onto $X$. For every $p\in X$, with $D'=d(x',x^+)$,
+$h(p_0)-h(p)\le\tfrac{\zeta_{D'}L'}2\,d(x',p)^2$ and $d(x',p)\le d(x,p)$.
+```
+
+```{prf:proposition} Warm start and model steps
+:label: prop-riemannian-acceleration-prox-subroutine
+:nonumber:
+
+Under the hypotheses of the warm start, let $h$ also be $\mu'$-strongly convex on $X$ with
+$0\le\mu'\le L'$, start at $p_0$ and let each $p_{k+1}\in X$ minimize the smoothness model of
+$h$ at $p_k$ over $X$. For every $y^\ast\in X$ and $n\ge0$,
+$h(p_n)-h(y^\ast)\le(1-\mu'/L')^n\,\tfrac{\zeta_{D'}L'}2\,d(x,y^\ast)^2$.
+```
+
+For the proximal subproblems of Riemacon this is Remark 20 and Algorithm 3, with
+$\lambda=\zeta_{2D}/L$. Then $h(y)=f(y)+d(y,x_k)^2/(2\lambda)$ is $2L$-smooth and
+$(L/\zeta_{2D})$-strongly convex on $X$, by the comparison inequalities for the squared distance.
+After the warm start the number of steps can be computed.
+
+```{prf:theorem} The proximal subproblem
+:label: thm-riemannian-acceleration-prox-prox-subroutine
+:nonumber:
+
+Let the space satisfy the upper cosine inequality for $\kappa_{\min}$ and the lower one for
+$\kappa_{\max}\le0$, let $X$ be geodesically convex and contained in the closed ball of
+radius $2D$ around $x_k$, and let $f$ be convex and $L$-smooth on $X$, $L\gt0$. Run the warm
+start and the model steps for $h(y)=f(y)+\tfrac{L}{\zeta_{2D}}\cdot\tfrac12d(y,x_k)^2$ with
+$L'=2L$. For every $c\gt0$ and $y^\ast\in X$, if $n\ge2\zeta_{2D}\log(\zeta_{D'}L/c)$, then
+$h(p_n)-h(y^\ast)\le c\,d(x_k,y^\ast)^2$.
+```
+
+With $c=\Delta_kL/(78\zeta_{2D})$, the accuracy $\Delta_kd(x_k,y_k^\ast)^2/(78\lambda)$ of
+Remark 20 takes $O(\zeta_{2D}\log(\zeta_{2D}\zeta_{D'}/\Delta_k))$ steps, each with one gradient
+of $f$, one logarithm and one minimization of the model over $X$.
+
 :::{admonition} Stronger than the paper
 :class: tip
 
@@ -490,6 +642,12 @@ working ball around its own minimizer.
   outer-loop theorem needs only a minimizer on the working ball and keeps the bound
   $R+nR/N$ for each center, rather than rounding it to $2R$
   ([](#thm-riemannian-acceleration-prox-boosted)).
+- **Proposition 17.** The factor is $1-\mu/L$ instead of $1-\mu/(2L)$, for every comparison
+  point in $X$, with smoothness and strong convexity on $X$ only
+  ([](#prop-riemannian-acceleration-prox-model-step)).
+- **Remark 20.** The number of steps of Algorithm 3 for the relative accuracy
+  $c\,d(x_k,y^\ast)^2$ is explicit, $2\zeta_{2D}\log(\zeta_{D'}L/c)$, and computable after the warm
+  start ([](#thm-riemannian-acceleration-prox-prox-subroutine)).
 :::
 
 :::{note}
@@ -509,6 +667,10 @@ working ball around its own minimizer.
   the paper's small-ball condition ([](#lem-riemannian-acceleration-prox-ball-diameter)).
   The regularization reduction checks the bias separately; applying the outer-loop theorem
   to the regularized objective uses the working-ball assumptions around its own minimizer.
+- *The subproblem methods.* Metric projections and minimizers of the smoothness model are
+  hypotheses on the given points, not computed. Proposition 15 and the warm start assume
+  $\kappa_{\max}\le0$, which the projection steps need. Proposition 15 assumes the smoothness
+  and strong convexity inequalities only at the points where they are used.
 :::
 
 ## Coverage
@@ -520,8 +682,13 @@ Theorem 6 under the ball-solve hypotheses, and the regularization reduction. The
 inexact moving-quadratic estimates used for Lemma 9 are in the
 [core](../riemannian-optimization-core/index.md).
 
-Not covered: the tangent pullback theorem, the gradient-oracle cost of implementing the
-ball solves, and the alternative gradient methods in the appendices.
+From the appendix on gradient methods: Propositions 14 and 17, Proposition 15 with the
+corrected rate, Theorem 16, Lemma 18, and Remark 20 with Algorithm 3 for the proximal
+subproblems.
+
+Not covered: the tangent pullback theorem and the gradient-oracle cost of implementing the
+ball solves with it, Remark 19 on star convexity, and Remark 21 on implementing the
+minimization of the smoothness model.
 
 ## The formal statements at a glance
 
