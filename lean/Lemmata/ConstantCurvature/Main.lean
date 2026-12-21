@@ -4,6 +4,7 @@ public import Lemmata.ConstantCurvature.Statement
 public import Lemmata.ConstantCurvature.Proof.Hyperboloid
 public import Lemmata.ConstantCurvature.Proof.Comparison
 public import Lemmata.ConstantCurvature.Proof.Scaled
+public import Lemmata.ConstantCurvature.Sphere.Models
 
 @[expose] public section
 
@@ -84,6 +85,48 @@ theorem hyperbolic_product : HyperbolicProduct := fun s s' _ _ _ _ hmin hmin' hm
       (hyperbolic_scaled hmin' (h0'.trans hmax)),
     (product_curvature _ _).2.2.2 (hyperbolic_scaled hmin (h0.trans hmax))
       ((curvatureBounds_mono 0 0 _ _ (hmin.trans h0) hmax).2.2.2 euclidean_curvatureBounds)⟩
+
+theorem sphere_distance : SphereDistance := fun x y =>
+  ⟨rfl, Sphere.cos_dist x y, Sphere.dist_le_pi x y⟩
+
+theorem sphere_logarithm : SphereLogarithm := fun x y =>
+  ⟨rfl, Sphere.normal x _, fun h => ⟨Sphere.norm_logVec h, by
+    have e := congrArg Sphere.vec (Sphere.expPt_logVec h)
+    simp only [Sphere.expPt, Sphere.norm_logVec h] at e
+    exact e.symm⟩⟩
+
+theorem sphere_exponential : SphereExponential := fun x _ w =>
+  ⟨rfl, Sphere.dist_expPt x w, Sphere.logVec_expPt x w, Sphere.expPt_logVec⟩
+
+theorem sphere_transport : SphereTransport := fun _ _ h h' =>
+  ⟨Sphere.parallel_apply h, fun v w => (Sphere.parallel h).inner_map_map v w,
+    Sphere.parallel_back h h', fun w hw => by
+      rw [Sphere.parallel_apply, hw, zero_div, zero_smul, sub_zero],
+    Sphere.parallel_log h⟩
+
+theorem cap_geodesic : CapGeodesic := fun _ _ _ x y =>
+  ⟨rfl, Sphere.Cap.diameter x y, rfl, fun w => Sphere.parallel_apply (Sphere.Cap.short x y) w,
+    fun _ ht => ⟨Sphere.Cap.geodesic_point x y ht, fun hd => Sphere.Cap.geodesic_vec x y hd ht⟩⟩
+
+theorem cap_logarithms : CapLogarithms := fun _ _ _ x w =>
+  ⟨Sphere.Cap.range_log x w, fun hw => Sphere.Cap.no_total_exp x hw⟩
+
+theorem sphere_law_of_cosines : SphereLawOfCosines := fun _ _ _ x y p =>
+  Sphere.Cap.cosine_law x y p
+
+theorem cap_comparison : CapComparison := fun _ _ _ x y p _ hb hu =>
+  Sphere.Cap.comparison x y p hb hu
+
+theorem cap_curvatureBounds : CapCurvatureBounds := fun c _ hr _ _ hmin hmax =>
+  Sphere.Cap.curvatureBounds c hr hmin hmax
+
+theorem cap_balls : CapBalls := fun _ _ _ p _ hρ => Sphere.Cap.gConvexSet_ball p hρ
+
+theorem spherical_curvature : SphericalCurvature := fun c _ hr _ _ _ _ hmin hmax =>
+  sphere_scaled c hr hmin hmax
+
+theorem mixed_product : MixedProduct := fun c _ hr _ _ _ _ _ _ hmin hmax =>
+  curvature_mixed c hr hmin hmax
 -- DOCS_END_MAIN
 
 end Lemmata.ConstantCurvature

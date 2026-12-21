@@ -58,10 +58,10 @@ theorem weak_moreau_remainder {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL
     (hκ : κmax ≤ 0) {X : Set M} (hX : GConvexSet X) {f : M → ℝ} {γ ρ D : ℝ}
     (hγ : 0 < γ) (hν : 0 < γ⁻¹ - ρ) (hf : StronglyGeodesicallyConvexOn X f (-ρ)) {x y p q : M}
     (hp : IsProximalPoint X f γ x p) (hq : IsProximalPoint X f γ y q)
-    (hpX : dist p x ≤ D) (hpY : dist p y ≤ D) (hqX : dist q x ≤ D) (hqY : dist q y ≤ D) :
+    (hpX : dist p x ≤ D) (hpY : dist p y ≤ D) (hqX : dist q x ≤ D) (hqY : dist q y ≤ D) : (
     let t := dist x y
     let R := moreauEnvelope X f γ y - moreauEnvelope X f γ x - ⟪-(γ⁻¹ • logMap x p), logMap x y⟫
-    0 - (Real.sqrt (2 * D * t / (γ * (γ⁻¹ - ρ))) * t / γ) ≤ R ∧ R ≤ zeta κmin D / (2 * γ) * t ^ 2 := by
+    0 - (Real.sqrt (2 * D * t / (γ * (γ⁻¹ - ρ))) * t / γ) ≤ R ∧ R ≤ zeta κmin D / (2 * γ) * t ^ 2) := by
   intro t R
   have hD : 0 ≤ D := dist_nonneg.trans hpX
   have ht : 0 ≤ t := dist_nonneg

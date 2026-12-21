@@ -10,6 +10,28 @@ entry shows its own last change and links to the exact commit.
 
 Newest first. Add an item in the same pull request as the change it describes.
 
+## 2026-12-21
+
+- **New entry:** [Strong convexity of sets in Riemannian manifolds [formalization]](strongly-convex-sets-riemannian/index.md)
+  formalizes arXiv:2312.03583: the equivalence of strong convexity and the scaling inequality
+  in Hilbert spaces, four notions of strongly convex sets in geodesic spaces and their
+  relations (without the curvature assumption of the printed proof), strong convexity of
+  sublevel sets with explicit moduli for balls of the sphere and of hyperbolic space, and
+  linear convergence of Riemannian Frank–Wolfe. Counterexamples refute Lemma 5.1 and the
+  exit-time formula of Proposition 9.3; Proposition 6.3 and Theorem 7.2 are corrected, the
+  latter without a gradient bound, and the linear minimization oracle over a spherical cap
+  is reduced to a plane.
+
+- [Spaces of constant curvature](constant-curvature-spaces/index.md) now covers positive
+  curvature. The unit sphere of an arbitrary real inner product space, with the angular
+  distance, gets its logarithm, exponential map and parallel transport. Every closed cap of
+  radius less than $\pi/2$ is a geodesic space of the core and satisfies its three comparison
+  inequalities for the curvature $1$, with the constant $D \cot D$ for every $D < \pi$. Caps
+  have no exponential map, and the logarithms they do have are characterized exactly. By
+  scaling the inequalities hold for every positive curvature and for products of caps with
+  hyperbolic spaces. The Lean box of the hyperbolic ambient transport now shows the whole
+  definition.
+
 ## 2026-12-20
 
 - [Implicit Riemannian optimism](riemannian-implicit-optimism/index.md) gives a counterexample
@@ -20,6 +42,13 @@ Newest first. Add an item in the same pull request as the change it describes.
   step size with coefficient $5\mu/12$ instead of $\mu/4$. The entry also repairs the strong
   round count, exhibits the Corollary 24 failure and restores three projected-gradient
   statement displays.
+
+- **Extension and corrections:** [Accelerated methods for Riemannian min-max optimization ensuring bounded geometric penalties [formalization]](riemannian-min-max-acceleration/index.md)
+  now derives the inner solves and counts partial-gradient and projection queries for
+  alternating best responses, RAMMA and RAMMA-WC. A quadratic example disproves the outer
+  accuracy implication. Corrected tolerances and shifts yield saddle and uniform-sampling
+  guarantees, with one fewer power of the curvature penalty in both RAMMA rates under
+  the stated gradient bounds. Eight earlier Lean displays now show the full proposition.
 
 - **New entry:** [Rotation-invariant 2-simplicial attention and Match3 expressivity](simplicial-attention-match3/index.md)
   formalizes Section 5 and Theorem 1 (Appendix A) of arXiv:2507.02754 (Sarrus' rule, $SO(3)$
