@@ -19,6 +19,7 @@ $a, b, c \in \mathbb{R}^3$.
 :label: thm-simplicial-attention-match3-sarrus
 
 For all $a, b, c \in \mathbb{R}^3$,
+
 $$
 \hat{f}_3(a, b, c) = \langle a, (b_2, b_3, b_1), (c_3, c_1, c_2) \rangle
   - \langle a, (b_3, b_1, b_2), (c_2, c_3, c_1) \rangle.
@@ -62,6 +63,7 @@ $Ra = (-1, 0, 0)$, giving $\langle Ra, Ra, Ra \rangle = -1 \neq 1 = \langle a, a
 ## $\mathsf{Match3}$ expressivity of determinant attention
 
 For angles $\theta_1, \theta_2, \theta_3 \in \mathbb{R}$, define the $3 \times 3$ matrices
+
 $$
 M_1(\theta_1, \theta_2, \theta_3) =
 \begin{pmatrix}
@@ -99,6 +101,7 @@ For all $N \ge 1$ and $M \ge 1$, there exists a scale $c \in \mathbb{R}$ such th
 sequence $x \in \mathbb{Z}^N$ and every index $i$, the single-head softmax output $z_i$ with
 regular logits $A_{i, j_1, j_2} = c\bigl(\det(M_1) + \det(-M_2)\bigr)$ at
 $\theta_k = 2\pi x_k / M$ (value $1$) and a blank slot of logit $c$ (value $0$) satisfies
+
 $$
 z_i \ge \tfrac{1}{2} \iff \exists j_1, j_2 \in \{1, \dots, N\},\; M \mid (x_i + x_{j_1} + x_{j_2}).
 $$
@@ -119,6 +122,7 @@ $1 - \delta$, giving $Z \le N^2 e^{c - c\delta} = e^{c - 1} < e^c$ and $Z / (Z +
 ## Rotation-gated matrix-trace trilinear form and sinks
 
 For $m \times m$ matrices $Q, K_1, K_2$ and a rotation gate angle $g_k \in \mathbb{R}$, define
+
 $$
 T_{g_k}(Q, K_1, K_2) = \mathrm{Tr}\bigl(Q K_1 (\cos g_k \, I + \sin g_k \, K_2)\bigr).
 $$
@@ -141,6 +145,7 @@ factors and applying cyclic invariance of trace yields $T_{g_k}(Q, K_1, K_2)$.
 :label: thm-simplicial-attention-match3-trace-relpos
 
 For $R_i, R_j, R_k \in \mathbb{R}^{m \times m}$ with $R_k R_k^\top = I$,
+
 $$
 T_{g_k}(R_i Q R_i^\top, R_j K_1 R_j^\top, R_k K_2 R_k^\top)
   = \mathrm{Tr}\bigl(Q (R_i^\top R_j) K_1 (R_j^\top R_k) (\cos g_k I + \sin g_k K_2) (R_k^\top R_i)\bigr).
@@ -194,6 +199,7 @@ In both cases the same softmax threshold argument as [](#thm-simplicial-attentio
 
 For $N \ge 1$, logits $A_{j_1, j_2}$, values $v_{j_1, j_2}$, and sink logit $s \in \mathbb{R}$,
 writing $Z = \sum_{j_1, j_2} e^{A_{j_1, j_2}}$ and $o = \frac{1}{Z} \sum_{j_1, j_2} e^{A_{j_1, j_2}} v_{j_1, j_2}$,
+
 $$
 o \cdot \sigma(\log Z - s) = \frac{\sum_{j_1, j_2} e^{A_{j_1, j_2}} v_{j_1, j_2}}{Z + e^s}.
 $$
