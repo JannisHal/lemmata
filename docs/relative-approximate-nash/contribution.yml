@@ -1,0 +1,53 @@
+schema_version: 1
+id: relative-approximate-nash
+lean_namespace: Lemmata.RelativeNash
+subject: cs.GT
+cross_lists: [cs.CC]
+abstract: >-
+  In a relative $\varepsilon$-approximate Nash equilibrium, each player earns at least
+  a $1-\varepsilon$ fraction of their best-response payoff. We give explicit bounds
+  on how many actions each player needs in finite games with nonnegative payoffs.
+  For two players with $n$ actions each and $0<\varepsilon<1/3$, the factor
+  $\ln(1+n\varepsilon^3)/\varepsilon^3$ appears in both bounds. The lower bound
+  applies to both players simultaneously in a win-lose game. For more players we
+  bound every player's support from above and construct games forcing large supports
+  for two specified players. We also bound the list length needed when each player
+  draws independently and uniformly from their own list of actions, allowing repetitions.
+contributors:
+  - {first: Nico, last: Pelleriti, orcid: 0009-0000-5193-184X}
+  - {first: Sebastian, last: Pokutta, orcid: 0000-0001-7365-3000}
+ai_use: >-
+  The proofs and the Lean formalization were developed with the help of OpenAI Codex.
+  Claude (Anthropic) assisted in adapting the formalization to this archive and in drafting
+  this page. The authors checked the support bounds and list lengths in Lean.
+pages:
+  - index.md
+exports:
+  - name: Lemmata.RelativeNash.Multi.RelANE
+    kind: definition
+    page: index.md
+    label: def-relative-approximate-nash
+  - name: Lemmata.RelativeNash.two_player_upper
+    kind: theorem
+    page: index.md
+    label: thm-relative-approximate-nash-two-upper
+  - name: Lemmata.RelativeNash.two_player_lower
+    kind: theorem
+    page: index.md
+    label: thm-relative-approximate-nash-two-lower
+  - name: Lemmata.RelativeNash.multi_upper
+    kind: theorem
+    page: index.md
+    label: thm-relative-approximate-nash-multi-upper
+  - name: Lemmata.RelativeNash.multi_lower
+    kind: theorem
+    page: index.md
+    label: thm-relative-approximate-nash-multi-lower
+  - name: Lemmata.RelativeNash.list_length
+    kind: theorem
+    page: index.md
+    label: thm-relative-approximate-nash-lists
+  - name: Lemmata.RelativeNash.reservation
+    kind: theorem
+    page: index.md
+    label: lem-relative-approximate-nash-reserve
