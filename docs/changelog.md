@@ -12,6 +12,12 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-21
 
+- [Strong convexity of sets in Riemannian manifolds [formalization]](strongly-convex-sets-riemannian/index.md)
+  now covers Theorem 9.1 in all cases. On the sphere this includes the degenerate case where $v$ is
+  a multiple of $\log_x x_0$, where the minimum lies on the line through $x$ and $x_0$. In
+  hyperbolic space it covers the exit time from a ball in closed form,
+  $\log((c + \sqrt{c^2 + b^2 - a^2})/(a - b))$, and the reduction of the oracle to a plane.
+
 - [Convergence and trade-offs in Riemannian gradient descent and Riemannian proximal point [formalization]](riemannian-gd-proximal-point/index.md)
   now covers Lemma 10 and Proposition 31 in every curvature. Both are false as printed. A
   continuous function on $\mathbb{R} \times [0, 1]$ with a unique maximizer refutes the

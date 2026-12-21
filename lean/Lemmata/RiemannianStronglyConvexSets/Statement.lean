@@ -277,4 +277,36 @@ def LMOPlane : Prop :=
       ∃ p : x.tangent, ‖p‖ = 1 ∧ (p : V) ∈ Submodule.span ℝ {(x.logVec x₀ : V), (v : V)} ∧
         exitTime x x₀ p r * ⟪(v : V), (p : V)⟫ ≤ ⟪(v : V), (x.logVec z : V)⟫
 
+/-! ### Theorem 9.1 in all cases and in hyperbolic space -/
+
+/-- **Theorem 9.1 and Proposition 9.2 on the sphere, in all cases.** For `x` in the cap of
+radius `r < π/2` around `x₀` and a tangent vector `v ≠ 0` at `x`, for every point `z` of the cap
+there is a unit vector `p` in the span of `log_x x₀` and `v` with
+`α*(p) ⟪v, p⟫ ≤ ⟪v, log_x z⟫`. -/
+def LMOCap : Prop :=
+  ∀ {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℝ V] (x x₀ : Sphere V) (r : ℝ)
+    (v : x.tangent) (z : Sphere V), r < Real.pi / 2 → dist x x₀ ≤ r → v ≠ 0 → dist z x₀ ≤ r →
+      ∃ p : x.tangent, ‖p‖ = 1 ∧ (p : V) ∈ Submodule.span ℝ {(x.logVec x₀ : V), (v : V)} ∧
+        exitTime x x₀ p r * ⟪(v : V), (p : V)⟫ ≤ ⟪(v : V), (x.logVec z : V)⟫
+
+/-- **The exit time from a ball of hyperbolic space** (Proposition 9.3 in hyperbolic space).
+For `d(x, x₀) ≤ r` and a unit vector `p`, the exit time `α*` is nonnegative, `exp_x(α* p)` is at
+distance `r` from `x₀`, the points `exp_x(α p)` with `0 ≤ α ≤ α*` lie in the ball and those
+with `α > α*` do not. -/
+def HypExitTime : Prop :=
+  ∀ {W : Type u} [NormedAddCommGroup W] [InnerProductSpace ℝ W] (x x₀ : Hyperbolic W) (p : W)
+    (r : ℝ), ‖p‖ = 1 → dist x x₀ ≤ r →
+      0 ≤ hypExitTime x x₀ p r ∧ dist (expMap x (hypExitTime x x₀ p r • p)) x₀ = r ∧
+        (∀ α ∈ Set.Icc (0 : ℝ) (hypExitTime x x₀ p r), dist (expMap x (α • p)) x₀ ≤ r) ∧
+        ∀ α, hypExitTime x x₀ p r < α → r < dist (expMap x (α • p)) x₀
+
+/-- **Theorem 9.1 and Proposition 9.2 in hyperbolic space.** For `x` in the closed ball of
+radius `r` around `x₀` and a tangent vector `v ≠ 0` at `x`, for every point `z` of the ball there
+is a unit vector `p` in the span of `log_x x₀` and `v` with `α*(p) ⟪v, p⟫ ≤ ⟪v, log_x z⟫`. -/
+def HypLMO : Prop :=
+  ∀ {W : Type u} [NormedAddCommGroup W] [InnerProductSpace ℝ W] (x x₀ : Hyperbolic W) (r : ℝ)
+    (v : W) (z : Hyperbolic W), dist x x₀ ≤ r → v ≠ 0 → dist z x₀ ≤ r →
+      ∃ p : W, ‖p‖ = 1 ∧ p ∈ Submodule.span ℝ {logMap x x₀, v} ∧
+        hypExitTime x x₀ p r * ⟪v, p⟫ ≤ ⟪v, logMap x z⟫
+
 end Lemmata.RiemannianStronglyConvexSets

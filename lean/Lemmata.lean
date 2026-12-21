@@ -4020,9 +4020,11 @@ public import Lemmata.RiemannianOptimism.Proof.Unconstrained
 public import Lemmata.RiemannianOptimism.Statement
 public import Lemmata.RiemannianStronglyConvexSets.Defs
 public import Lemmata.RiemannianStronglyConvexSets.Main
+public import Lemmata.RiemannianStronglyConvexSets.Proof.Axis
 public import Lemmata.RiemannianStronglyConvexSets.Proof.Double
 public import Lemmata.RiemannianStronglyConvexSets.Proof.Euclid
 public import Lemmata.RiemannianStronglyConvexSets.Proof.FrankWolfe
+public import Lemmata.RiemannianStronglyConvexSets.Proof.Hyperbolic
 public import Lemmata.RiemannianStronglyConvexSets.Proof.Models
 public import Lemmata.RiemannianStronglyConvexSets.Proof.Relations
 public import Lemmata.RiemannianStronglyConvexSets.Proof.Sphere
