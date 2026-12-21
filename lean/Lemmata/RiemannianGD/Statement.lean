@@ -870,4 +870,30 @@ def SphereArcProx : Prop :=
       GConvexSet X ∧ IsProjection X xh x ∧ IsProjection X yh y ∧ dist xh yh < dist x y ∧
         ¬GeodesicallyConvexOn Set.univ (moreauEnvelope X (fun _ => 0) 1)
 
+/-! ### Existence on compact sets -/
+
+/-- **Proximal points exist on compact sets.** If `X` is compact and nonempty and `h` is lower
+semicontinuous on `X`, then every point `z` has a proximal point for `h` on `X`, for every
+parameter `η`. -/
+def ProximalExists : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (X : Set M) (h : M → ℝ) (η : ℝ) (z : M),
+    IsCompact X → X.Nonempty → LowerSemicontinuousOn h X → ∃ p, IsProximalPoint X h η z p
+
+/-- **Projections exist on compact sets.** Every point has a metric projection onto a compact
+nonempty set. -/
+def ProjectionExists : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (X : Set M) (x : M),
+    IsCompact X → X.Nonempty → ∃ p, IsProjection X x p
+
+/-- **Composite steps exist on compact sets.** Let the lower cosine inequality hold for some
+`κ ≤ 0`. If `X` is compact and nonempty and `g` is lower semicontinuous on `X`, then from every
+point `x`, for every gradient field `gf` and every `L`, there is a composite step. -/
+def CompositeExists : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (κ : ℝ) (X : Set M) (gf : ∀ x, T x)
+    (g : M → ℝ) (L : ℝ) (x : M), CosineLower M κ → κ ≤ 0 → IsCompact X → X.Nonempty →
+    LowerSemicontinuousOn g X → ∃ x', IsCompositeStep X gf g L x x'
+
 end Lemmata.RiemannianGD

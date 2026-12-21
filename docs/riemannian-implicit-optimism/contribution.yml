@@ -13,7 +13,8 @@ note: >-
   composite stopping rules and Corollaries 2 and 4 have projected-gradient certificates.
   For Corollary 6 a new plain gradient schedule gives the complete recursion, local proximal
   witnesses, query bounds and a strong-case stopping rule for the full gap. Counterexamples
-  distinguish local and whole-space minimization in Theorem 5 and Corollary 24. Built on the
+  distinguish local and whole-space minimization in Theorem 5 and Corollary 24. On compact sets
+  saddle points exist. Built on the
   shared entry on Riemannian optimization. Numbers refer to the arXiv version.
 abstract: >-
   RIOD is an optimistic online method on Hadamard manifolds, with inexact proximal updates for the
@@ -512,3 +513,7 @@ exports:
     kind: theorem
     page: index.md
     label: cor-riemannian-implicit-optimism-trap-repair
+  - name: Lemmata.RiemannianOptimism.saddle_exists_thm
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-implicit-optimism-saddle-exists

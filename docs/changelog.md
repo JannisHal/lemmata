@@ -13,6 +13,12 @@ Newest first. Add an item in the same pull request as the change it describes.
 ## 2026-12-21
 
 - [Convergence and trade-offs in Riemannian gradient descent and Riemannian proximal point [formalization]](riemannian-gd-proximal-point/index.md)
+  and [Implicit Riemannian optimism with applications to min-max problems [formalization]](riemannian-implicit-optimism/index.md)
+  now prove that the points the methods take as given exist on compact sets: proximal points
+  and projections for lower semicontinuous objectives, composite steps in nonpositive
+  curvature, and saddle points of convex-concave functions by the geodesic Sion theorem.
+
+- [Convergence and trade-offs in Riemannian gradient descent and Riemannian proximal point [formalization]](riemannian-gd-proximal-point/index.md)
   now covers Proposition 30 on the Karcher mean, whose printed proof needs the uniqueness of
   the minimizer, the reduction to strong convexity of Remark 13, and the example of
   Remark 16: on the sphere the projection onto a short great-circle arc is not nonexpansive
