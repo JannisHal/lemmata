@@ -2,6 +2,8 @@ module
 
 public import Lemmata.RiemannianStronglyConvexSets.Statement
 public import Lemmata.RiemannianStronglyConvexSets.Proof.Sphere
+public import Lemmata.RiemannianStronglyConvexSets.Proof.Axis
+public import Lemmata.RiemannianStronglyConvexSets.Proof.Hyperbolic
 
 @[expose] public section
 
@@ -79,6 +81,15 @@ theorem exit_time_cap : ExitTime := fun x x₀ p _ hp hr hx => exit_time x x₀ 
 
 theorem lmo_plane_reduction : LMOPlane := fun x x₀ _ v z hr hx hv hnd hz =>
   lmo_plane x x₀ hr hx v hv hnd z hz
+
+theorem lmo_cap_all : LMOCap :=
+  fun x x₀ _ v z hr hx hv hz => lmo_cap x x₀ hr hx v hv z hz
+
+theorem hyp_exit_time_ball : HypExitTime :=
+  fun x x₀ _ _ hp hx => hyp_exit_time x x₀ hp hx
+
+theorem hyp_lmo_ball : HypLMO :=
+  fun x x₀ _ _ z hx hv hz => hyp_lmo x x₀ hx hv z hz
 -- DOCS_END_MAIN
 
 end Lemmata.RiemannianStronglyConvexSets

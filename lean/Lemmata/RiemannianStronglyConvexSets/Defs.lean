@@ -143,4 +143,21 @@ noncomputable def printedExitTime (x x₀ : Sphere V) (p : V) (r : ℝ) : ℝ :=
 
 end Sphere
 
+section Hyperbolic
+
+open Lemmata.ConstantCurvature
+
+variable {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
+
+/-- **The exit time from a ball of hyperbolic space**: for the geodesic from `x` in the unit
+direction `p` and the ball of radius `r` around `x₀`, with `a = cosh d(x, x₀)`,
+`b = (sinh d(x, x₀) / d(x, x₀)) ⟪p, log_x x₀⟫` and `c = cosh r`, the time
+`log ((c + √(c² + b² - a²)) / (a - b))`. -/
+noncomputable def hypExitTime (x x₀ : Hyperbolic W) (p : W) (r : ℝ) : ℝ :=
+  Real.log ((Real.cosh r + √(Real.cosh r ^ 2 +
+      (Real.sinh (dist x x₀) / dist x x₀ * ⟪p, logMap x x₀⟫) ^ 2 - Real.cosh (dist x x₀) ^ 2)) /
+    (Real.cosh (dist x x₀) - Real.sinh (dist x x₀) / dist x x₀ * ⟪p, logMap x x₀⟫))
+
+end Hyperbolic
+
 end Lemmata.RiemannianStronglyConvexSets

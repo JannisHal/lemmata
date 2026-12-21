@@ -96,8 +96,10 @@ $\cos r$. The corrected formula is checked in
 **Theorem 9.1.** The proof averages two solutions in the tangent space, which needs the
 preimage of the ball under $\operatorname{Exp}_x$ to be convex, and it is not shown to be. For
 $x = x_0$ and $v = 0$ the set $\Gamma$ is empty, although every point of the ball is a solution.
-On the sphere the reduction to the plane is checked with a different argument
-([](#thm-strongly-convex-sets-riemannian-lmo-plane)).
+On the sphere and in hyperbolic space the reduction to the plane, also in the degenerate case
+where $v$ is a multiple of $\log_x x_0$, is checked with a different argument
+([](#thm-strongly-convex-sets-riemannian-lmo-plane), [](#thm-strongly-convex-sets-riemannian-lmo-cap),
+[](#thm-strongly-convex-sets-riemannian-hyp-lmo)).
 
 **Typographical errors.** In Algorithm 1 the oracle should minimize
 $\langle \nabla f(x_t), \operatorname{Exp}_{x_t}^{-1}(v) \rangle$; with the printed maximum the
@@ -637,6 +639,69 @@ has the same norm and the same component along $\log_x x_0$, so its exponential 
 distance from $x_0$, and its inner product with $v$ is not larger. Pushing the point outward
 along its great circle to the exit time decreases the objective further.
 
+If $v$ is a multiple of $\log_x x_0$ and $x \ne x_0$, the plane degenerates to the line through
+$x$ and $x_0$, and $\Gamma$ consists of the two points where this line leaves the cap: behind
+$x$, at distance $r - d(x, x_0)$, and beyond $x_0$, at distance $d(x, x_0) + r$. One of them is
+a solution. For every $z$ in the cap the component of $\log_x z$ in the direction away from
+$x_0$ is at most $r - d(x, x_0)$. By the spherical law of cosines this reduces to
+$\cos s \cos d - \tfrac us \sin s \sin d \le \cos(d + u)$ for $0 \le u \le s \lt \pi$ and
+$d + u \le \pi/2$, which follows from the monotonicity of $s \cot s$.
+
+```{prf:theorem} The oracle in all cases
+:label: thm-strongly-convex-sets-riemannian-lmo-cap
+:nonumber:
+
+Let $x$ lie in the cap of radius $r \lt \pi/2$ around $x_0$, and let $v \ne 0$ be a tangent
+vector at $x$. For every point $z$ of the cap there is a unit vector $p$ in the span of
+$\log_x x_0$ and $v$ with $\alpha^\ast(p) \langle v, p \rangle \le \langle v, \log_x z \rangle$.
+```
+
+## Linear minimization over a ball of hyperbolic space
+
+In the hyperboloid model of hyperbolic space of curvature $-1$ from
+[Spaces of constant curvature](../constant-curvature-spaces/index.md), the hyperbolic law of
+cosines gives
+$\cosh d(\exp_x(\alpha p), x_0) = a \cosh \alpha - b \sinh \alpha$ along the geodesic from $x$
+in a unit direction $p$. Here $a = \cosh d(x, x_0)$ and
+$b = \tfrac{\sinh d(x, x_0)}{d(x, x_0)} \langle p, \log_x x_0 \rangle$, and $|b| \lt a$.
+
+```{prf:definition} The exit time from a hyperbolic ball
+:label: def-strongly-convex-sets-riemannian-hyp-exit-time
+:nonumber:
+
+For points $x$, $x_0$ of hyperbolic space, a vector $p$ and $r$, with $a$ and $b$ as above and
+$c = \cosh r$, $\alpha^\ast = \log \dfrac{c + \sqrt{c^2 + b^2 - a^2}}{a - b}$.
+```
+
+```{prf:proposition} The exit time from a hyperbolic ball
+:label: prop-strongly-convex-sets-riemannian-hyp-exit-time
+:nonumber:
+
+Let $d(x, x_0) \le r$ and let $p$ be a unit vector. Then $\alpha^\ast \ge 0$, the point
+$\exp_x(\alpha^\ast p)$ has distance $r$ from $x_0$, the points $\exp_x(\alpha p)$ with
+$0 \le \alpha \le \alpha^\ast$ lie in the ball, and those with $\alpha \gt \alpha^\ast$ do not.
+```
+
+With $u = e^\alpha$, $2u(a \cosh \alpha - b \sinh \alpha - c) = ((a - b) u - c)^2 - (c^2 + b^2 - a^2)$
+divided by $a - b$. For $u \ge 1$ the quantity $(a - b) u - c$ is at least
+$-\sqrt{c^2 + b^2 - a^2}$, so the geodesic stays in the ball until $u$ reaches the larger root.
+
+```{prf:theorem} The oracle over a hyperbolic ball
+:label: thm-strongly-convex-sets-riemannian-hyp-lmo
+:nonumber:
+
+Let $x$ lie in the closed ball of radius $r$ around $x_0$ in hyperbolic space, and let $v \ne 0$
+be a tangent vector at $x$. For every point $z$ of the ball there is a unit vector $p$ in the
+span of $\log_x x_0$ and $v$ with
+$\alpha^\ast(p) \langle v, p \rangle \le \langle v, \log_x z \rangle$.
+```
+
+The proof is the one for the sphere. Reflecting $\log_x z$ into the plane keeps its norm and
+its component along $\log_x x_0$, hence the distance of its exponential from $x_0$. In the
+degenerate case the bound on the component of $\log_x z$ away from $x_0$ follows from the
+lower cosine inequality of nonpositive curvature. On a ball of radius $r$ there is no
+restriction like $r \lt \pi/2$.
+
 :::{admonition} Stronger than the paper
 :class: tip
 
@@ -676,8 +741,10 @@ along its great circle to the exit time decreases the objective further.
   [](#thm-strongly-convex-sets-riemannian-sublevel), supplied by
   [](#lem-strongly-convex-sets-riemannian-gradient-bound) with an exponential map, or
   directly, as for half the squared distance in a cap.
-- *The sphere.* The oracle of Section 9 is studied on the unit sphere of an arbitrary real
-  inner product space, for caps of radius less than $\pi/2$.
+- *Constant curvature.* The oracle of Section 9 is studied on the unit sphere of an arbitrary real
+  inner product space, for caps of radius less than $\pi/2$, and on hyperbolic space of
+  curvature $-1$ in the hyperboloid model. Other curvatures are rescalings of these, and the
+  rescaled statements are not formalized.
 :::
 
 ## Coverage
@@ -688,14 +755,14 @@ a corrected version), Theorem 5.2 in a corrected form with the unit-sphere examp
 hyperbolic example, Proposition 6.3 with corrected constants and a limit form, Proposition A.1
 with the full modulus, Theorem 7.1, Theorem 7.2 in a repaired form together with the failure of
 its growth condition on spheres, Proposition 9.3 (a counterexample and the corrected exit
-time), and Theorem 9.1 with Proposition 9.2 on the sphere. The smoothness and strong
+time, on the sphere and in hyperbolic space), and Theorem 9.1 with Proposition 9.2 on the
+sphere and in hyperbolic space, including the case where $v$ is a multiple of $\log_x x_0$. The smoothness and strong
 convexity of the squared distance (Proposition 8.2) are in the
 [core](../riemannian-optimization-core/index.md).
 
 Not covered: Assumption 8.1 and Proposition 8.3, which need covariant derivatives of the
 curvature tensor and the result of Criscitiello and Boumal on pulled-back functions, and with
-them Theorem 8.4; Theorem 9.1 in hyperbolic space and in the degenerate case where $v$ is a
-multiple of $\log_x x_0$; the existence of oracle answers and minimizers; Examples 7.3 to 7.5;
+them Theorem 8.4; the existence of oracle answers and minimizers; Examples 7.3 to 7.5;
 the symmetric positive definite matrices; the Fenchel conjugates of Definition A.2 and
 Lemma A.3, which only serve the proof of Lemma 5.1; and the experiment.
 
