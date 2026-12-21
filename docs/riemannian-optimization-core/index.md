@@ -34,11 +34,15 @@ but not yet geodesics, the exponential map, parallel transport or curvature, so 
 cannot yet be stated for the manifolds of Mathlib. This entry does not prove them. The
 comparison inequalities are named hypotheses, and every result states which of them it uses. In
 this entry they are proved for Euclidean space
-([](#thm-riemannian-optimization-core-euclidean-curvature-bounds)). For hyperbolic spaces of
-every dimension and every negative curvature, and for their products with each other and with
-Euclidean spaces, they are proved in the entry
-[Spaces of constant curvature](../constant-curvature-spaces/index.md), which constructs these
-spaces as geodesic spaces in the sense of this entry. Numbers of results in the cited papers
+([](#thm-riemannian-optimization-core-euclidean-curvature-bounds)). The entry
+[Spaces of constant curvature](../constant-curvature-spaces/index.md) constructs further spaces
+as geodesic spaces in the sense of this entry and proves the inequalities for them: hyperbolic
+spaces of every dimension and every negative curvature
+([](#thm-constant-curvature-spaces-hyperbolic-curvature)), closed caps of radius less than
+$\pi/2$ in spheres ([](#thm-constant-curvature-spaces-cap-curvature-bounds)), rescaled to every
+positive curvature ([](#thm-constant-curvature-spaces-scaled-curvature)), and products of these
+spaces with each other and with Euclidean spaces
+([](#thm-constant-curvature-spaces-product), [](#thm-constant-curvature-spaces-mixed-product)). Numbers of results in the cited papers
 refer to their arXiv versions.
 
 ## Geodesic spaces
@@ -1347,15 +1351,22 @@ $(t + 2)^{-2} \le \tfrac{1}{t+1} - \tfrac{1}{t+2}$.
 
 This entry contains the setting, the geometric lemmas and the convex analysis that the entries
 on single papers share. The comparison inequalities are hypotheses. The only space for which
-this entry proves them is Euclidean space, where they hold with equality. Hyperbolic spaces are
-treated in [Spaces of constant curvature](../constant-curvature-spaces/index.md), where the
-inequalities are proved for them; spheres are not treated yet. Functions have no derivative
-here: gradients are fields of vectors
-that satisfy first-order inequalities, and the equivalence of the two forms of convexity for
-differentiable functions is not proved. The existence of proximal points and of projections is
-not proved; it needs compactness, which is not part of the setting. For functions of two
-variables the entry has the definitions and the facts above; a minimax theorem, which would
-give the existence of saddle points, is not part of it.
+this entry proves them is Euclidean space, where they hold with equality. For hyperbolic spaces,
+caps of radius less than $\pi/2$ in spheres, their rescalings and products they are proved in
+[Spaces of constant curvature](../constant-curvature-spaces/index.md)
+([](#thm-constant-curvature-spaces-hyperbolic-curvature),
+[](#thm-constant-curvature-spaces-cap-curvature-bounds)); caps of radius $\pi/2$ or more are
+not treated. Functions have no derivative here: gradients are fields of vectors that satisfy
+first-order inequalities, and the equivalence of the two forms of convexity for differentiable
+functions is not proved. The existence of proximal points and of projections needs
+compactness, which is not part of the setting of this entry. On compact sets it is proved in
+the entry on gradient descent and the proximal point method
+([](#prop-riemannian-gd-proximal-point-proximal-exists),
+[](#prop-riemannian-gd-proximal-point-projection-exists)). For functions of two variables this
+entry has the definitions and the facts above, but no minimax theorem. A minimax theorem of
+Sion's type for geodesic spaces is proved in the entry on min-max optimization
+([](#thm-riemannian-min-max-acceleration-sion)), and saddle points of convex-concave
+functions exist on compact sets ([](#prop-riemannian-implicit-optimism-saddle-exists)).
 
 ## The formal statements at a glance
 

@@ -119,7 +119,9 @@ $\operatorname{Exp}_x^{-1}$ of Remark 1, and the statement that $\operatorname{E
 "exists and is in $\mathcal{C}$" becomes that $z$ is the logarithm at $x$ of a point of
 $\mathcal{C}$. Where a statement needs the exponential of every tangent vector, $M$ is assumed
 to have an exponential map in the sense of the core. Compactness of $\mathcal{C}$ is not used:
-the oracles and minimizers are hypotheses where the paper takes them from compactness.
+the oracles and minimizers are hypotheses where the paper takes them from compactness. On
+compact sets with continuous logarithms they exist
+([](#thm-strongly-convex-sets-riemannian-rfw-compact)).
 
 ## Strongly convex sets in Hilbert spaces
 
@@ -568,6 +570,60 @@ Both sides of the approximate inequality carry the factor $\|w\| = \|\nabla f(x)
 bound on the gradient enters, and for small $\eta$ the rate approaches the rate
 $1 - \alpha c / (2L)$ claimed by the paper.
 
+## Existence on compact sets
+
+The paper takes the answers of the oracle and the minimizer $x^\ast$ from compactness. On a
+compact set they exist when the logarithms are continuous on the set, as they are in
+nonpositive curvature.
+
+```{prf:proposition} Minimizers exist
+:label: prop-strongly-convex-sets-riemannian-minimizer-exists
+:nonumber:
+
+A convex $L$-smooth function on a nonempty compact set $C$ attains its minimum on $C$.
+```
+
+The two first-order bounds give
+$|f(y)-f(x)|\le\|\nabla f(x)\|\,d(x,y)+\tfrac{|L|}2d(x,y)^2$ for $x,y\in C$, so $f$ is continuous
+on $C$.
+
+```{prf:proposition} Oracle answers and steps exist
+:label: prop-strongly-convex-sets-riemannian-oracle-exists
+:nonumber:
+
+If $\log_x$ is continuous on the nonempty compact set $C$, then for every $w\in T_xM$ some
+$v\in C$ minimizes $\langle w,\log_x\cdot\rangle$ on $C$, and there is a Frank–Wolfe step from
+$x$.
+```
+
+```{prf:proposition} Runs exist
+:label: prop-strongly-convex-sets-riemannian-run-exists
+:nonumber:
+
+If $\log_x$ is continuous on the nonempty compact set $C$ for every $x$, there is a run of
+Frank–Wolfe steps from every point.
+```
+
+```{prf:lemma} The logarithm in nonpositive curvature
+:label: lem-strongly-convex-sets-riemannian-log-continuous
+:nonumber:
+
+Under the lower cosine inequality with $\kappa\le0$, every logarithm $\log_x$ is continuous.
+```
+
+It is $1$-Lipschitz by the [core](../riemannian-optimization-core/index.md).
+
+```{prf:theorem} Theorem 7.1 on compact sets
+:label: thm-strongly-convex-sets-riemannian-rfw-compact
+:nonumber:
+
+Let $C$ be nonempty, compact and geodesically convex, let every $\log_x$ be continuous on $C$,
+and assume the other hypotheses of [](#thm-strongly-convex-sets-riemannian-rfw). Then $f$ has a
+minimizer $x^\ast$ on $C$, there is a run of Frank–Wolfe steps from every point $x_0$ of $C$,
+and
+$f(x_n) - f(x^\ast) \le \max\{\tfrac12, 1 - \tfrac{\alpha c}{2L}\}^n (f(x_0) - f(x^\ast))$.
+```
+
 ## Linear minimization over a spherical cap
 
 Section 9 reduces the linear minimization oracle over a ball $\mathcal{B}$ of radius $r$ in a
@@ -734,7 +790,11 @@ restriction like $r \lt \pi/2$.
   a point of $\mathcal{C}$ with the logarithm $z$. Where every tangent vector needs an
   exponential, the space is assumed to have an exponential map.
 - *Compactness.* The sets need not be compact. Oracle answers, minimizers and maximizers are
-  hypotheses, and the theorems on Frank–Wolfe apply to every run of steps.
+  hypotheses, and the theorems on Frank–Wolfe apply to every run of steps. On compact sets
+  with continuous logarithms, for example in nonpositive curvature, oracle answers,
+  minimizers and runs exist ([](#prop-strongly-convex-sets-riemannian-oracle-exists),
+  [](#prop-strongly-convex-sets-riemannian-minimizer-exists),
+  [](#thm-strongly-convex-sets-riemannian-rfw-compact)).
 - *Distances.* The equivalence of distances is used only in the directions needed, and
   symmetry of $d$ only in [](#prop-strongly-convex-sets-riemannian-double-approx).
 - *Sublevel sets.* The gradient bound of Lemma 5.1 is a hypothesis of
@@ -756,13 +816,16 @@ hyperbolic example, Proposition 6.3 with corrected constants and a limit form, P
 with the full modulus, Theorem 7.1, Theorem 7.2 in a repaired form together with the failure of
 its growth condition on spheres, Proposition 9.3 (a counterexample and the corrected exit
 time, on the sphere and in hyperbolic space), and Theorem 9.1 with Proposition 9.2 on the
-sphere and in hyperbolic space, including the case where $v$ is a multiple of $\log_x x_0$. The smoothness and strong
+sphere and in hyperbolic space, including the case where $v$ is a multiple of $\log_x x_0$.
+On compact sets with continuous logarithms, for example in nonpositive curvature, oracle
+answers, minimizers and runs of the Frank–Wolfe algorithm exist. The smoothness and strong
 convexity of the squared distance (Proposition 8.2) are in the
 [core](../riemannian-optimization-core/index.md).
 
 Not covered: Assumption 8.1 and Proposition 8.3, which need covariant derivatives of the
 curvature tensor and the result of Criscitiello and Boumal on pulled-back functions, and with
-them Theorem 8.4; the existence of oracle answers and minimizers; Examples 7.3 to 7.5;
+them Theorem 8.4; the existence of oracle answers and minimizers on sets that are not
+compact or where the logarithm is not continuous; Examples 7.3 to 7.5;
 the symmetric positive definite matrices; the Fenchel conjugates of Definition A.2 and
 Lemma A.3, which only serve the proof of Lemma 5.1; and the experiment.
 

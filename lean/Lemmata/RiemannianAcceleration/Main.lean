@@ -75,6 +75,13 @@ theorem warm_start_thm : WarmStart :=
   fun _ _ _ _ _ _ _ _ _ _ _ hU hL hκ hX hL' hsm hcvx hx' hstep hp₀ hp =>
     warm_start hU hL hκ hX hL' hsm hcvx hx' hstep hp₀ hp
 
+theorem star_warm_start : StarWarmStart :=
+  fun _ _ _ _ _ _ _ _ _ _ _ hU hL hκ hX hL' hsm hcvx hx' hstep hp₀ hp =>
+    warm_start_star hU hL hκ hX hL' hsm hcvx hx' hstep hp₀ hp
+
+theorem printed_star_warm_start_fails : PrintedStarWarmStartFails :=
+  star_warm_start_printed_fails
+
 theorem subroutine_rate_thm : SubroutineRate :=
   fun _ _ _ _ _ _ _ _ _ _ _ _ hU hL hκ hX hL' hμ' hμL hsm hsc hx' hstep hys hp₀ hrun n =>
     subroutine_rate hU hL hκ hX hL' hμ' hμL hsm hsc hx' hstep hys hp₀ hrun n
