@@ -3903,6 +3903,7 @@ public import Lemmata.Riemannian.Proof.Sequences
 public import Lemmata.Riemannian.Statement
 public import Lemmata.RiemannianAcceleration.Defs
 public import Lemmata.RiemannianAcceleration.Main
+public import Lemmata.RiemannianAcceleration.Proof.Appendix
 public import Lemmata.RiemannianAcceleration.Proof.Boosted
 public import Lemmata.RiemannianAcceleration.Proof.Existence
 public import Lemmata.RiemannianAcceleration.Proof.Geometry

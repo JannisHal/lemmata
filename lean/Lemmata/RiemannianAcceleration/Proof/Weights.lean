@@ -49,10 +49,10 @@ theorem riemaconMass_succ {γ ξ : ℝ} (hξ : ξ ≠ 0) (k : ℕ) :
 /-- **Lemma 7.** Both inequalities follow by expanding to polynomials with nonnegative
 coefficients; no asymptotic replacement of `a` or `A` is needed. -/
 theorem riemacon_weights {γ ξ : ℝ} (hξ : 0 < ξ) (n : ℕ) :
-    let a := riemaconWeight γ ξ (n + 1)
+    (let a := riemaconWeight γ ξ (n + 1)
     let A := riemaconMass γ ξ n
     3 * γ / 4 * (ξ * A + ξ * a) ≤ a ^ 2 ∧
-      a ^ 2 ≤ 8 * γ / 9 * (ξ * A + a) := by
+      a ^ 2 ≤ 8 * γ / 9 * (ξ * A + a)) := by
   let k := (n : ℝ) + 1
   have hk : 0 ≤ k := by dsimp [k]; positivity
   change 3 * γ / 4 * (ξ * riemaconMass γ ξ n + ξ * riemaconWeight γ ξ (n + 1)) ≤

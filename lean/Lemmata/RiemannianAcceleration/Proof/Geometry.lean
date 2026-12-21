@@ -169,10 +169,10 @@ theorem riemacon_transport_energy {κmin κmax D ξ γ A a s : ℝ} (hU : Cosine
     (hs : s ∈ Set.Icc (0 : ℝ) 1) {yp x y p : M} {w : T yp}
     (hx : logMap yp x = (a / (A + a)) • radialClip D w)
     (hprev : dist yp p ≤ D) (hy : dist y p ≤ D) :
-    let c := moveDual yp x (radialClip D w)
+    (let c := moveDual yp x (radialClip D w)
     let m := c - (a / ξ) • proxDirection γ x y
     dualEnergy ξ c (logMap x p) - s * dualEnergy ξ m (logMap x p) ≤
-      dualEnergy ξ w (logMap yp p) - s * dualEnergy ξ (moveDual x y m) (logMap y p) := by
+      dualEnergy ξ w (logMap yp p) - s * dualEnergy ξ (moveDual x y m) (logMap y p)) := by
   have hζ : 1 ≤ zeta κmin (2 * D) := one_le_zeta κmin (by positivity)
   have hξ' : 4 * zeta κmin (2 * D) - 3 ≤ ξ := hξ
   have hξ1 : 1 ≤ ξ := by linarith only [hζ, hξ']

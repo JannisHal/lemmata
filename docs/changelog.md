@@ -12,6 +12,15 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-21
 
+- [Accelerated Riemannian optimization: handling constraints with a prox to bound geometric penalties [formalization]](riemannian-acceleration-prox/index.md)
+  now covers the gradient methods of the appendix: the projection onto balls, metric-projected
+  gradient descent, whose printed rate $1-2\mu(2-\zeta_D)/L$ fails on the real line and is
+  corrected to $1-\mu(2-\zeta_D)/L$, gradient descent with step $1/L$, the minimization of the
+  smoothness model with the factor $1-\mu/L$ (the paper states $1-\mu/(2L)$ and its proof gives
+  $1-\mu/(4L)$), the warm start, and an explicit, computable number of steps for the
+  proximal subproblems of Riemacon. The Lean boxes of Lemma 7, Lemma 9 and the small-ball
+  diameter now show the whole statement.
+
 - [Convergence and trade-offs in Riemannian gradient descent and Riemannian proximal point [formalization]](riemannian-gd-proximal-point/index.md)
   and [Implicit Riemannian optimism with applications to min-max problems [formalization]](riemannian-implicit-optimism/index.md)
   now prove that the points the methods take as given exist on compact sets: proximal points
