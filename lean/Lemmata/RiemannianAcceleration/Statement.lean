@@ -175,6 +175,39 @@ def WarmStart : Prop :=
       h p₀ - h p ≤ Lemmata.Riemannian.zeta κmin (dist x' xp) * L' / 2 * dist x' p ^ 2 ∧
         dist x' p ≤ dist x p
 
+/-- **Remark 19, the warm start under star convexity and star smoothness.** In the setting of
+the warm start, convexity and smoothness of `h` on `X` can be replaced by the two first-order
+bounds at the projection `x'`: for every `p ∈ X`,
+`h(x') + ⟪∇h(x'), log_{x'} p⟫ ≤ h(p) ≤ h(x') + ⟪∇h(x'), log_{x'} p⟫ + (L'/2) d(x', p)²`. -/
+def StarWarmStart : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (κmin κmax : ℝ) (X : Set M)
+    (h : M → ℝ) (gh : ∀ x, T x) (L' : ℝ) (x x' xp p₀ p : M), CosineUpper M κmin →
+    CosineLower M κmax → κmax ≤ 0 → GConvexSet X → 0 < L' →
+    (∀ q ∈ X, h q ≤ h x' + ⟪gh x', logMap x' q⟫ + L' / 2 * dist x' q ^ 2) →
+    (∀ q ∈ X, h x' + ⟪gh x', logMap x' q⟫ ≤ h q) →
+    IsProjection X x x' → logMap x' xp = -((1 / L') • gh x') →
+    IsProjection X xp p₀ → p ∈ X →
+      h p₀ - h p ≤ Lemmata.Riemannian.zeta κmin (dist x' xp) * L' / 2 * dist x' p ^ 2 ∧
+        dist x' p ≤ dist x p
+
+/-- **The printed Remark 19 fails.** With the projected point `x` in place of `x'` in the upper
+bound, `d(x, p)²` instead of `d(x', p)²`, the warm start fails: on `X = [0, 1] ⊆ ℝ` with
+`x = 2`, `x' = 1`, `h(p) = (p - 1) + (3/2)(p - 1)²`, `∇h(p) = 1 + 3(p - 1)` and `L' = 1`, both
+printed bounds hold, the step and its projection give `p₀ = 0`, and
+`h(p₀) - h(x') = 1/2 > C d(x', x')²` for every `C`. -/
+def PrintedStarWarmStartFails : Prop :=
+  (∀ p ∈ Set.Icc (0 : ℝ) 1, ((1 : ℝ) - 1 + 3 / 2 * (1 - 1) ^ 2) +
+    ⟪(1 : ℝ) + 3 * (1 - 1), logMap (1 : ℝ) p⟫ ≤ (p - 1) + 3 / 2 * (p - 1) ^ 2) ∧
+  (∀ p ∈ Set.Icc (0 : ℝ) 1, (p - 1) + 3 / 2 * (p - 1) ^ 2 ≤
+    ((1 : ℝ) - 1 + 3 / 2 * (1 - 1) ^ 2) + ⟪(1 : ℝ) + 3 * (1 - 1), logMap (1 : ℝ) p⟫ +
+      1 / 2 * dist (2 : ℝ) p ^ 2) ∧
+  IsProjection (Set.Icc (0 : ℝ) 1) 2 1 ∧
+  logMap (1 : ℝ) 0 = -((1 / 1 : ℝ) • ((1 : ℝ) + 3 * (1 - 1))) ∧
+  IsProjection (Set.Icc (0 : ℝ) 1) 0 0 ∧ (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧
+  ∀ C : ℝ, C * dist (1 : ℝ) 1 ^ 2 < ((0 : ℝ) - 1 + 3 / 2 * (0 - 1) ^ 2) -
+    ((1 : ℝ) - 1 + 3 / 2 * (1 - 1) ^ 2)
+
 /-- **The subroutine of Remark 20.** Under the hypotheses of the warm start, with `h` also
 `μ'`-strongly convex on `X`, `0 ≤ μ' ≤ L'`, start at the warm start `p₀` and iterate the model
 step of Proposition 17. For every `y* ∈ X`, after `n` steps

@@ -4031,6 +4031,7 @@ public import Lemmata.RiemannianStronglyConvexSets.Main
 public import Lemmata.RiemannianStronglyConvexSets.Proof.Axis
 public import Lemmata.RiemannianStronglyConvexSets.Proof.Double
 public import Lemmata.RiemannianStronglyConvexSets.Proof.Euclid
+public import Lemmata.RiemannianStronglyConvexSets.Proof.Existence
 public import Lemmata.RiemannianStronglyConvexSets.Proof.FrankWolfe
 public import Lemmata.RiemannianStronglyConvexSets.Proof.Hyperbolic
 public import Lemmata.RiemannianStronglyConvexSets.Proof.Models

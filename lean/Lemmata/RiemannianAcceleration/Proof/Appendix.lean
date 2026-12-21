@@ -230,14 +230,16 @@ theorem model_step {X : Set M} {f : M → ℝ} {g : ∀ x, T x} {L μ : ℝ} (hX
     mul_le_mul_of_nonneg_left (by linarith) hα.1
   nlinarith
 
-/-- **Lemma 18, the warm start.** Let the upper cosine inequality hold for `κmin` and the lower
-one for some `κmax ≤ 0`, let `X` be geodesically convex and `h` convex and `L'`-smooth on `X`.
-Let `x'` be a projection of `x` onto `X`, `x⁺ = exp_{x'}(-∇h(x') / L')` and `p₀` a projection of
-`x⁺` onto `X`. For every `p ∈ X`, with `D' = d(x', x⁺)`,
-`h(p₀) - h(p) ≤ (ζ_{D'} L' / 2) d(x', p)²` and `d(x', p) ≤ d(x, p)`. -/
-theorem warm_start {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : CosineLower M κmax)
+/-- **Remark 19, star convexity and star smoothness at `x'` suffice.** The warm start uses
+only the two first-order bounds at the projection `x'`: for every `p ∈ X`,
+`h(x') + ⟪∇h(x'), log_{x'} p⟫ ≤ h(p) ≤ h(x') + ⟪∇h(x'), log_{x'} p⟫ + (L'/2) d(x', p)²`. Then for
+every `p ∈ X`, with `D' = d(x', x⁺)`, `h(p₀) - h(p) ≤ (ζ_{D'} L' / 2) d(x', p)²` and
+`d(x', p) ≤ d(x, p)`. -/
+theorem warm_start_star {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : CosineLower M κmax)
     (hκ : κmax ≤ 0) {X : Set M} (hX : GConvexSet X) {h : M → ℝ} {gh : ∀ x, T x} {L' : ℝ}
-    (hL' : 0 < L') (hsm : GSmoothOn X h gh L') (hcvx : GConvexOn X h gh) {x x' xp p₀ : M}
+    (hL' : 0 < L') {x x' xp p₀ : M}
+    (hsm : ∀ p ∈ X, h p ≤ h x' + ⟪gh x', logMap x' p⟫ + L' / 2 * dist x' p ^ 2)
+    (hcvx : ∀ p ∈ X, h x' + ⟪gh x', logMap x' p⟫ ≤ h p)
     (hx' : IsProjection X x x') (hstep : logMap x' xp = -((1 / L') • gh x'))
     (hp₀ : IsProjection X xp p₀) {p : M} (hp : p ∈ X) :
     h p₀ - h p ≤ zeta κmin (dist x' xp) * L' / 2 * dist x' p ^ 2 ∧ dist x' p ≤ dist x p := by
@@ -247,7 +249,7 @@ theorem warm_start {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : CosineLo
     rw [hu, hstep, smul_neg, neg_neg, smul_smul, mul_one_div_cancel hL'.ne', one_smul]
   set ζ := zeta κmin (dist x' xp) with hζ
   -- smoothness at `p₀`, written as a square
-  have h1 := hsm x' hx'.1 p₀ hp₀.1
+  have h1 := hsm p₀ hp₀.1
   have hsq : ⟪gh x', logMap x' p₀⟫ + L' / 2 * dist x' p₀ ^ 2 =
       L' / 2 * (‖logMap x' p₀ - u‖ ^ 2 - ‖u‖ ^ 2) := by
     rw [hg, inner_neg_left, real_inner_smul_left, norm_sub_sq_real, ← norm_logMap x' p₀,
@@ -264,7 +266,7 @@ theorem warm_start {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : CosineLo
   rw [← hζ, ← hu] at h5
   have hun : ‖u‖ ^ 2 = dist x' xp ^ 2 := by rw [hu, norm_logMap]
   -- convexity at `p`
-  have h6 := hcvx x' hx'.1 p hp
+  have h6 := hcvx p hp
   have h7 : ⟪gh x', logMap x' p⟫ = -(L' * ⟪logMap x' p, u⟫) := by
     rw [hg, inner_neg_left, real_inner_smul_left, real_inner_comm]
   have h8 : L' / 2 * dist p xp ^ 2 ≤
@@ -277,6 +279,56 @@ theorem warm_start {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : CosineLo
   have e2 : L' / 2 * (‖logMap x' p₀ - u‖ ^ 2 - ‖u‖ ^ 2) =
       L' / 2 * ‖logMap x' p₀ - u‖ ^ 2 - L' / 2 * dist x' xp ^ 2 := by rw [hun]; ring
   linarith
+
+
+/-- **Lemma 18, the warm start.** Let the upper cosine inequality hold for `κmin` and the lower
+one for some `κmax ≤ 0`, let `X` be geodesically convex and `h` convex and `L'`-smooth on `X`.
+Let `x'` be a projection of `x` onto `X`, `x⁺ = exp_{x'}(-∇h(x') / L')` and `p₀` a projection of
+`x⁺` onto `X`. For every `p ∈ X`, with `D' = d(x', x⁺)`,
+`h(p₀) - h(p) ≤ (ζ_{D'} L' / 2) d(x', p)²` and `d(x', p) ≤ d(x, p)`. -/
+theorem warm_start {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL : CosineLower M κmax)
+    (hκ : κmax ≤ 0) {X : Set M} (hX : GConvexSet X) {h : M → ℝ} {gh : ∀ x, T x} {L' : ℝ}
+    (hL' : 0 < L') (hsm : GSmoothOn X h gh L') (hcvx : GConvexOn X h gh) {x x' xp p₀ : M}
+    (hx' : IsProjection X x x') (hstep : logMap x' xp = -((1 / L') • gh x'))
+    (hp₀ : IsProjection X xp p₀) {p : M} (hp : p ∈ X) :
+    h p₀ - h p ≤ zeta κmin (dist x' xp) * L' / 2 * dist x' p ^ 2 ∧ dist x' p ≤ dist x p :=
+  warm_start_star hU hL hκ hX hL' (fun q hq => hsm x' hx'.1 q hq) (fun q hq => hcvx x' hx'.1 q hq)
+    hx' hstep hp₀ hp
+
+/-- **The printed form of Remark 19 fails.** The remark bounds `h(p)` above by
+`h(x') + ⟪∇h(x'), log_{x'} p⟫ + (L'/2) d(x, p)²`, with the projected point `x` in place of its
+projection `x'`. On `X = [0, 1] ⊆ ℝ` take `x = 2`, whose projection is `x' = 1`, the convex
+quadratic `h(p) = (p - 1) + (3/2)(p - 1)²` with gradient `1 + 3(p - 1)`, and `L' = 1`. Both printed
+bounds hold at `x'`. The step goes from `x'` to `x⁺ = 0`, which is its own projection `p₀`, and
+at `p = x'` the conclusion `h(p₀) - h(p) ≤ C d(x', p)² = 0` fails for every `C`, since
+`h(0) - h(1) = 1/2`. -/
+theorem star_warm_start_printed_fails :
+    (∀ p ∈ Set.Icc (0 : ℝ) 1, ((1 : ℝ) - 1 + 3 / 2 * (1 - 1) ^ 2) +
+      ⟪(1 : ℝ) + 3 * (1 - 1), logMap (1 : ℝ) p⟫ ≤ (p - 1) + 3 / 2 * (p - 1) ^ 2) ∧
+    (∀ p ∈ Set.Icc (0 : ℝ) 1, (p - 1) + 3 / 2 * (p - 1) ^ 2 ≤
+      ((1 : ℝ) - 1 + 3 / 2 * (1 - 1) ^ 2) + ⟪(1 : ℝ) + 3 * (1 - 1), logMap (1 : ℝ) p⟫ +
+        1 / 2 * dist (2 : ℝ) p ^ 2) ∧
+    IsProjection (Set.Icc (0 : ℝ) 1) 2 1 ∧
+    logMap (1 : ℝ) 0 = -((1 / 1 : ℝ) • ((1 : ℝ) + 3 * (1 - 1))) ∧
+    IsProjection (Set.Icc (0 : ℝ) 1) 0 0 ∧ (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 ∧
+    ∀ C : ℝ, C * dist (1 : ℝ) 1 ^ 2 < ((0 : ℝ) - 1 + 3 / 2 * (0 - 1) ^ 2) -
+      ((1 : ℝ) - 1 + 3 / 2 * (1 - 1) ^ 2) := by
+  refine ⟨fun p _ => ?_, fun p hp => ?_, ⟨⟨by norm_num, le_rfl⟩, fun y hy => ?_⟩, ?_,
+    ⟨⟨le_rfl, by norm_num⟩, fun y _ => ?_⟩, ⟨by norm_num, le_rfl⟩, fun C => ?_⟩
+  · rw [euclidean_logMap]
+    simp only [RCLike.inner_apply, conj_trivial]
+    nlinarith [sq_nonneg (p - 1)]
+  · rw [euclidean_logMap, Real.dist_eq, sq_abs]
+    simp only [RCLike.inner_apply, conj_trivial]
+    obtain ⟨h0, h1⟩ := hp
+    nlinarith [mul_nonneg h0 (sub_nonneg.mpr h1)]
+  · rw [Real.dist_eq, Real.dist_eq]
+    obtain ⟨_, h1⟩ := hy
+    rw [abs_of_nonpos (by norm_num : (1 : ℝ) - 2 ≤ 0), abs_of_nonpos (by linarith : y - 2 ≤ 0)]
+    linarith
+  · rw [euclidean_logMap]; norm_num
+  · rw [dist_self]; exact dist_nonneg
+  · rw [dist_self]; norm_num
 
 /-- **The subroutine of Remark 20.** Start with the warm start `p₀` and iterate the model step
 of Proposition 17. If `h` is convex, `L'`-smooth and `μ'`-strongly convex on `X` with

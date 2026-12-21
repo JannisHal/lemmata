@@ -4,6 +4,7 @@ public import Lemmata.RiemannianStronglyConvexSets.Statement
 public import Lemmata.RiemannianStronglyConvexSets.Proof.Sphere
 public import Lemmata.RiemannianStronglyConvexSets.Proof.Axis
 public import Lemmata.RiemannianStronglyConvexSets.Proof.Hyperbolic
+public import Lemmata.RiemannianStronglyConvexSets.Proof.Existence
 
 @[expose] public section
 
@@ -72,6 +73,22 @@ theorem rfw_linear_rate : RFWLinear :=
 theorem rfw_double_rate : RFWDoubleLinear :=
   fun _ _ _ _ _ _ _ _ _ _ hC hf hs hL hα hc hgrad hdouble hgrowth hxstar hmin hη1 hx0 hrun n =>
     rfw_double_linear hC hf hs hL hα hc hgrad hdouble hgrowth hxstar hmin hη1 hx0 hrun n
+
+theorem minimizer_exists_compact : MinimizerExists :=
+  fun _ _ _ _ hC hne hf hs => minimizer_exists hC hne hf hs
+
+theorem oracle_exists_compact : OracleExists := fun _ grad L _ hC hne hcont =>
+  ⟨fun w => lmo_exists hC hne w hcont, rfw_step_exists hC hne grad L hcont⟩
+
+theorem rfw_run_exists_compact : RFWRunExists :=
+  fun _ grad L x₀ hC hne hcont => rfw_run_exists hC hne grad L hcont x₀
+
+theorem log_continuous_nonpos : LogContinuousNonpos :=
+  fun _ x hL hκ => continuous_logMap_of_nonpos hL hκ x
+
+theorem rfw_linear_on_compact : RFWLinearCompact :=
+  fun _ _ _ _ _ _ _ hC hne hconv hf hs hL hα hc hgrad hscal hcont hx₀ =>
+    rfw_linear_compact hC hne hconv hf hs hL hα hc hgrad hscal hcont hx₀
 
 theorem sphere_residual_nonzero : SphereResidual := fun x w hw => sphere_residual x w hw
 

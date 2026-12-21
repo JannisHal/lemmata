@@ -222,3 +222,23 @@ exports:
     kind: theorem
     page: index.md
     label: thm-strongly-convex-sets-riemannian-hyp-lmo
+  - name: Lemmata.RiemannianStronglyConvexSets.minimizer_exists_compact
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-minimizer-exists
+  - name: Lemmata.RiemannianStronglyConvexSets.oracle_exists_compact
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-oracle-exists
+  - name: Lemmata.RiemannianStronglyConvexSets.rfw_run_exists_compact
+    kind: theorem
+    page: index.md
+    label: prop-strongly-convex-sets-riemannian-run-exists
+  - name: Lemmata.RiemannianStronglyConvexSets.log_continuous_nonpos
+    kind: theorem
+    page: index.md
+    label: lem-strongly-convex-sets-riemannian-log-continuous
+  - name: Lemmata.RiemannianStronglyConvexSets.rfw_linear_on_compact
+    kind: theorem
+    page: index.md
+    label: thm-strongly-convex-sets-riemannian-rfw-compact

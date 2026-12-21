@@ -234,6 +234,55 @@ def RFWDoubleLinear : Prop :=
       ∀ n, x n ∈ C ∧ f (x n) - f xstar ≤
         max (1 / 2) (1 - (1 - η) * α * c / (2 * L)) ^ n * (f (x 0) - f xstar)
 
+/-! ### Oracle answers and minimizers on compact sets -/
+
+/-- **Minimizers exist on compact sets.** A convex `L`-smooth function attains its minimum on
+a nonempty compact set. -/
+def MinimizerExists : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (C : Set M) (f : M → ℝ)
+    (grad : ∀ x, T x) (L : ℝ), IsCompact C → C.Nonempty → GConvexOn C f grad →
+    GSmoothOn C f grad L → ∃ xstar ∈ C, ∀ y ∈ C, f xstar ≤ f y
+
+/-- **Oracle answers and Frank–Wolfe steps exist on compact sets.** If the logarithm at `x` is
+continuous on the nonempty compact set `C`, then for every tangent vector `w` some `v ∈ C`
+minimizes `⟪w, log_x ·⟫` on `C`, and there is a Frank–Wolfe step from `x`. -/
+def OracleExists : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (C : Set M) (grad : ∀ x, T x)
+    (L : ℝ) (x : M), IsCompact C → C.Nonempty → ContinuousOn (logMap x) C →
+      (∀ w : T x, ∃ v ∈ C, ∀ z ∈ C, ⟪w, logMap x v⟫ ≤ ⟪w, logMap x z⟫) ∧
+        ∃ v x', IsRFWStep C grad L x v x'
+
+/-- **Runs exist on compact sets.** If the logarithm at every point is continuous on the
+nonempty compact set `C`, there is a run of Frank–Wolfe steps from every point. -/
+def RFWRunExists : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (C : Set M) (grad : ∀ x, T x)
+    (L : ℝ) (x₀ : M), IsCompact C → C.Nonempty → (∀ x, ContinuousOn (logMap x) C) →
+      ∃ x : ℕ → M, x 0 = x₀ ∧ ∀ n, ∃ v, IsRFWStep C grad L (x n) v (x (n + 1))
+
+/-- **In nonpositive curvature the logarithm is continuous.** Under the lower cosine
+inequality with `κ ≤ 0`, the logarithm at every point is continuous. -/
+def LogContinuousNonpos : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (κ : ℝ) (x : M), CosineLower M κ →
+    κ ≤ 0 → Continuous (logMap x)
+
+/-- **Theorem 7.1 on compact sets.** Let `C` be nonempty, compact and geodesically convex and
+let the logarithm at every point be continuous on `C`. Under the other hypotheses of Theorem
+7.1, `f` has a minimizer `x*` on `C`, a run of Frank–Wolfe steps exists from every point of `C`,
+and `f(x_n) - f(x*) ≤ max (1/2) (1 - α c / (2 L))ⁿ (f(x_0) - f(x*))`. -/
+def RFWLinearCompact : Prop :=
+  ∀ {M : Type u} [MetricSpace M] {T : M → Type v} [∀ x, NormedAddCommGroup (T x)]
+    [∀ x, InnerProductSpace ℝ (T x)] [GeodesicSpace M T] (C : Set M) (f : M → ℝ)
+    (grad : ∀ x, T x) (L α c : ℝ) (x₀ : M), IsCompact C → C.Nonempty → GConvexSet C →
+    GConvexOn C f grad → GSmoothOn C f grad L → 0 < L → 0 ≤ α → 0 ≤ c →
+    (∀ y ∈ C, c ≤ ‖grad y‖) → ScalingInequality C α → (∀ x, ContinuousOn (logMap x) C) →
+    x₀ ∈ C → ∃ xstar ∈ C, (∀ y ∈ C, f xstar ≤ f y) ∧ ∃ x : ℕ → M, x 0 = x₀ ∧
+      (∀ n, ∃ v, IsRFWStep C grad L (x n) v (x (n + 1))) ∧
+      ∀ n, f (x n) - f xstar ≤ max (1 / 2) (1 - α * c / (2 * L)) ^ n * (f x₀ - f xstar)
+
 /-- **On the sphere the residual does not vanish for long vectors.** For a tangent vector `w` at
 `x` with `‖w‖ = 2 π`, `exp_x 0 = x`, the transport from `x` to `x` fixes `w`, `exp_x w = x` and
 `log_x x = 0`, so `R_x(0, w) = -w ≠ 0`, while `max(‖0‖² ‖w‖, ‖w‖² ‖0‖) = 0`. -/

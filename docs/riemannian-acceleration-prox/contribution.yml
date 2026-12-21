@@ -171,3 +171,11 @@ exports:
     kind: theorem
     page: index.md
     label: thm-riemannian-acceleration-prox-prox-subroutine
+  - name: Lemmata.RiemannianAcceleration.star_warm_start
+    kind: theorem
+    page: index.md
+    label: lem-riemannian-acceleration-prox-star-warm-start
+  - name: Lemmata.RiemannianAcceleration.printed_star_warm_start_fails
+    kind: theorem
+    page: index.md
+    label: prop-riemannian-acceleration-prox-star-warm-start-printed
