@@ -206,13 +206,13 @@ theorem ramma_outer_accuracy {κmin κmax : ℝ} (hU : CosineUpper M κmin) (hL 
     (hcy : StronglyGeodesicallyConvexOn Y (fun v => -f (x n) v) μy)
     (hresp : upperValue Y f (x n) - f (x n) y ≤ β) (hK : dist b q ≤ K * dist (x n) p)
     (hxLip : ∀ v ∈ Y, f (x n) v - f p v ≤ C * dist (x n) p)
-    (hyLip : ∀ u ∈ X, f u q - f u y ≤ C * dist y q) :
+    (hyLip : ∀ u ∈ X, f u q - f u y ≤ C * dist y q) : (
     let μ := riemaconSCModulus γ ξ μx
     let k := riemaconSCCondition γ μ
     let t := riemaconSCGrowth ξ k
     IsRiemaconSCRun X (upperValue Y f) γ μ D ξ (riemaconSCTolerance k t α) n c z x w →
     Real.logb 2 (2 * dist (c 0) p ^ 2 / (γ * α)) ≤ t * (n : ℝ) →
-    IsApproxSaddlePointOn X Y f (2 * C * Real.sqrt ((2 * K ^ 2 + 1) * (2 * α / μx) + 4 * β / μy)) (x n) y := by
+    IsApproxSaddlePointOn X Y f (2 * C * Real.sqrt ((2 * K ^ 2 + 1) * (2 * α / μx) + 4 * β / μy)) (x n) y) := by
   intro μ k t hrun hbudget
   have hx := hrun.mem le_rfl
   have hsc := upper_value_strongly_convex X Y f μx ⟨q, hs.2.1⟩ hbd hcx
@@ -256,14 +256,14 @@ theorem ramma_middle_accuracy {κmin κmax : ℝ} (hU : CosineUpper N κmin) (hL
     (hcy : ∀ x ∈ X, StronglyGeodesicallyConvexOn Y (fun y => -f x y) μy)
     {c p : M} {q : N} (hs : IsSaddlePointOn X Y (primalProxPayoff f γ c) p q)
     (hmin : ∀ v ∈ Y, BddBelow ((fun x => primalProxPayoff f γ c x v) '' X))
-    {n : ℕ} {d z y : ℕ → N} {w : ∀ k, S (y k)} :
+    {n : ℕ} {d z y : ℕ → N} {w : ∀ k, S (y k)} : (
     let μ := riemaconSCModulus η ξ μy
     let K := riemaconSCCondition η μ
     let t := riemaconSCGrowth ξ K
     IsRiemaconSCRun Y (fun v => -lowerValue X (primalProxPayoff f γ c) v) η μ D ξ
       (riemaconSCTolerance K t β) n d z y w →
     Real.logb 2 (2 * dist (d 0) q ^ 2 / (η * β)) ≤ t * (n : ℝ) →
-    primalProxPayoff f γ c p q - lowerValue X (primalProxPayoff f γ c) (y n) ≤ β := by
+    primalProxPayoff f γ c p q - lowerValue X (primalProxPayoff f γ c) (y n) ≤ β) := by
   intro μ K t hrun hbudget
   have hy (x : M) (hx : x ∈ X) :
       StronglyGeodesicallyConvexOn Y (fun y => -primalProxPayoff f γ c x y) μy := by
@@ -296,7 +296,7 @@ theorem ramma_primal_call {κmin κmax : ℝ} (hU : CosineUpper N κmin) (hL : C
     (hres : primalProxPayoff f γ c x (y n) - lowerValue X (primalProxPayoff f γ c) (y n) ≤ δx)
     (hK : dist a p ≤ K * dist (y n) q)
     (hLip : ∀ v ∈ Y, primalProxPayoff f γ c x v - primalProxPayoff f γ c p v ≤ G * dist x p)
-    (hbudget : G * Real.sqrt (4 * δx / μx + (2 * K ^ 2 + 1) * (2 * δy / μy)) ≤ ε) :
+    (hbudget : G * Real.sqrt (4 * δx / μx + (2 * K ^ 2 + 1) * (2 * δy / μy)) ≤ ε) : (
     let μ := riemaconSCModulus η ξ μy
     let k := riemaconSCCondition η μ
     let t := riemaconSCGrowth ξ k
@@ -305,7 +305,7 @@ theorem ramma_primal_call {κmin κmax : ℝ} (hU : CosineUpper N κmin) (hL : C
       IsApproxSaddlePointOn X Y (nestedProxPayoff f γ η c (d i)) (riemaconSCTolerance k t δy) (u i) (y i) ∧
       BddAbove (nestedProxPayoff f γ η c (d i) (u i) '' Y)) →
     Real.logb 2 (2 * dist (d 0) q ^ 2 / (η * δy)) ≤ t * (n : ℝ) →
-    IsAbsoluteProx X (upperValue Y f) γ ε c p x := by
+    IsAbsoluteProx X (upperValue Y f) γ ε c p x) := by
   intro μ k t hframe hinner hn
   have hmid := ramma_middle_run hframe hmin hinner
   have hdual := ramma_middle_accuracy hU hL hH hκ hη hμy hD hξ hδy hY hdiam hcy hs hmin hmid hn
@@ -326,9 +326,9 @@ theorem ramma_innermost_rabr_gap (hX : GConvexSet X) (hY : GConvexSet Y)
     {n : ℕ} {x : ℕ → M} {y : ℕ → N} (hrun : IsRABRRun X Y f μx μy n x y)
     (hx : x n ∈ X) (hy : y n ∈ Y)
     (hLipX : ∀ b ∈ Y, f (x n) b - f p b ≤ C * dist (x n) p)
-    (hLipY : ∀ a ∈ X, f a q - f a (y n) ≤ C * dist (y n) q) :
+    (hLipY : ∀ a ∈ X, f a q - f a (y n) ≤ C * dist (y n) q) : (
     let E := (1 / 2 : ℝ) ^ n * max (w ^ 2) (w ^ 2)⁻¹ * (dist (x 0) p ^ 2 + dist (y 0) q ^ 2)
-    IsApproxSaddlePointOn X Y f (2 * C * Real.sqrt E) (x n) (y n) := by
+    IsApproxSaddlePointOn X Y f (2 * C * Real.sqrt E) (x n) (y n)) := by
   intro E
   have hwgt := rabr_run_rate hX hY hμx hμy hw hcx hcy hresp hrun n le_rfl
   have he := rabr_unweighted hw hwgt

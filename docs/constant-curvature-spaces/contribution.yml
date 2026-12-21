@@ -5,36 +5,38 @@ subject: math.DG
 cross_lists: [math.MG, math.OC]
 topics: [riemannian-optimization]
 note: >-
-  Constructs hyperbolic space of curvature $-1$ in the hyperboloid model [@ratcliffe2019foundations,
-  Chapter 3; @bridson1999metric, Chapter I.2], over an arbitrary real inner product space, as a
-  geodesic space in the sense of the shared entry on Riemannian optimization, with an exponential
-  map, and proves the hyperbolic law of cosines and, for this space, the three comparison
-  inequalities that the shared entry takes as hypotheses. One of them is the trigonometric distance
-  bound of @zhang2016first (Lemma 18 and Corollary 19 of the arXiv version), proved in another way.
-  By scaling, the same holds for hyperbolic spaces of every negative curvature and for their
-  products.
+  Constructs the model spaces of constant curvature as geodesic spaces in the sense of the shared
+  entry on Riemannian optimization and proves for them the three comparison inequalities that the
+  shared entry takes as hypotheses. Hyperbolic space of curvature $-1$ is constructed in the
+  hyperboloid model [@ratcliffe2019foundations, Chapter 3; @bridson1999metric, Chapter I.2] over an
+  arbitrary real inner product space, with an exponential map and the hyperbolic law of cosines; one
+  of the inequalities is the trigonometric distance bound of @zhang2016first (Lemma 18 and Corollary
+  19 of the arXiv version), proved in another way. For positive curvature, closed caps of radius
+  less than $\pi/2$ of the unit sphere, with the angular distance, are geodesic spaces without an
+  exponential map. By scaling, the inequalities hold for every negative and every positive
+  curvature, and for products.
 abstract: >-
   The entries on Riemannian optimization prove their results for a geodesic space (a metric space
   with tangent spaces, a logarithm, geodesics and a parallel transport, subject to eight laws) and
   assume three comparison inequalities with constants that depend on bounds for the curvature. This
-  entry constructs model spaces of constant curvature as such spaces and proves the inequalities.
-  Hyperbolic space of curvature $-1$ is constructed in the hyperboloid model over an arbitrary real
-  inner product space $V$, so in every dimension: the points are the vectors $x$ of $\mathbb{R}
-  \times V$ with $\langle x, x \rangle_L = -1$ and positive time coordinate, for the Minkowski form
-  $\langle \xi, \eta \rangle_L = \langle \xi_s, \eta_s \rangle - \xi_0 \eta_0$, and $d(x, y) =
-  \operatorname{arcosh}(-\langle x, y \rangle_L)$. The tangent space at $x$ is identified with $V$
-  by the Lorentz boost that takes $(1, 0)$ to $x$. With the classical formulas for the logarithm,
-  the exponential map and the parallel transport, hyperbolic space is a geodesic space with an
-  exponential map, and the hyperbolic law of cosines holds. The three comparison inequalities are
-  proved: the upper cosine inequality $2\langle \log_x y, \log_x p \rangle \le \zeta_{d(x,p)}\,
-  d(x,y)^2 + d(x,p)^2 - d(y,p)^2$ with $\zeta_r = r \coth r$, which is the trigonometric distance
-  bound of Zhang and Sra; the lower cosine inequality, with the constant $1$; and the Hessian bound
-  for the transported logarithm. The proof bounds the second derivative of the squared distance
-  along a geodesic, through a hyperbolic form of the Cusa-Huygens inequality. Multiplying the
-  distances of a geodesic space by $s$ divides the curvature bounds by $s^2$. So for every $\kappa
-  \le 0$ and every $V$ there is such a space, with tangent spaces $V$ and an exponential map, that
-  satisfies the inequalities for the bounds $\kappa$, $\kappa$; products satisfy them for the
-  smallest curvature and $0$. There the results of the core need no geometric hypotheses.
+  entry constructs the model spaces of constant curvature as such spaces and proves the
+  inequalities. Hyperbolic space of curvature $-1$ is constructed in the hyperboloid model over an
+  arbitrary real inner product space $V$: the points are the vectors $x$ of $\mathbb{R} \times V$
+  with $\langle x, x \rangle_L = -1$ and positive time coordinate, $d(x, y) =
+  \operatorname{arcosh}(-\langle x, y \rangle_L)$, and the tangent space at $x$ is identified with
+  $V$ by a Lorentz boost. With the classical formulas for the logarithm, the exponential map and the
+  parallel transport it is a geodesic space with an exponential map. Its upper cosine inequality,
+  with $\zeta_r = r \coth r$, is the trigonometric distance bound of Zhang and Sra; the proof bounds
+  the second derivative of the squared distance along a geodesic, through a hyperbolic form of the
+  Cusa-Huygens inequality. For positive curvature the points are the unit vectors of $V$ with the
+  angular distance, the tangent space at $x$ is the hyperplane orthogonal to $x$, and parallel
+  transport is a rotation. Every closed cap of radius less than $\pi/2$ is a geodesic space. Its
+  logarithms at $x$ are exactly the tangent vectors of norm below $\pi$ whose exponential lies in
+  the cap, so it has no exponential map. Caps satisfy the three inequalities for the curvature $1$,
+  with the constant $D \cot D$ for every $D < \pi$. Multiplying the distances of a geodesic space by
+  $s$ divides the curvature bounds by $s^2$, so for every curvature there is a model space; the
+  inequalities also hold for products of hyperbolic spaces with each other, with Euclidean spaces
+  and with caps.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -199,3 +201,87 @@ exports:
     kind: theorem
     page: index.md
     label: thm-constant-curvature-spaces-product
+  - name: Lemmata.ConstantCurvature.Sphere.metricSpace
+    kind: definition
+    page: index.md
+    label: def-constant-curvature-spaces-sphere-metric
+  - name: Lemmata.ConstantCurvature.Sphere.tangent
+    kind: definition
+    page: index.md
+    label: def-constant-curvature-spaces-sphere-tangent
+  - name: Lemmata.ConstantCurvature.Sphere.logVec
+    kind: definition
+    page: index.md
+    label: def-constant-curvature-spaces-sphere-log
+  - name: Lemmata.ConstantCurvature.Sphere.expPt
+    kind: definition
+    page: index.md
+    label: def-constant-curvature-spaces-sphere-exp
+  - name: Lemmata.ConstantCurvature.Sphere.move
+    kind: definition
+    page: index.md
+    label: def-constant-curvature-spaces-sphere-move
+  - name: Lemmata.ConstantCurvature.Sphere.parallel
+    kind: definition
+    page: index.md
+    label: def-constant-curvature-spaces-sphere-parallel
+  - name: Lemmata.ConstantCurvature.Sphere.Cap.metricSpace
+    kind: definition
+    page: index.md
+    label: def-constant-curvature-spaces-cap-metric
+  - name: Lemmata.ConstantCurvature.Sphere.Cap.arc
+    kind: definition
+    page: index.md
+    label: def-constant-curvature-spaces-cap-arc
+  - name: Lemmata.ConstantCurvature.Sphere.Cap.geodesicSpace
+    kind: definition
+    page: index.md
+    label: def-constant-curvature-spaces-cap-geodesic-space
+  - name: Lemmata.ConstantCurvature.sphere_distance
+    kind: theorem
+    page: index.md
+    label: prop-constant-curvature-spaces-sphere-distance
+  - name: Lemmata.ConstantCurvature.sphere_logarithm
+    kind: theorem
+    page: index.md
+    label: prop-constant-curvature-spaces-sphere-logarithm
+  - name: Lemmata.ConstantCurvature.sphere_exponential
+    kind: theorem
+    page: index.md
+    label: prop-constant-curvature-spaces-sphere-exponential
+  - name: Lemmata.ConstantCurvature.sphere_transport
+    kind: theorem
+    page: index.md
+    label: prop-constant-curvature-spaces-sphere-transport
+  - name: Lemmata.ConstantCurvature.cap_geodesic
+    kind: theorem
+    page: index.md
+    label: prop-constant-curvature-spaces-cap-geodesic
+  - name: Lemmata.ConstantCurvature.cap_logarithms
+    kind: theorem
+    page: index.md
+    label: prop-constant-curvature-spaces-cap-logarithms
+  - name: Lemmata.ConstantCurvature.sphere_law_of_cosines
+    kind: theorem
+    page: index.md
+    label: thm-constant-curvature-spaces-sphere-law-of-cosines
+  - name: Lemmata.ConstantCurvature.cap_comparison
+    kind: theorem
+    page: index.md
+    label: thm-constant-curvature-spaces-cap-comparison
+  - name: Lemmata.ConstantCurvature.cap_curvatureBounds
+    kind: theorem
+    page: index.md
+    label: thm-constant-curvature-spaces-cap-curvature-bounds
+  - name: Lemmata.ConstantCurvature.cap_balls
+    kind: theorem
+    page: index.md
+    label: prop-constant-curvature-spaces-cap-balls
+  - name: Lemmata.ConstantCurvature.spherical_curvature
+    kind: theorem
+    page: index.md
+    label: thm-constant-curvature-spaces-spherical-curvature
+  - name: Lemmata.ConstantCurvature.mixed_product
+    kind: theorem
+    page: index.md
+    label: thm-constant-curvature-spaces-mixed-product
