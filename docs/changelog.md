@@ -12,6 +12,12 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-21
 
+- [Reinforcement learning: the core](reinforcement-learning-core/index.md) now covers the
+  natural policy gradient method with estimated advantages or action values. With a uniform
+  error $\varepsilon$ the average gap over $T$ steps is at most the exact bound plus
+  $2\varepsilon/(1-\vartheta)^2$, where $\vartheta$ is the discount. A single step may increase
+  the cost, so the bound is for the average and not for the last policy.
+
 - [Reinforcement learning: the core](reinforcement-learning-core/index.md) now also covers
   sampled policy gradients. One observation is drawn from occupancy measures of the current
   policy and gives an unbiased, bounded estimate of the policy gradient. With Robbins–Monro

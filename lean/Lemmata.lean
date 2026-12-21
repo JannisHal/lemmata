@@ -3693,6 +3693,7 @@ public import Lemmata.RL.Envelope
 public import Lemmata.RL.FiniteSampling
 public import Lemmata.RL.Greedy
 public import Lemmata.RL.Independent
+public import Lemmata.RL.InexactNPG
 public import Lemmata.RL.LocalDescent
 public import Lemmata.RL.Main
 public import Lemmata.RL.Martingale

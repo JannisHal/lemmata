@@ -1147,6 +1147,59 @@ improvement. At the optimal policy, $\sum_a\pi^\ast(s,a)A^{\pi_t}(s,a)$ telescop
 divergences $\mathrm{KL}(\pi^\ast(s)\,\|\,\pi_t(s))$, up to $\log Z_t(s)/\eta$. These terms are
 paid for by the decrease of $J_\nu$ for $\nu=(1-\vartheta)D^{\pi^\ast}_\rho$.
 
+In practice the advantages are estimated. The same step with an arbitrary table $q$ in place
+of $A^\pi$ is a multiplicative weights update.
+
+```{prf:definition} The normalizer of the multiplicative weights step
+:label: def-reinforcement-learning-core-mw-norm
+:nonumber:
+
+$Z_q(s)=\sum_b\pi(s,b)\,e^{-\eta q(s,b)}$.
+```
+
+```{prf:definition} The multiplicative weights step
+:label: def-reinforcement-learning-core-mw-step
+:nonumber:
+
+$\pi'(s,a)=\pi(s,a)\,e^{-\eta q(s,a)}/Z_q(s)$ for a table $q$.
+```
+
+```{prf:lemma} Functions of the state do not change the step
+:label: lem-reinforcement-learning-core-mw-shift
+:nonumber:
+
+For every $b:S\to\mathbb R$, the tables $q$ and $q(s,a)-b(s)$ give the same step.
+```
+
+```{prf:theorem} Natural policy gradient with inexact advantages
+:label: thm-reinforcement-learning-core-inexact-npg
+:nonumber:
+
+Let $\eta\gt0$, let $\pi_0$ be a positive policy and $\pi_{t+1}$ the step from $\pi_t$ with a
+table $q_t$ such that $|q_t(s,a)-A^{\pi_t}(s,a)|\le\varepsilon$ for all $(s,a)$. For every
+probability row $\rho$ and $T\ge1$,
+$$
+ \frac1T\sum_{t\lt T}\big(J_\rho(\pi_t)-J^\ast_\rho\big)\le
+ \frac{\sum_sD^{\pi^\ast}_\rho(s)\,\mathrm{KL}(\pi^\ast(s)\,\|\,\pi_0(s))}{\eta T}
+   +\frac{2\,\|c\|_\infty}{(1-\vartheta)^2T}+\frac{2\varepsilon}{(1-\vartheta)^2}.
+$$
+```
+
+```{prf:corollary} Inexact action values from the uniform policy
+:label: cor-reinforcement-learning-core-inexact-npg-q
+:nonumber:
+
+If instead $|\hat Q_t(s,a)-Q^{\pi_t}(s,a)|\le\varepsilon$, the steps use the tables $\hat Q_t$ and
+$\pi_0(s,a)=1/|A|$, then the average gap over the first $T$ policies is at most
+$\dfrac{\log|A|}{\eta(1-\vartheta)T}+\dfrac{2\|c\|_\infty}{(1-\vartheta)^2T}+\dfrac{2\varepsilon}{(1-\vartheta)^2}$.
+```
+
+Each use of the performance difference lemma in the exact proof loses $\varepsilon$ per
+state. Jensen's inequality gives only $\log Z_t\ge-\eta\varepsilon$, so a step may increase the
+cost, by at most $2\varepsilon/(1-\vartheta)$; therefore the bound is for the average and not
+for the last policy. An error in $\hat Q_t$ is the same error in $\hat Q_t-V^{\pi_t}$, which gives
+the same step.
+
 ## Sampled policy gradients
 
 The gradient $D^\pi_\mu(s)\,Q^\pi(s,a)$ can be sampled from a simulator. Draw a state $s$ from
@@ -1316,9 +1369,10 @@ results give finite-time rates for exact gradients. The table theorems use condi
 the weighted estimates do not assume those observations arise from a stationary path.
 The projected two-timescale theorem uses compact slow constraints and an extra
 summability condition. It does not assert existence of solutions to a projected
-differential equation or attraction to stable equilibria. The policy gradient methods use
-exact gradients and exact projections, and the projections and minimizers are hypotheses on
-the given points. Sampled policy gradients are covered for one estimator, built from a
+differential equation or attraction to stable equilibria. The projected policy gradient
+method uses exact gradients and exact projections, and the projections and minimizers are
+hypotheses on the given points. The natural policy gradient method also allows advantages or
+action values with a uniform error. Sampled policy gradients are covered for one estimator, built from a
 finite observation whose conditional law is assumed. Its realization by trajectories of
 geometric length is described but not formalized, and the sampled method has no rate.
 

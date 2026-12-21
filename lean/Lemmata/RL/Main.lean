@@ -11,6 +11,7 @@ public import Lemmata.RL.Residual
 public import Lemmata.RL.Softmax
 public import Lemmata.RL.ProjectedPG
 public import Lemmata.RL.NPG
+public import Lemmata.RL.InexactNPG
 public import Lemmata.RL.SampledPG
 
 @[expose] public section
