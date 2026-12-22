@@ -1,0 +1,59 @@
+schema_version: 1
+id: tsp-formulation-bounds
+lean_namespace: Lemmata.TspBounds
+subject: math.OC
+cross_lists: [cs.CC, math.CO]
+topics: [extended-formulations, nonnegative-rank]
+note: >-
+  Extends the paired TSP construction of @pelleriti2026exponential, Appendix C.
+  The interval count and the distance rules below are not part of the original theorem.
+abstract: >-
+  A common formulation uses one feasible region and one point per tour, with the
+  objective depending on the instance. We prove exponential lower bounds on both
+  the number of linear inequalities and the order of a real semidefinite constraint.
+  The approximation factors are $1.008994$ for symmetric $(1,2)$-metrics with at
+  most four unit neighbors, $1.005995$ for bridgeless subcubic graphs and $1.003597$
+  for bridgeless cubic graphs. The graph bounds hold on a single host of maximum
+  degree at most four per size and graph class, for full distances and every common
+  cap at least two. The proof counts minimum-score patterns by testing interval flips on
+  each list. Only two states are needed to remember the resulting constraints.
+  Separately, we prove the walk and optimum bounds for replacing degree-two
+  vertices by diamonds, and the gap arithmetic for the cubic comparison.
+ai_use: >-
+  AI assistants helped develop the interval count and its integer certificate,
+  developed the diamond reduction, wrote the Lean formalization and the adaptation
+  to the archive's formulation complexities, and drafted the exposition.
+pages: [index.md]
+exports:
+  - name: Lemmata.TspBounds.Requires
+    kind: definition
+    page: index.md
+    label: def-tsp-formulation-bounds-model
+  - name: Lemmata.TspBounds.sparse_metric
+    kind: theorem
+    page: index.md
+    label: thm-tsp-formulation-bounds-sparse
+  - name: Lemmata.TspBounds.graphic
+    kind: theorem
+    page: index.md
+    label: thm-tsp-formulation-bounds-graphic
+  - name: Lemmata.TspBounds.repricing
+    kind: theorem
+    page: index.md
+    label: thm-tsp-formulation-bounds-repricing
+  - name: Lemmata.TspBounds.four_bounds
+    kind: theorem
+    page: index.md
+    label: cor-tsp-formulation-bounds-finite
+  - name: Lemmata.TspBounds.Intervals.cube_bound
+    kind: theorem
+    page: index.md
+    label: lem-tsp-formulation-bounds-moment
+  - name: Lemmata.TspBounds.diamond_replacement
+    kind: theorem
+    page: index.md
+    label: prop-tsp-formulation-bounds-diamond
+  - name: Lemmata.TspBounds.diamond_threshold
+    kind: theorem
+    page: index.md
+    label: lem-tsp-formulation-bounds-diamond-gap
