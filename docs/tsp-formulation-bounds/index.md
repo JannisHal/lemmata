@@ -92,8 +92,8 @@ common formulation does not imply NP-hardness at the same factor.
 
 - **Computational threshold $r$.** For each fixed $1\le\alpha<r$, no
   polynomial-time algorithm guarantees an $\alpha$-approximation to the
-  optimum tour unless $\mathrm{P}=\mathrm{NP}$. The exact fractions, not the rounded decimals, set the
-  strict thresholds.
+  optimum tour unless $\mathrm{P}=\mathrm{NP}$. The exact fractions, not the
+  rounded decimals, set the strict thresholds.
 - **Common LP/SDP endpoint $a$.** For every $1\le\alpha\le a$, including
   the endpoint, the size lower bound is exponential and unconditional.
   The last column follows from [](#thm-tsp-formulation-bounds-finite).
@@ -115,8 +115,9 @@ formulation witnesses already suffice for the degree-four row. The degree-three
 extension of the computational metric theorem uses **weighted** edges, not
 cubic graphic distances.
 
-For symmetric metric TSP the excess over one is about $1.48$ times as large
-in the formulation result: $(1.022088-1)/(96552/95131-1)\approx1.48$.
+For example, $68/67<96552/95131<1.01494$, so the metric hardness result
+covers $68/67$ but not $1.01494$. The excess over one is about $1.48$ times
+as large in the formulation result: $(1.022088-1)/(96552/95131-1)\approx1.48$.
 This comparison does not rule out an algorithm that avoids common formulations.
 
 **A further cubic consequence.** The cited cubic threshold can be improved to
@@ -148,7 +149,10 @@ $$
 
 For any fixed factor strictly below this ratio, a sufficiently large constant
 $k$ separates the cases. This uses the source hardness and polynomial-time
-construction of the manuscript, not a formulation lower bound.
+construction of the manuscript, not a formulation lower bound. The manuscript’s
+Lean development starts from a regular XOR promise. The hardness of that
+promise and the polynomial running time for each fixed factor are external
+to the Lean proofs.
 
 ## Full graph distances and Hamiltonian tours
 
@@ -208,14 +212,24 @@ lower bound $h$ on the charge from uncovered core cities, omitted ties and
 cycles confined to the row. An omitted tie costs at least two through uncovered
 cities or an internal cycle. Give impossible masks charge $40$. The clean masks
 $(x,1-x,y,1-y,z,z)$ with $x\oplus y\oplus z=0$ cover the row using every tie,
-without a closed component inside it.
+without a closed component inside it. The passage through $(1,4)$ joins the
+active contacts of the first two paths. Call this passage a turn. When $z=1$
+a separate passage joins the contacts of the third path.
 
 **Forcing a large total charge.** There are $\ell=10^7$ open layers of $n$
 rows, each pairing the $3n$ path slots bijectively with list names. Wires follow
-each list. Eight more layers close the lists so that each list has a positive
-even number of turns, counting the first two kinds of slot together. Put $m=(\ell+8)n$. If $A$
-is the row–list incidence matrix, propagating one initial bit per list gives
-clean inputs $\psi(u)=e+Au$ over the binary field, for a fixed phase $e$.
+each list. For clean inputs, complement the incoming bit on the first two
+kinds of slot and preserve it on the third. Eight more layers make the combined
+number of slots of the first two kinds positive and even on each list, so the
+bits agree at the wrap. Put $m=(\ell+8)n$.
+
+At row $i$, use two independent fair bits $a_i,s_i$ to orient the three slots
+by $(a_i,a_i,s_i)$, where a one reverses the order of the contacts. In the
+row coordinates, swapping the attachments changes these bits to
+$(a_i,a_i\oplus b_i,s_i)$. Thus choosing $b_i$ to be the XOR of the incoming
+bits makes the mask clean. If $A$ is the row–list incidence matrix, propagating
+one initial bit per list gives clean inputs $\psi(u)=e+Au$ over the binary
+field, for a fixed phase $e$.
 
 For hard inputs $\phi(v)=b_0+Av$, count all open wire patterns, leaving both
 ends free. Give a pattern weight $t^{\sum h}$, with $t=32/125$. Averaging over
@@ -236,10 +250,11 @@ be chosen so every open pattern on every hard input exceeds that charge,
 while both input maps are uniform on sets of up to $2d$ coordinates for
 $d$ linear in $n$.
 
-**Joining cycles.** Mark one passage through the tie $(1,4)$ on each clean
-cycle. Such a passage exists because a cycle without a turn would follow one
-list all the way around. The turning rows of a cycle touch at most as many
-turning lists as rows, and distinct cycles use disjoint sets of turning rows.
+**Joining cycles.** Mark one turn on each clean cycle. A cycle without a turn
+would follow the third kind of slot all the way around one list, but every list
+also has slots of the first two kinds. Between turns the cycle follows a single
+list. Thus $j$ turns involve at most $j$ lists, and distinct cycles use disjoint
+sets of turning rows.
 The same layout bounds the number of small sets of this kind. With a fixed
 large cutoff $K$, the marked set $J$ thus has size at most $2m/K\le n$.
 Partition the clean tours by $J$. Within a class, cyclically reconnect the
@@ -458,8 +473,10 @@ string, including joins and padding. Thus the hard cost is at least
 $\alpha\beta N$ for $\alpha\le1.008994$ and $\beta=1.0000007$, while the
 selected cost is at most $\gamma N$ with $\gamma=1.0000006$. Each binary
 leg price depends on a bounded number of string coordinates. Setting the
-diagonal to zero does not change any tour price. Restriction to this family
-proves the unrestricted metric claim as well.
+diagonal to zero does not change any tour price. Restricting a formulation for
+all $(1,2)$-metrics to this sparse family gives the same $1.008994$ bound.
+The larger $1.022088$ bound for general metrics uses the weighted construction
+below.
 
 **Graphs.** The original fixed-host construction uses two copies. Retain the
 edges of an arbitrary tour that belong to the graph, and contract the stretched
@@ -522,27 +539,32 @@ $\theta=1$. The sparse case follows from [](#thm-tsp-formulation-bounds-sparse).
 It remains to obtain the larger factor for general metrics.
 
 **Weighted switches.** Use two copies of $h=9\ell n$ switches, where
-$\ell=10^6$. Each is a six-cycle with lengths $7,7,15,7,7,15$ in order. A twist
-interchanges the two right endpoints of the length-$15$ edges. Exterior links
-have length $30$. A clean passage uses the four short edges and one long edge.
-Including half of each of two exterior links, it costs $43+30=73$.
+$\ell=10^6$. Each is a six-cycle on $0,\ldots,5$ with lengths
+$7,7,15,7,7,15$ in order. Its left arm is $0,1,2$ and its right arm is
+$5,4,3$. A twist interchanges the right endpoints $3,5$ of the two long
+edges. Exterior links have length $30$. A clean passage uses the four short
+edges and one long edge. Including half of each of two exterior links, it
+costs $43+30=73$.
 
 For each of three colors, make $n$ lists of $\ell$ blocks, each block a hub
-and two leaves. Join successive hubs and connect the loose ends to the second
-copy. Each leaf supplies one single port and a pair of ports to triangle rows,
-one port per color in each triangle. Within a block index the pairs link six
-successive layers cyclically. The two copies use identical twists. Shortest
+and two leaves. Join successive hubs through their upper ports $0,5$ and
+connect the loose ends to the second copy. Each lower hub port joins port $0$
+of a different leaf. Each leaf supplies one single port ($2$) and a pair of
+ports ($5,3$) to triangle rows, one port per color in each triangle. Within
+a block index the pairs link six successive layers cyclically. The two copies use identical twists. Shortest
 paths give integer metrics on $12h$ cities before padding.
 
 **Charging an arbitrary tour.** Expand it into a spanning walk. Read the parity
 of the total exterior multiplicity at each port. Each switch has even cut size.
-If the parity on each side is odd, charge an extra $14$ for a mismatch with the
-twist and zero otherwise. For even sides charge $15$, except that an all-even
-hub is charged $43$. The walk pays at least $73$ per switch plus these charges.
+If the total on each side is odd, compare the XOR of the two upper port bits
+with the twist. Charge an extra $14$ if they disagree and zero if they agree.
+For even sides charge $15$, except that an all-even hub is charged $43$.
+The walk pays at least $73$ per switch plus these charges.
 
 The exception is important. Splitting exterior costs equally between endpoints
-pays the bill directly by the vertex degrees and the two arm cuts, except
-possibly at an all-even hub with exterior multiplicity two. Each hub port has
+pays the bill directly using the vertex degrees and the cuts around the switch,
+the two arms and the four adjacent pairs on the arms, except possibly at an
+all-even hub with exterior multiplicity two. Each hub port has
 only one exterior edge. Thus there is **one edge used twice**. Removing that
 hub and both traversals keeps the remaining support connected and preserves
 all remaining parities. It frees at least $88+30=118$, enough to pay $73+43$.
@@ -570,9 +592,15 @@ is at most $(n+1)^{27\ell}2^{-54n}$. Thus one can force extra charge above
 $14512050n$ on each copy for every hard input. Every tour then costs at least
 $2\cdot73h+2\cdot14512050n=1343024100n$.
 
-**Clean inputs and locality.** The same choice of wiring is connected and
-admits a nonempty family of clean passages with even triangle sums. Both the
-hard and the clean twist strings are uniform on every set of up to $2d$
+**Clean inputs and locality.** Give the upper links of a hub bits $u,u'$ and
+set its twist to $u\oplus u'$. At the leaf attached on the $u$ side, the link
+to the hub has bit $1-u$. Give its three triangle ports bits $(u,v,1-v)$ for
+a fresh bit $v$, and set its twist to $(1-u)\oplus v$. Do the same on the
+$u'$ side. Require the bits on each triangle to sum to zero modulo two:
+then either no edge is needed or one edge joins the two active ports.
+
+The same choice of wiring is connected and admits such clean passages. Both
+the hard and the clean twist strings are uniform on every set of up to $2d$
 coordinates for $d$ linear in $n$. On the hard side use a separate binary
 matrix with three ones per row. On the clean side, a parity of $w$ twists
 that is fixed by the row equations would be a combination of at most
