@@ -7,12 +7,15 @@ title: Exponential lower bounds for metric and graphic TSP formulations
 
 A tour can be encoded once and priced against many different distance matrices.
 How small can a linear or semidefinite formulation be if its optimum must approximate
-the cheapest tour for **every** one of those matrices? Even if every city has at most
-four unit-distance neighbors and all other distances are two, the size must grow
-exponentially for approximation factors through $1.008994$.
+the cheapest tour for **every** one of those matrices? For general symmetric metrics,
+our strongest reported lower bound requires exponential size through factor
+**$1.022088$**. The comparison below distinguishes that result from the bounds
+proved here under additional restrictions on the distances.
 
-The improvement over [](#thm-bounded-independence-lower-bounds-tsp) comes from a
-counting argument. In the construction of @pelleriti2026exponential, flipping a
+Even when each city has at most four unit-distance neighbors and all other
+cities are at distance two, we prove an exponential lower bound through factor
+$1.008994$. The improvement over [](#thm-bounded-independence-lower-bounds-tsp)
+comes from a counting argument. In the construction of @pelleriti2026exponential, flipping a
 whole interval of switches affects only two links at its ends. A minimum must
 withstand *all* these flips. One bit of memory per list suffices to enforce the
 resulting constraints.
