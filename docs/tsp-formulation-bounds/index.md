@@ -1,5 +1,5 @@
 ---
-title: Exponential lower bounds for metric and graphic TSP formulations
+title: "Inapproximability of metric and graphic TSP: exponential LP and SDP lower bounds"
 ---
 
 ```{include} ../_generated/provenance/tsp-formulation-bounds.md
