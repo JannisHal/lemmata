@@ -7,15 +7,10 @@ title: Exponential lower bounds for metric and graphic TSP formulations
 
 A tour can be encoded once and priced against many different distance matrices.
 How small can a linear or semidefinite formulation be if its optimum must approximate
-the cheapest tour for **every** one of those matrices? For general symmetric metrics,
-our strongest reported lower bound requires exponential size through factor
-**$1.022088$**. The comparison below distinguishes that result from the bounds
-proved here under additional restrictions on the distances.
+the cheapest tour for **every** one of those matrices?
 
-Even when each city has at most four unit-distance neighbors and all other
-cities are at distance two, we prove an exponential lower bound through factor
-$1.008994$. The improvement over [](#thm-bounded-independence-lower-bounds-tsp)
-comes from a counting argument. In the construction of @pelleriti2026exponential, flipping a
+We extend [](#thm-bounded-independence-lower-bounds-tsp) by strengthening the
+counting argument. In the construction of @pelleriti2026exponential, flipping a
 whole interval of switches affects only two links at its ends. A minimum must
 withstand *all* these flips. One bit of memory per list suffices to enforce the
 resulting constraints.
@@ -57,13 +52,8 @@ claim about an LP built separately for one instance.
 
 ## Computational hardness versus formulation size
 
-For symmetric metric TSP, the reported common LP and real SDP bound is
-**$1.022088$**, compared with a computational hardness threshold of
-$96552/95131$. The gap above one is about $1.48$ times as large:
-$(1.022088-1)/(96552/95131-1)\approx1.48$. This does **not** imply
-NP-hardness at $1.022088$.
-
-The columns answer different questions:
+The two bounds answer different questions. A lower bound on the size of a
+common formulation does not imply NP-hardness at the same factor.
 
 - **Computational threshold $r$.** Unless $\mathrm{P}=\mathrm{NP}$, no
   polynomial-time algorithm guarantees any fixed $1\le\alpha<r$ against
@@ -71,16 +61,15 @@ The columns answer different questions:
   strict thresholds.
 - **Common LP/SDP endpoint $a$.** For every $1\le\alpha\le a$, including
   the endpoint, the size lower bound is exponential and unconditional.
-  The reported column includes results from a separate, unpublished formulation
-  draft. The last column gives the endpoints proved in this entry.
+  The last column follows from [](#cor-tsp-formulation-bounds-finite).
 
-| TSP family | Best cited $r$ | Reported $a$ | This entry $a$ |
-| --- | ---: | ---: | ---: |
-| Symmetric metric | $96552/95131\approx1.014937$ | **$1.022088$** | $1.008994$ |
-| $(1,2)$, at most four unit neighbors | $403/402\approx1.002488$ | **$1.008994$** | $1.008994$ |
-| Graphic, maximum degree at most four | $30560/30357\approx1.006687$ | **$1.015855$** | $1.005995$ |
-| Graphic, subcubic | $247525/246104\approx1.005774$ | **$1.015855$** | $1.005995$ |
-| Graphic, cubic | $1153/1152\approx1.000868$ | **$1.010570$** | $1.003597$ |
+| TSP family | Best cited $r$ | Common LP/SDP $a$ |
+| --- | ---: | ---: |
+| Symmetric metric | $96552/95131\approx1.014937$ | $1.008994$ |
+| $(1,2)$, at most four unit neighbors | $403/402\approx1.002488$ | $1.008994$ |
+| Graphic, maximum degree at most four | $30560/30357\approx1.006687$ | $1.005995$ |
+| Graphic, subcubic | $247525/246104\approx1.005774$ | $1.005995$ |
+| Graphic, cubic | $1153/1152\approx1.000868$ | $1.003597$ |
 
 The first four computational thresholds are from the December 2026 manuscript
 of @vule2026parity, Theorem 4.1 and Proposition G.1. The cubic threshold is
