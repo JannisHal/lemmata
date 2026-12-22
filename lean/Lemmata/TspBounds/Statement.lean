@@ -50,7 +50,6 @@ def Sparse (D : Fin N → Fin N → ℝ) : Prop := by
 /-- All sufficiently large orders, not just an unbounded sequence of them. -/
 def BinaryBound : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N ≥ N₀,
-    Requires (fun D : {D : Fin N → Fin N → ℝ // Sparse D} => D.val) c 1.008994 ∧
-    Requires (fun D : {D : Fin N → Fin N → ℝ // IsMetric D} => D.val) c 1.008994
+    Requires (fun D : {D : Fin N → Fin N → ℝ // Sparse D} => D.val) c 1.008994
 
 end Lemmata.TspBounds

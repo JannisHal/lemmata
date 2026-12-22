@@ -9,11 +9,12 @@ A tour can be encoded once and priced against many different distance matrices.
 How small can a linear or semidefinite formulation be if its optimum must approximate
 the cheapest tour for **every** one of those matrices?
 
-We extend [](#thm-bounded-independence-lower-bounds-tsp) by strengthening the
-counting argument. In the construction of @pelleriti2026exponential, flipping a
-whole interval of switches affects only two links at its ends. A minimum must
-withstand *all* these flips. One bit of memory per list suffices to enforce the
-resulting constraints.
+We extend [](#thm-bounded-independence-lower-bounds-tsp) in three ways. For
+integer metrics, a weighted construction charges a tour for traversing an edge
+twice. For unweighted graphs, we build a family in which selected tours are
+Hamiltonian cycles and their costs on other inputs record Hamming distances.
+For binary metrics, we sharpen the count in Appendix C of
+@pelleriti2026exponential by considering flips of entire intervals of switches.
 
 ## What the lower bounds measure
 
@@ -50,34 +51,73 @@ encoded points may depend on the family and on $\alpha$, but not on $i$.
 The objective may depend on $i$ in any way. This is not a running-time bound or a
 claim about an LP built separately for one instance.
 
+## Main result
+
+```{prf:theorem} Four exponential lower bounds
+:label: thm-tsp-formulation-bounds-finite
+
+There are $c>0$ and $N_0$ such that for every $N\ge N_0$ each of the following
+classes contains a finite nonempty family $D$ with
+$\operatorname{Requires}(D,c,a)$:
+
+- symmetric integer metrics, at $a=1.022088$;
+- symmetric $(1,2)$-metrics with at most four unit neighbors per city, at $a=1.008994$;
+- full distances in connected bridgeless subcubic graphs, at $a=1.015855$;
+- for even $N$, full distances in connected bridgeless cubic graphs, at $a=1.010570$.
+
+The graphs are simple and unweighted. For each of the last two classes, all
+witnesses are spanning subgraphs of one host of maximum degree at most four.
+The endpoints of every host edge are at distance at most three in every witness.
+```
+
+```{prf:corollary} All visit orders and arbitrary variable spaces
+:label: cor-tsp-formulation-bounds-orders
+
+The four endpoints hold on the entire corresponding classes, allowing all
+symmetric **real** metrics in the first case. Even if the variables range over
+an arbitrary real vector space, the number of affine inequalities or the order
+of the real positive semidefinite constraint is at least $e^{cN}$. The
+formulation may impose free affine equations.
+```
+
+Larger families inherit the bound by restriction: reuse the same points and
+keep only the objectives for the hard inputs. Thus the graphic lower bounds
+also apply when bridges are allowed. The proofs below explain why the three
+constructions give these numbers and why the finite families suffice.
+
 ## Computational hardness versus formulation size
 
 The two bounds answer different questions. A lower bound on the size of a
 common formulation does not imply NP-hardness at the same factor.
 
-- **Computational threshold $r$.** Unless $\mathrm{P}=\mathrm{NP}$, no
-  polynomial-time algorithm guarantees any fixed $1\le\alpha<r$ against
-  the optimum tour. The exact fractions, not the rounded decimals, set the
+- **Computational threshold $r$.** For each fixed $1\le\alpha<r$, no
+  polynomial-time algorithm guarantees an $\alpha$-approximation to the
+  optimum tour unless $\mathrm{P}=\mathrm{NP}$. The exact fractions, not the rounded decimals, set the
   strict thresholds.
 - **Common LP/SDP endpoint $a$.** For every $1\le\alpha\le a$, including
   the endpoint, the size lower bound is exponential and unconditional.
-  The last column follows from [](#cor-tsp-formulation-bounds-finite).
+  The last column follows from [](#thm-tsp-formulation-bounds-finite).
 
-| TSP family | Best cited $r$ | Common LP/SDP $a$ |
+| TSP family | Cited NP-hardness $r$ (strict) | Common LP/real SDP $a$ (inclusive) |
 | --- | ---: | ---: |
-| Symmetric metric | $96552/95131\approx1.014937$ | $1.008994$ |
+| Symmetric metric | $96552/95131\approx1.014937$ | $1.022088$ |
 | $(1,2)$, at most four unit neighbors | $403/402\approx1.002488$ | $1.008994$ |
-| Graphic, maximum degree at most four | $30560/30357\approx1.006687$ | $1.005995$ |
-| Graphic, subcubic | $247525/246104\approx1.005774$ | $1.005995$ |
-| Graphic, cubic | $1153/1152\approx1.000868$ | $1.003597$ |
+| Graphic, maximum degree at most four | $30560/30357\approx1.006687$ | $1.015855$ |
+| Graphic, subcubic | $247525/246104\approx1.005774$ | $1.015855$ |
+| Graphic, cubic | $1153/1152\approx1.000868$ | $1.010570$ |
 
 The first four computational thresholds are from the December 2026 manuscript
 of @vule2026parity, Theorem 4.1 and Proposition G.1. The cubic threshold is
 from @karpinski2015approximation, Theorem 5.4. The binary and degree-four
-rows also apply without their degree restrictions, by inclusion. The graphic
-rows use full shortest-path distances in connected **unweighted** graphs.
-The formulation witnesses are already bridgeless. The degree-three extension
-of the metric theorem uses **weighted** edges, not cubic graphic distances.
+rows also apply without their degree restrictions. The graphic rows use full
+shortest-path distances in connected **unweighted** graphs. The subcubic
+formulation witnesses already suffice for the degree-four row. The degree-three
+extension of the computational metric theorem uses **weighted** edges, not
+cubic graphic distances.
+
+For symmetric metric TSP the excess over one is about $1.48$ times as large
+in the formulation result: $(1.022088-1)/(96552/95131-1)\approx1.48$.
+This comparison does not rule out an algorithm that avoids common formulations.
 
 **A further cubic consequence.** The cited cubic threshold can be improved to
 $61729/61526\approx1.003299$ by modifying the subcubic construction of
@@ -110,18 +150,154 @@ For any fixed factor strictly below this ratio, a sufficiently large constant
 $k$ separates the cases. This uses the source hardness and polynomial-time
 construction of the manuscript, not a formulation lower bound.
 
-## Formulation bounds proved here
+## Full graph distances and Hamiltonian tours
 
-```{prf:theorem} Sparse binary metrics and unrestricted metrics
+```{prf:theorem} One host for all edge discounts
+:label: thm-tsp-formulation-bounds-hamiltonian
+
+For each sufficiently large $N$ there are a host $H$ of maximum degree at most
+four, a finite nonempty family of connected bridgeless subcubic spanning
+subgraphs $G_b$, and a finite nonempty list of tours. Each listed tour is a
+Hamiltonian cycle in some $G_b$. Every edge of $H$ missing from $G_b$ has
+endpoints at distance exactly three in $G_b$.
+
+For $0<\theta\le1$, give the edges of $G_b$ price one and the remaining edges
+of $H$ price $1+2\theta$. Use the resulting shortest-path metrics. A common LP
+or real SDP needs size at least $e^{cN}$ for every
+$1\le\alpha\le1+0.015855\theta$. For even $N$ there is also a cubic family
+with endpoint $1+0.010570\theta$.
+
+One $c>0$ works for both graph classes and all sufficiently large admissible
+orders. The host, family and tours can be chosen before $\theta$. It suffices
+that the formulation represent the listed tours exactly on every input. Its
+guarantee on all feasible points is still relative to the minimum over **all**
+tours.
+```
+
+The prices are applied to **edges before taking shortest paths**. In particular,
+$\theta=1$ gives the full unweighted distances of $G_b$. Even at $\theta=1/2$,
+when host edges cost one or two, arbitrary pairs of cities can cost more than
+two. This is not a binary-metric result.
+
+```{prf:proof} of [](#thm-tsp-formulation-bounds-hamiltonian)
+:nonumber:
+
+**What a walk pays.** Expand a tour at full distances into a closed spanning
+walk. The odd-multiplicity edges form disjoint cycles, since every degree is
+even and the graph is subcubic. If $i$ cities are uncovered and there are $s$
+cycles, there are $N-i$ odd edges. Contracting the cycles leaves at least
+$i+s-1$ connections, each used at least twice. Thus the length is at least
+$N-2+i+2s$. A cycle confined to one part of the graph has a cost even if it
+covers all the cities there.
+
+**A row.** Start with three paths $0,1,2$; $3,4,5$; and $6,7,\ldots,11$.
+Join the following pairs by disjoint paths called ties:
+
+$$
+  (0,7),\ (1,4),\ (2,9),\ (3,8),\ (5,10),\ (6,11).
+$$
+
+Use two internal cities per tie, or four with chords from the first to the
+third and the second to the fourth in the cubic case. The row has $24$ or
+$36$ cities. Its six path endpoints receive external wires. An input bit
+swaps the tie attachments at $3$ and $5$, without moving the wires.
+
+The six odd-wire bits form a mask. Parity determines the remaining edge bits
+from six tie bits and the first edge on each path. The $2^9$ cases give a
+lower bound $h$ on the charge from uncovered core cities, omitted ties and
+cycles confined to the row. An omitted tie costs at least two through uncovered
+cities or an internal cycle. Give impossible masks charge $40$. The clean masks
+$(x,1-x,y,1-y,z,z)$ with $x\oplus y\oplus z=0$ cover the row using every tie,
+without a closed component inside it.
+
+**Forcing a large total charge.** There are $\ell=10^7$ open layers of $n$
+rows, each pairing the $3n$ path slots bijectively with list names. Wires follow
+each list. Eight more layers close the lists so that each list has a positive
+even number of turns, counting the first two kinds of slot together. Put $m=(\ell+8)n$. If $A$
+is the row–list incidence matrix, propagating one initial bit per list gives
+clean inputs $\psi(u)=e+Au$ over the binary field, for a fixed phase $e$.
+
+For hard inputs $\phi(v)=b_0+Av$, count all open wire patterns, leaving both
+ends free. Give a pattern weight $t^{\sum h}$, with $t=32/125$. Averaging over
+the base string $b_0$, row orientations and random layer bijections bounds
+the expected sum at each $v$ by
+
+$$
+  2^{6n}(3n+1)^{3\ell}\lambda^{\ell n},\qquad \lambda=119079/200000.
+$$
+
+Here the one-row estimate sums the mask weights against nonnegative unit
+vectors for incoming and outgoing bits. Grouping strings by their numbers
+of ones costs at most $(3n+1)^3$ per layer. The exact inequality
+$2\lambda^{50000}<t^{19027}$ leaves a factor $2^{200n}$ to absorb the
+polynomial and the $2^{3n}$ choices of $v$. A pattern of charge at most
+$3805400n$ would contribute at least $t^{3805400n}$. The layout can therefore
+be chosen so every open pattern on every hard input exceeds that charge,
+while both input maps are uniform on sets of up to $2d$ coordinates for
+$d$ linear in $n$.
+
+**Joining cycles.** Mark one passage through the tie $(1,4)$ on each clean
+cycle. Such a passage exists because a cycle without a turn would follow one
+list all the way around. The turning rows of a cycle touch at most as many
+turning lists as rows, and distinct cycles use disjoint sets of turning rows.
+The same layout bounds the number of small sets of this kind. With a fixed
+large cutoff $K$, the marked set $J$ thus has size at most $2m/K\le n$.
+Partition the clean tours by $J$. Within a class, cyclically reconnect the
+marked ties to form one Hamiltonian cycle, using the same reconnection for
+all inputs. The union of the possible attachments gives the host.
+
+A cut of size at most one cannot separate $3$ from $5$: they have two
+edge-disjoint paths. Swapping the attachments consequently preserves the size
+of any such cut. A Hamiltonian member of the family rules out a nontrivial cut
+of this size. Each missing attachment has a three-edge detour through $3,4,5$
+and no shorter replacement. Padding one tie with the remaining cities covers
+every sufficiently large admissible $N$; in the cubic case match the two equal
+halves of its interior. Thus $N/m$ is at most $24.000001$ or $36.000001$.
+
+**From charges to a common host.** Dropping the local charges at marked rows
+loses at most $40n$. The walk inequality gives cost greater than
+$N-2+3805400n-40n$, hence at least $N+0.38053m$ on hard inputs. The number
+$40$ bounds a row charge, not a distance. Each host edge has price equal to
+the convex combination of its distances in $H$ and $G_b$ with weights
+$1-\theta,\theta$. By the triangle inequality the same combination lower
+bounds all pair distances. The hard cost is therefore at least
+$N+0.38053\theta m$. On a selected tour both moving attachments are used, so
+its exact cost is $N+4\theta d_{\mathrm H}(b,\psi(u))$, where $d_{\mathrm H}$
+is Hamming distance.
+
+For $\eta=10^{-6}$ and the respective $\kappa=0.015855,0.010570$,
+
+$$
+ (1+\theta\kappa)(N+4\theta m\eta)\le N+0.38053\theta m.
+$$
+
+Subtract $N$ from each hard objective, divide by $4\theta m$ and subtract
+$\eta$. The resulting affine function is nonnegative throughout the feasible
+region. On the selected points it equals $d_{\mathrm H}(\phi(v),\psi(u))/m-\eta$,
+independently of $\theta$. Apply the bounded-independence signed test to this
+matrix **before** choosing the class. By linearity one class carries at least
+the average obstruction: extend each class by zero on the other columns and
+sum. For $q$ classes this forces $108(r+1)^2\ge\eta e^{g d}/q$ for LP size or
+real SDP order $r$, with $g>0$ fixed. The number of possible marked sets is at
+most $\sum_{j\le2m/K}\binom mj$. Choosing $K$ large makes this at most
+$e^{g d/2}$. The chosen class thus has one fixed host and an exponential lower
+bound simultaneously at all the indicated prices.
+```
+
+## Binary metrics and common distance caps
+
+```{prf:theorem} Sparse binary metrics
 :label: thm-tsp-formulation-bounds-sparse
 
 There are $c>0$ and $N_0$ such that for every $N\ge N_0$,
-$\operatorname{Requires}(D,c,1.008994)$ holds for each of the following families:
-
-- all symmetric metrics on $N$ cities with off-diagonal distances in $\{1,2\}$
-  and at most four neighbors at distance one per city;
-- all symmetric real metrics on $N$ cities.
+$\operatorname{Requires}(D,c,1.008994)$ holds for all symmetric metrics on $N$
+cities with off-diagonal distances in $\{1,2\}$ and at most four neighbors at
+distance one per city, taken as a single family $D$.
 ```
+
+The next two bounds use the paired construction, not the Hamiltonian one.
+Their smaller factors buy a different guarantee: they survive truncating
+**all pairs** of distances, not just changing prices on host edges.
 
 For the graphic bounds a **host** $B$ is a fixed simple graph on the $N$ labeled
 cities. Write $\mathcal W(B)$ for its connected, bridgeless spanning subgraphs
@@ -168,29 +344,7 @@ On disconnected graphs the distance between unreachable vertices is taken to be
 zero, as in Mathlib; only the connected subfamily is needed for the bound.
 ```
 
-```{prf:corollary} Finite families with one exponent
-:label: cor-tsp-formulation-bounds-finite
-
-There are common constants $c>0$ and $N_0$ such that at every $N\ge N_0$ each
-of the following promises has a finite nonempty family $D$ satisfying
-$\operatorname{Requires}(D,c,a)$: integer metrics and sparse binary metrics,
-both at $a=1.008994$, and the two graph classes above at their respective factors
-and admissible orders. Each graph family uses full distances on subgraphs of one
-host, with the same degree and detour bounds as above.
-```
-
-```{prf:proof} of [](#cor-tsp-formulation-bounds-finite)
-:nonumber:
-
-Take the smaller exponent and the larger size threshold in
-[](#thm-tsp-formulation-bounds-sparse) and [](#thm-tsp-formulation-bounds-graphic).
-A sparse binary metric is determined by the set of its unit pairs; taking all
-off-diagonal distances equal to two shows nonemptiness. This same finite family
-witnesses the integer-metric claim. The host families are nonempty and finite
-because the graphs are simple. Enumerating a family just reindexes the objectives.
-```
-
-## Counting minimum-score assignments
+### Counting minimum-score assignments
 
 Use the paired construction of Appendix C of @pelleriti2026exponential.
 There are $m=10^6u$ parity checks, with $u>0$. Each check has one slot of each of
@@ -284,7 +438,7 @@ raised to $2u$, contradicts this. Hence some target forces score strictly
 above $215886u$. Adding the parities of a consistent assignment preserves the
 minimum score: flip the corresponding entire lists, which creates no new breaks.
 
-## From the count to formulations
+### From the count to formulations
 
 ```{prf:proof} of [](#thm-tsp-formulation-bounds-sparse) and [](#thm-tsp-formulation-bounds-repricing)
 :nonumber:
@@ -356,6 +510,105 @@ Choose either $r_{uv}(x)=x$ or $r_{uv}(x)=\min\{t,x\}$ uniformly over pairs.
 Both satisfy the bounds for every $t\ge2$. The common cap preserves the triangle
 inequality because $x\mapsto\min\{t,x\}$ is nondecreasing and subadditive on
 nonnegative arguments.
+```
+
+## Integer metrics and the four bounds
+
+```{prf:proof} of [](#thm-tsp-formulation-bounds-finite) and [](#cor-tsp-formulation-bounds-orders)
+:nonumber:
+
+For the graphic cases use [](#thm-tsp-formulation-bounds-hamiltonian) with
+$\theta=1$. The sparse case follows from [](#thm-tsp-formulation-bounds-sparse).
+It remains to obtain the larger factor for general metrics.
+
+**Weighted switches.** Use two copies of $h=9\ell n$ switches, where
+$\ell=10^6$. Each is a six-cycle with lengths $7,7,15,7,7,15$ in order. A twist
+interchanges the two right endpoints of the length-$15$ edges. Exterior links
+have length $30$. A clean passage uses the four short edges and one long edge.
+Including half of each of two exterior links, it costs $43+30=73$.
+
+For each of three colors, make $n$ lists of $\ell$ blocks, each block a hub
+and two leaves. Join successive hubs and connect the loose ends to the second
+copy. Each leaf supplies one single port and a pair of ports to triangle rows,
+one port per color in each triangle. Within a block index the pairs link six
+successive layers cyclically. The two copies use identical twists. Shortest
+paths give integer metrics on $12h$ cities before padding.
+
+**Charging an arbitrary tour.** Expand it into a spanning walk. Read the parity
+of the total exterior multiplicity at each port. Each switch has even cut size.
+If the parity on each side is odd, charge an extra $14$ for a mismatch with the
+twist and zero otherwise. For even sides charge $15$, except that an all-even
+hub is charged $43$. The walk pays at least $73$ per switch plus these charges.
+
+The exception is important. Splitting exterior costs equally between endpoints
+pays the bill directly by the vertex degrees and the two arm cuts, except
+possibly at an all-even hub with exterior multiplicity two. Each hub port has
+only one exterior edge. Thus there is **one edge used twice**. Removing that
+hub and both traversals keeps the remaining support connected and preserves
+all remaining parities. It frees at least $88+30=118$, enough to pay $73+43$.
+Induct on the remaining switches. This step would fail at a leaf: a triangle
+port may have two distinct neighbors.
+
+**Counting the expensive inputs.** Fix the exterior readings and sum over
+twists with weight $z^{\text{extra charge}}$, $z=21/26$. The two upper port
+bits index a two-by-two matrix. For unit lower-port vectors, its Frobenius
+norm is at most $1.11183$ for a hub and $1.13152$ for a leaf. Multiplication
+along a list therefore contributes at most $2P^\ell$ for
+$P=1.11183\cdot1.13152^2$. Shuffle the lists independently within each layer
+and color. At a triangle the third reading is the XOR of the first two.
+Grouping strings by weight and applying Cauchy–Schwarz bounds the expected
+sum over all twists and valid readings of one copy by
+
+$$
+ (n+1)^{27\ell} 2^{3n+3\ell n} P^{3\ell n}.
+$$
+
+The exact comparison $P^{100000}<2^{199998} z^{3\cdot161245}$ leaves room for
+a union bound over $2^{3n}$ translations of a random base twist. Indeed, divide
+the displayed bound by $2^h z^{14512050n}$ and multiply by $2^{3n}$: the result
+is at most $(n+1)^{27\ell}2^{-54n}$. Thus one can force extra charge above
+$14512050n$ on each copy for every hard input. Every tour then costs at least
+$2\cdot73h+2\cdot14512050n=1343024100n$.
+
+**Clean inputs and locality.** The same choice of wiring is connected and
+admits a nonempty family of clean passages with even triangle sums. Both the
+hard and the clean twist strings are uniform on every set of up to $2d$
+coordinates for $d$ linear in $n$. On the hard side use a separate binary
+matrix with three ones per row. On the clean side, a parity of $w$ twists
+that is fixed by the row equations would be a combination of at most
+$72\ell^2w$ such equations: membership propagates around the six layers via
+the paired ports and across blocks via the shared single bits. Toggling one
+whole list now gives a dependence among this many incidence rows. The layout
+excludes such a dependence for $w\le2d$. Expanding the parity indicators gives
+nonemptiness and the asserted uniformity.
+
+The clean edges give at most $4n$ cycles. At most $3n$ meet both copies;
+each remaining cycle projects to a set of triangle rows using at most as many
+lists as rows, and the layout bounds the number of disjoint such sets. Merge
+cycles by swapping successors along edges joining distinct cycles. Each merge
+costs at most $60$ on the clean input. Processing the edges in nine matchings
+keeps each leg at most $1500$ on **every** twist: a displaced edge has a
+replacement within its switch of cost at most $150$. Thus the price of a leg
+depends on only a bounded neighborhood. Up to $n$ extra cities at distance one
+from a fixed city suffice for padding every sufficiently large order. They add
+two each to the selected cost and can be projected away for the lower bound.
+
+The selected cost on its clean input is at most $1314000300n$. The hard cost
+is at least $1.022088\cdot1314000400n$. Using $200000000000n$ to normalize
+both the selected costs and the sum of the local oscillations, this strict
+separation gives the exponential bound by
+[](#thm-bounded-independence-lower-bounds-selected).
+
+**Common quantifiers.** In each construction the selected successors can be
+listed by conjugating the cyclic shift, independently of prices. Translate
+the free affine subspace by one encoded order. The exact minimum over listings
+is attained, so it supplies a genuine tour for the guarantee at every feasible
+point. This proves the bounds in arbitrary real variable spaces. Taking the
+infimum over the finite-dimensional formulations gives the two archive
+complexities. The twist and graph families are finite and nonempty. The sparse
+binary family is determined by its unit pairs and includes the all-two
+off-diagonal metric. Enumerating the inputs changes only the indexing of the
+objectives. Finally take the smallest exponent and largest order threshold.
 ```
 
 ## From subcubic to cubic graphs

@@ -13,10 +13,11 @@ Newest first. Add an item in the same pull request as the change it describes.
 ## 2026-12-22
 
 - **New entry:** [Exponential lower bounds for metric and graphic TSP formulations](tsp-formulation-bounds/index.md).
-  An interval count gives factors $1.008994$ for sparse binary metrics, $1.005995$
-  for bridgeless subcubic graphs and $1.003597$ for bridgeless cubic graphs. The
-  graph bounds include full distances and every common cap at least two.
-  A separate diamond reduction compares subcubic and cubic graphic tours.
+  Common LP and real SDP lower bounds reach $1.022088$ for symmetric metrics,
+  $1.008994$ for sparse binary metrics and $1.015855$ and $1.010570$ for full
+  distances in bridgeless subcubic and cubic graphs. Separate bounds apply to
+  every common distance cap of at least two. A diamond reduction compares
+  subcubic and cubic graphic tours.
 
 ## 2026-12-21
 

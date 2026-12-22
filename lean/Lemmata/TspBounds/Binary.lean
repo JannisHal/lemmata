@@ -51,8 +51,8 @@ private theorem enlarge {Q : Distance (Fin N) → Prop} (hq : ∀ D, Sparse D �
       1 ≤ α → α ≤ 1.008994 →
         (Local.LPOn (N := N) (Paired.Bounded 4) E R α → Real.exp (c*N) ≤ Fintype.card R) ∧
         (Local.SDPOn (N := N) (Paired.Bounded 4) E R α → Real.exp (c*N) ≤ Fintype.card R)) :
-    Requires (fun D : Subtype Q => D.val) c 1.008994 := by
-  apply of_circuits hN (fun D => (hm _ D.property).2.2.1)
+    Listed.SizeBound (fun D : Subtype Q => D.val) c 1.008994 := by
+  apply listed_circuits hN (fun D => (hm _ D.property).2.2.1)
   intro α ha hb E R _ _ _
   let f : {P : Pricing (Fin N) // Paired.Bounded 4 P} → Subtype Q :=
     fun P => ⟨dist P.val,hq _ (sparse P.val P.property)⟩
@@ -73,12 +73,16 @@ private theorem enlarge {Q : Distance (Fin N) → Prop} (hq : ∀ D, Sparse D �
     obtain ⟨C,hC⟩ := F.data.guarantee (f P) p hp
     exact ⟨C,(agree P.val C).symm.le.trans hC⟩
 
-theorem bound : BinaryBound := by
+theorem listed : ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N ≥ N₀,
+    Listed.SizeBound (fun D : {D : Fin N → Fin N → ℝ // Sparse D} => D.val) c 1.008994 := by
   obtain ⟨c,hc,N₀,h⟩ := Intervals.Binary.sparse_exponential
   refine ⟨c,hc,max 3 N₀,?_⟩
   intro N hN
   obtain ⟨h3,hn⟩ := max_le_iff.mp hN
-  exact ⟨enlarge (fun _ s => s) (fun _ s => s.1) h3 (h N hn),
-    enlarge (fun _ s => s.1) (fun _ s => s) h3 (h N hn)⟩
+  exact enlarge (fun _ s => s) (fun _ s => s.1) h3 (h N hn)
+
+theorem bound : BinaryBound := by
+  obtain ⟨c,hc,N₀,h⟩ := listed
+  exact ⟨c,hc,N₀,fun N hn => (h N hn).requires⟩
 
 end Lemmata.TspBounds.Binary

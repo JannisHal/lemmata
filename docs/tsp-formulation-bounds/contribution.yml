@@ -5,18 +5,17 @@ subject: math.OC
 cross_lists: [cs.CC, math.CO]
 topics: [extended-formulations, nonnegative-rank]
 note: >-
-  Extends the paired TSP construction of @pelleriti2026exponential, Appendix C.
-  The interval count and the distance rules below are not part of the original theorem.
+  Extends the TSP lower bounds of @pelleriti2026exponential, Appendix C, with
+  new weighted and graphic constructions and a sharper count for binary metrics.
 abstract: >-
-  How large must a single linear or semidefinite formulation be to approximate
-  the traveling salesman problem across a family of distance matrices? We prove
-  exponential lower bounds on the number of linear inequalities and on the order
-  of the real semidefinite matrix. Our interval-counting argument applies even
-  to symmetric $(1,2)$-metrics with at most four unit-distance neighbors per city.
-  For bridgeless subcubic and cubic graphs we also prove bounds that hold uniformly
-  under every common distance cap of at least two. Finally, we show how replacing
-  degree-two vertices by diamonds transfers tour-length bounds from subcubic to
-  cubic graphs.
+  A common LP or real SDP that approximates symmetric metric TSP within
+  1.022088 requires exponentially many inequalities or exponential matrix
+  order, respectively. For full unweighted graph distances the factors are
+  1.015855 on bridgeless subcubic graphs and 1.010570 on bridgeless cubic
+  graphs. For symmetric $(1,2)$-metrics with at most four unit neighbors per
+  city the factor is 1.008994. All endpoints are included. We also prove
+  separate bounds uniform over distance caps of at least two and give a
+  diamond replacement that transfers tour-length bounds to cubic graphs.
 contributors:
   - {name: Nico Pelleriti, orcid: 0009-0000-5193-184X}
   - {name: Sebastian Pokutta, orcid: 0000-0001-7365-3000}
@@ -42,6 +41,18 @@ exports:
     kind: definition
     page: index.md
     label: def-tsp-formulation-bounds-model
+  - name: Lemmata.TspBounds.four_bounds
+    kind: theorem
+    page: index.md
+    label: thm-tsp-formulation-bounds-finite
+  - name: Lemmata.TspBounds.all_orders
+    kind: theorem
+    page: index.md
+    label: cor-tsp-formulation-bounds-orders
+  - name: Lemmata.TspBounds.hamiltonian
+    kind: theorem
+    page: index.md
+    label: thm-tsp-formulation-bounds-hamiltonian
   - name: Lemmata.TspBounds.sparse_metric
     kind: theorem
     page: index.md
@@ -54,10 +65,6 @@ exports:
     kind: theorem
     page: index.md
     label: thm-tsp-formulation-bounds-repricing
-  - name: Lemmata.TspBounds.four_bounds
-    kind: theorem
-    page: index.md
-    label: cor-tsp-formulation-bounds-finite
   - name: Lemmata.TspBounds.Intervals.cube_bound
     kind: theorem
     page: index.md
