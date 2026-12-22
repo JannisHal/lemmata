@@ -10,6 +10,15 @@ entry shows its own last change and links to the exact commit.
 
 Newest first. Add an item in the same pull request as the change it describes.
 
+## 2026-12-22
+
+- **New entry:** [Inapproximability of metric and graphic TSP: exponential LP and SDP lower bounds](tsp-formulation-bounds/index.md).
+  Common LP and real SDP lower bounds reach $1.022088$ for symmetric metrics,
+  $1.008994$ for sparse binary metrics and $1.015855$ and $1.010570$ for full
+  distances in bridgeless subcubic and cubic graphs. Separate bounds apply to
+  every common distance cap of at least two. A diamond reduction compares
+  subcubic and cubic graphic tours.
+
 ## 2026-12-21
 
 - [Reinforcement learning: the core](reinforcement-learning-core/index.md) now covers the

@@ -1,0 +1,79 @@
+schema_version: 1
+id: tsp-formulation-bounds
+lean_namespace: Lemmata.TspBounds
+subject: math.OC
+cross_lists: [cs.CC, math.CO]
+topics: [extended-formulations, nonnegative-rank]
+note: >-
+  Extends the TSP lower bounds of @pelleriti2026exponential, Appendix C, with
+  new weighted and graphic constructions and a sharper count for binary metrics.
+abstract: >-
+  A common LP or real SDP that approximates symmetric metric TSP within
+  1.022088 requires exponentially many inequalities or exponential matrix
+  order, respectively. For full unweighted graph distances the factors are
+  1.015855 on bridgeless subcubic graphs and 1.010570 on bridgeless cubic
+  graphs. For symmetric $(1,2)$-metrics with at most four unit neighbors per
+  city the factor is 1.008994. All endpoints are included. We also prove
+  separate bounds uniform over distance caps of at least two and give a
+  diamond replacement that transfers tour-length bounds to cubic graphs.
+contributors:
+  - {name: Nico Pelleriti, orcid: 0009-0000-5193-184X}
+  - {name: Sebastian Pokutta, orcid: 0000-0001-7365-3000}
+ai_use: >-
+  This work extends the TSP results in our earlier Lemmata entry on bounded
+  independence (lemmata:2612.00035). Multiple AI agents worked collaboratively
+  in a shared workspace under the direction of and in close interaction with the
+  authors. The agents included Claude Opus 5.5 and Claude Fable 5.2 (Anthropic),
+  GPT-6.2 Astra and GPT-6.3 (OpenAI). They helped develop the mathematical
+  arguments, test proposed constructions and identify gaps in proofs. They also
+  wrote Lean formalizations, independently replayed one another’s proofs and
+  helped write this entry. The authors take responsibility for the final content,
+  including material developed with the aid of generative AI.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics (EF-LiOpt-3)
+  project at the Berlin Mathematics Research Center MATH$^+$ (EXC-2046/2, project ID 390685689),
+  funded by the Deutsche Forschungsgemeinschaft (DFG, German Research Foundation) under Germany's
+  Excellence Strategy. This work has been partially supported by OpenAI's Academic Researchers
+  program.
+pages: [index.md]
+exports:
+  - name: Lemmata.TspBounds.Requires
+    kind: definition
+    page: index.md
+    label: def-tsp-formulation-bounds-model
+  - name: Lemmata.TspBounds.four_bounds
+    kind: theorem
+    page: index.md
+    label: thm-tsp-formulation-bounds-finite
+  - name: Lemmata.TspBounds.all_orders
+    kind: theorem
+    page: index.md
+    label: cor-tsp-formulation-bounds-orders
+  - name: Lemmata.TspBounds.hamiltonian
+    kind: theorem
+    page: index.md
+    label: thm-tsp-formulation-bounds-hamiltonian
+  - name: Lemmata.TspBounds.sparse_metric
+    kind: theorem
+    page: index.md
+    label: thm-tsp-formulation-bounds-sparse
+  - name: Lemmata.TspBounds.graphic
+    kind: theorem
+    page: index.md
+    label: thm-tsp-formulation-bounds-graphic
+  - name: Lemmata.TspBounds.repricing
+    kind: theorem
+    page: index.md
+    label: thm-tsp-formulation-bounds-repricing
+  - name: Lemmata.TspBounds.Intervals.cube_bound
+    kind: theorem
+    page: index.md
+    label: lem-tsp-formulation-bounds-moment
+  - name: Lemmata.TspBounds.diamond_replacement
+    kind: theorem
+    page: index.md
+    label: prop-tsp-formulation-bounds-diamond
+  - name: Lemmata.TspBounds.diamond_threshold
+    kind: theorem
+    page: index.md
+    label: lem-tsp-formulation-bounds-diamond-gap
