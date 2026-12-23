@@ -5,12 +5,19 @@ title: Logarithmic oracle complexity for convex minimization with linear oracles
 ```{include} ../_generated/provenance/logarithmic-linear-oracle-complexity.md
 ```
 
+:::{note}
+This entry formalizes the main results of Sections 2 and 3 of the accompanying
+manuscript *Logarithmic Oracle Complexity for Convex Minimization with Linear Oracles*,
+with supporting arguments from its appendices. We will submit the manuscript to
+arXiv and add its identifier here once it is available.
+:::
+
 We study nonsmooth convex minimization over a nonempty compact convex set $C$ in a real Euclidean space $E$ of dimension $d\ge1$. Given $x_0\in C$ and $D>0$, assume $C\subseteq x_0+D\mathbb B$, where $\mathbb B$ is the closed unit ball. Write $f^\star=\min_{x\in C} f(x)$. The two external oracles are
 
 - a linear minimization oracle (LMO), returning $s\in C$ with $\langle p,s\rangle\le\langle p,a\rangle$ for all $a\in C$,
 - a first-order oracle, returning the value $f(x)$ and a supporting vector $g$ with $f(a)\ge f(x)+\langle g,a-x\rangle$ for all $a\in C$ and $\|g\|\le G$, for some $G>0$.
 
-The second condition implies $G$-Lipschitz continuity on $C$. We consider $0<\varepsilon<DG$. The counts below are external oracle calls in exact arithmetic. Neither strong convexity nor smoothness is assumed, and $C$ can have empty interior. The two results correspond to Sections 2 and 3 of the forthcoming preprint *Logarithmic Oracle Complexity for Convex Minimization with Linear Oracles*, with the supporting arguments from its appendices.
+The second condition implies $G$-Lipschitz continuity on $C$. We consider $0<\varepsilon<DG$. The counts below are external oracle calls in exact arithmetic. Neither strong convexity nor smoothness is assumed, and $C$ can have empty interior.
 
 ## Enclosing-ball first-order access
 
