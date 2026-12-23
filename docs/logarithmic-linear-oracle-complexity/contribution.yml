@@ -1,0 +1,106 @@
+schema_version: 1
+id: logarithmic-linear-oracle-complexity
+lean_namespace: Lemmata.LogarithmicLinearOracleComplexity
+subject: math.OC
+topics: [frank-wolfe]
+contributors:
+  - {name: Jannis Halbey, orcid: 0009-0008-1785-8130}
+  - {name: Karl Welzel, orcid: 0000-0003-4397-3892}
+  - {name: Sebastian Pokutta, orcid: 0000-0001-7365-3000}
+note: >-
+  Formalizes the main results of Sections 2 and 3 of the working manuscript
+  Logarithmic Oracle Complexity for Convex Minimization with Linear Oracles.
+abstract: >-
+  For nonsmooth convex minimization over a compact convex set in dimension $d$,
+  we prove logarithmic accuracy dependence in both linear minimization and first-order
+  oracle calls. With first-order access on an enclosing ball, a joint ellipsoid method
+  and backward certificate recovery use $O(d^2\log(2DG/\varepsilon))$ calls to each oracle.
+  A two-region localization algorithm uses only feasible first-order queries,
+  attaining $O(d\log(2dDG/\varepsilon))$ first-order calls and
+  $O(d^2\log(2d)\log(2dDG/\varepsilon))$ linear minimizations.
+  Both methods return feasible mixtures with error certificates, including for sets
+  of empty interior. We formalize the oracle guarantees, cutting-plane transitions,
+  termination, recovery, and amortized bounds in Lean 4.
+license: CC-BY-4.0
+pages: [index.md]
+exports:
+  - name: Lemmata.LogarithmicLinearOracleComplexity.convexExtension
+    kind: theorem
+    page: index.md
+    label: prop-logarithmic-linear-oracle-complexity-extension
+  - name: Lemmata.LogarithmicLinearOracleComplexity.exactPenalty
+    kind: theorem
+    page: index.md
+    label: prop-logarithmic-linear-oracle-complexity-penalty
+  - name: Lemmata.LogarithmicLinearOracleComplexity.optimum
+    kind: theorem
+    page: index.md
+    label: cor-logarithmic-linear-oracle-complexity-optimum
+  - name: Lemmata.LogarithmicLinearOracleComplexity.Cuts.recovery
+    kind: theorem
+    page: index.md
+    label: prop-logarithmic-linear-oracle-complexity-recovery
+  - name: Lemmata.LogarithmicLinearOracleComplexity.Ell.Input.enclosingBall
+    kind: theorem
+    page: index.md
+    label: thm-logarithmic-linear-oracle-complexity-enclosing-ball
+  - name: Lemmata.LogarithmicLinearOracleComplexity.Ell.atomRecovery
+    kind: theorem
+    page: index.md
+    label: prop-logarithmic-linear-oracle-complexity-atom-recovery
+  - name: Lemmata.LogarithmicLinearOracleComplexity.Ell.atomExample
+    kind: theorem
+    page: index.md
+    label: prop-logarithmic-linear-oracle-complexity-atom-example
+  - name: Lemmata.LogarithmicLinearOracleComplexity.PDL.centersOfGrunbaum
+    kind: theorem
+    page: index.md
+    label: prop-logarithmic-linear-oracle-complexity-centers
+  - name: Lemmata.LogarithmicLinearOracleComplexity.archiveAlternative
+    kind: theorem
+    page: index.md
+    label: lem-logarithmic-linear-oracle-complexity-archive
+  - name: Lemmata.LogarithmicLinearOracleComplexity.slab
+    kind: theorem
+    page: index.md
+    label: lem-logarithmic-linear-oracle-complexity-slab
+  - name: Lemmata.LogarithmicLinearOracleComplexity.History.certificate
+    kind: theorem
+    page: index.md
+    label: prop-logarithmic-linear-oracle-complexity-certificate
+  - name: Lemmata.LogarithmicLinearOracleComplexity.Parameters.Trace.telescope
+    kind: theorem
+    page: index.md
+    label: lem-logarithmic-linear-oracle-complexity-amortization
+  - name: Lemmata.LogarithmicLinearOracleComplexity.PDL.feasibleQueriesOfGrunbaum
+    kind: theorem
+    page: index.md
+    label: thm-logarithmic-linear-oracle-complexity-feasible
+  - name: Lemmata.LogarithmicLinearOracleComplexity.PDL.Run.correct
+    kind: theorem
+    page: index.md
+    label: thm-logarithmic-linear-oracle-complexity-all-runs
+  - name: Lemmata.LogarithmicLinearOracleComplexity.PDL.Run.resume
+    kind: theorem
+    page: index.md
+    label: prop-logarithmic-linear-oracle-complexity-resume
+  - name: Lemmata.LogarithmicLinearOracleComplexity.PDL.Run.test
+    kind: theorem
+    page: index.md
+    label: prop-logarithmic-linear-oracle-complexity-conic-test
+  - name: Lemmata.LogarithmicLinearOracleComplexity.PDL.Run.ball
+    kind: theorem
+    page: index.md
+    label: lem-logarithmic-linear-oracle-complexity-common-ball
+  - name: Lemmata.LogarithmicLinearOracleComplexity.PDL.feasibleQueries
+    kind: theorem
+    page: index.md
+    label: thm-logarithmic-linear-oracle-complexity-general-depth
+  - name: Lemmata.LogarithmicLinearOracleComplexity.PDL.Region.witnessOfGap
+    kind: theorem
+    page: index.md
+    label: prop-logarithmic-linear-oracle-complexity-relaxed
+  - name: Lemmata.LogarithmicLinearOracleComplexity.PDL.Fresh.Prefix.rate
+    kind: theorem
+    page: index.md
+    label: prop-logarithmic-linear-oracle-complexity-fresh
