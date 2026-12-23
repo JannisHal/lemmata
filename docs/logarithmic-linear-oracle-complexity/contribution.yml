@@ -8,8 +8,9 @@ contributors:
   - {name: Karl Welzel, orcid: 0000-0003-4397-3892}
   - {name: Sebastian Pokutta, orcid: 0000-0001-7365-3000}
 note: >-
-  Formalizes the main results of Sections 2 and 3 of the working manuscript
-  Logarithmic Oracle Complexity for Convex Minimization with Linear Oracles.
+  Formalizes the main results of Sections 2 and 3 of the accompanying manuscript
+  *Logarithmic Oracle Complexity for Convex Minimization with Linear Oracles*,
+  which will be submitted to arXiv. Its arXiv identifier will be added here once it is available.
 abstract: >-
   For nonsmooth convex minimization over a compact convex set in dimension $d$,
   we prove logarithmic accuracy dependence in both linear minimization and first-order
@@ -22,6 +23,13 @@ abstract: >-
   of empty interior. We formalize the oracle guarantees, cutting-plane transitions,
   termination, recovery, and amortized bounds in Lean 4.
 license: CC-BY-4.0
+ai_use: >-
+  Generative AI tools assisted in preparing this contribution.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
 pages: [index.md]
 exports:
   - name: Lemmata.LogarithmicLinearOracleComplexity.convexExtension

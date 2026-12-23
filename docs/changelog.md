@@ -10,6 +10,13 @@ entry shows its own last change and links to the exact commit.
 
 Newest first. Add an item in the same pull request as the change it describes.
 
+## 2026-12-23
+
+- **New entry:** [Logarithmic oracle complexity for convex minimization with linear oracles](logarithmic-linear-oracle-complexity/index.md).
+  Two algorithms return certified feasible solutions for nonsmooth convex minimization
+  with logarithmic dependence on the requested accuracy. One uses first-order access
+  on an enclosing ball; the other makes only feasible first-order queries.
+
 ## 2026-12-22
 
 - **New entry:** [Inapproximability of metric and graphic TSP: exponential LP and SDP lower bounds](tsp-formulation-bounds/index.md).

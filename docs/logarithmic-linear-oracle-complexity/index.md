@@ -10,7 +10,7 @@ We study nonsmooth convex minimization over a nonempty compact convex set $C$ in
 - a linear minimization oracle (LMO), returning $s\in C$ with $\langle p,s\rangle\le\langle p,a\rangle$ for all $a\in C$,
 - a first-order oracle, returning the value $f(x)$ and a supporting vector $g$ with $f(a)\ge f(x)+\langle g,a-x\rangle$ for all $a\in C$ and $\|g\|\le G$, for some $G>0$.
 
-The second condition implies $G$-Lipschitz continuity on $C$. We consider $0<\varepsilon<DG$. The counts below are external oracle calls in exact arithmetic. Neither strong convexity nor smoothness is assumed, and $C$ can have empty interior. The two results correspond to Sections 2 and 3 of the working manuscript *Logarithmic Oracle Complexity for Convex Minimization with Linear Oracles*, with the supporting arguments from its appendices.
+The second condition implies $G$-Lipschitz continuity on $C$. We consider $0<\varepsilon<DG$. The counts below are external oracle calls in exact arithmetic. Neither strong convexity nor smoothness is assumed, and $C$ can have empty interior. The two results correspond to Sections 2 and 3 of the forthcoming preprint *Logarithmic Oracle Complexity for Convex Minimization with Linear Oracles*, with the supporting arguments from its appendices.
 
 ## Enclosing-ball first-order access
 
@@ -420,7 +420,15 @@ In each restarted search, the unit direction ball contracts by $1-\beta$ after a
 
 The formalization includes the exact ellipsoid budget, its backward weights and residual, the PDL transition relation, certificate, amortized counts, centroid depth (with the underlying Grünbaum proof), and the relaxed archive test. The fresh-search comparison is formalized for a valid finite prefix and last test. The full operational independence of the PDL query choices from the supplied subgradient bound $G$ is not asserted as a separate Lean theorem. The results count oracle calls and leave the computation of centers, conic witnesses and LP solutions as exact internal mathematical operations. The extension's existence does not supply an efficient extension oracle.
 
-The vendored Grünbaum and isoperimetric Lean modules are adapted from [Feige's 1/e Conjecture in Lean](https://github.com/pengzhang91/Feige/tree/19c61d6cb556d1e967dbb0ada9f293c290837867) and [LeanPool](https://github.com/Vilin97/lean-pool/tree/1bd76c49ce846f98a75d9a010799998666d168be), with their Apache-2.0 notices retained. The mathematical centroid theorem is due to Branko Grünbaum; the imported formal proofs retain their upstream author attributions.
+The original text and Lean code of this entry are licensed under CC BY 4.0. The vendored
+Grünbaum and isoperimetric Lean modules are adapted from
+[Feige's 1/e Conjecture in Lean](https://github.com/pengzhang91/Feige/tree/19c61d6cb556d1e967dbb0ada9f293c290837867)
+and [LeanPool](https://github.com/Vilin97/lean-pool/tree/1bd76c49ce846f98a75d9a010799998666d168be)
+and remain under Apache-2.0; see the retained
+[license](https://github.com/ZIB-IOL/lemmata/blob/a2e6acd74943801cffe121bc0a6c9aa9a8facc44/lean/Lemmata/LogarithmicLinearOracleComplexity/Vendor/LICENSE)
+and [attribution notice](https://github.com/ZIB-IOL/lemmata/blob/a2e6acd74943801cffe121bc0a6c9aa9a8facc44/lean/Lemmata/LogarithmicLinearOracleComplexity/Vendor/NOTICE.md).
+The mathematical centroid theorem is due to Branko Grünbaum; the imported formal proofs retain
+their upstream author attributions.
 
 ```{literalinclude} ../../lean/Lemmata/LogarithmicLinearOracleComplexity/Main.lean
 :language: lean
